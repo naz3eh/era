@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Era (working name): An agent-first language and full-stack web framework | White paper</title>
+<meta name="description" content="Architecture white paper for Era (working name), an agent-first programming language and full-stack web framework designed for AI coding agents, targeting large token and cost reductions with deterministic verification.">
+<meta name="author" content="Nazeeh Vahora (@naz3eh)">
+<link rel="canonical" href="https://era.naz3eh.com/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Era (working name): An agent-first language and full-stack web framework">
+<meta property="og:description" content="Architecture white paper for Era (working name), an agent-first programming language and full-stack web framework designed for AI coding agents, targeting large token and cost reductions with deterministic verification.">
+<meta property="og:url" content="https://era.naz3eh.com/">
+<meta property="og:site_name" content="Era white paper">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Era (working name): An agent-first language and full-stack web framework">
+<meta name="twitter:description" content="Architecture white paper for Era (working name), an agent-first programming language and full-stack web framework designed for AI coding agents, targeting large token and cost reductions with deterministic verification.">
+<meta name="twitter:creator" content="@naz3eh">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#fbfaf7;--paper:#ffffff;--fg:#1d1d1f;--muted:#5f6368;--line:#e6e2da;--accent:#b4471f;--code-bg:#f4f1ea;--th:#f3efe7;--shadow:0 1px 2px rgba(0,0,0,.04)}
+@media (prefers-color-scheme: dark){:root{--bg:#111214;--paper:#17181b;--fg:#e8e6e1;--muted:#a3a7ad;--line:#2a2c31;--accent:#f08a5d;--code-bg:#1f2126;--th:#1f2126}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;margin-right:auto;color:var(--fg);text-decoration:none;font-size:16px}
+.brand span{color:var(--muted);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--fg);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{color:#fff;opacity:.92}
+.layout>*{min-width:0}
+.layout{max-width:1240px;margin:0 auto;padding:32px 20px 80px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:13.5px;line-height:1.45;padding-right:6px}
+nav.toc .toc-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 8px;border-left:2px solid transparent}
+nav.toc a:hover{color:var(--accent)}
+nav.toc a.toc-l3{padding-left:20px;font-size:13px}
+details.toc-mobile{display:none}
+article{overflow-wrap:break-word;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:48px 56px;box-shadow:var(--shadow);min-width:0}
+article h1,article h2,article h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;letter-spacing:-.01em;line-height:1.25}
+article h1{font-size:2.3rem;margin:.2em 0 .6em}
+article h2{font-size:1.65rem;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--line)}
+article h3{font-size:1.25rem;margin:1.8em 0 .5em}
+article p{margin:0 0 1.05em}
+article a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
+article hr{display:none;border:0;border-top:1px solid var(--line);margin:2em 0}
+article blockquote{margin:1.4em 0;padding:.4em 1.2em;border-left:3px solid var(--accent);color:var(--muted);font-style:italic}
+article code{overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.86em;background:var(--code-bg);padding:.12em .38em;border-radius:5px}
+article pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:1.2em 0}
+article pre code{background:none;padding:0;font-size:inherit;white-space:pre}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.2em 0;border:1px solid var(--line);border-radius:10px}
+article table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+article th,article td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+article th{background:var(--th);font-weight:600}
+article tr:last-child td{border-bottom:0}
+article li{margin:.25em 0}
+article ul ul,article ol ul{margin-top:.25em}
+footer.foot{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:14px}
+@media (max-width: 960px){
+ .layout{grid-template-columns:1fr;gap:16px;padding:16px 12px 60px}
+ nav.toc{display:none}
+ details.toc-mobile{display:block;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+ details.toc-mobile summary{cursor:pointer;font-weight:600}
+ details.toc-mobile a{display:block;color:var(--muted);text-decoration:none;padding:4px 0}
+ details.toc-mobile a.toc-l3{padding-left:16px;font-size:14px}
+ article{padding:28px 20px;border-radius:12px}
+ article h1{font-size:1.75rem}
+ article h2{font-size:1.4rem}
+ body{font-size:16px}
+ .top-inner{padding:8px 12px}
+ .btn{padding:5px 10px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#top">Era <span>(working name) white paper</span></a>
+    <a class="btn primary" href="./whitepaper.pdf" download>Download PDF</a>
+    <a class="btn" href="./whitepaper.md" type="text/markdown">Raw Markdown (for agents)</a>
+    <a class="btn" href="https://github.com/naz3eh/era" rel="noopener">GitHub Repo</a>
+  </div>
+</header>
+<div class="layout" id="top">
+  <nav class="toc" aria-label="Table of contents">
+    <p class="toc-title">Contents</p>
+    <a class="toc-l2" href="#abstract">Abstract</a>
+<a class="toc-l2" href="#1-why-human-first-stacks-fail-coding-agents">1. Why human-first stacks fail coding agents</a>
+<a class="toc-l3" href="#11-implicit-conventions-and-constraint-decay">1.1 Implicit conventions and constraint decay</a>
+<a class="toc-l3" href="#12-patching-the-wrong-layer">1.2 Patching the wrong layer</a>
+<a class="toc-l3" href="#13-version-drift-and-ignored-agent-skills">1.3 Version drift and ignored agent skills</a>
+<a class="toc-l3" href="#14-frontend-backend-drift-and-flaky-ui-verification">1.4 Frontend-backend drift and flaky UI verification</a>
+<a class="toc-l3" href="#15-unbounded-codebase-growth">1.5 Unbounded codebase growth</a>
+<a class="toc-l3" href="#16-limits-of-current-agent-oriented-tools">1.6 Limits of current agent-oriented tools</a>
+<a class="toc-l2" href="#2-the-token-economics-of-agentic-coding">2. The token economics of agentic coding</a>
+<a class="toc-l3" href="#21-empirical-breakdown-of-agent-token-spend">2.1 Empirical breakdown of agent token spend</a>
+<a class="toc-l3" href="#22-static-representation-cost">2.2 Static representation cost</a>
+<a class="toc-l2" href="#3-core-architecture-an-agent-first-language-and-runtime">3. Core architecture: an agent-first language and runtime</a>
+<a class="toc-l3" href="#31-sharded-domain-graph-and-day-1-syntax-bake-off">3.1 Sharded domain graph and Day-1 syntax bake-off</a>
+<a class="toc-l3" href="#32-tiered-o1-manifest-dependency-context-packs-and-hard-token-budgets">3.2 Tiered O(1) manifest, dependency context packs, and hard token budgets</a>
+<a class="toc-l3" href="#33-append-only-revision-deltas-since-rev">3.3 Append-only revision deltas (--since &lt;rev&gt;)</a>
+<a class="toc-l3" href="#34-compact-failure-packets-and-framework-applied-repairs-fix-apply">3.4 Compact failure packets and framework-applied repairs (fix --apply)</a>
+<a class="toc-l3" href="#35-browser-free-server-rendered-html-and-headless-accessibility-tree-proof-receipts">3.5 Browser-free server-rendered HTML and headless accessibility-tree proof receipts</a>
+<a class="toc-l3" href="#36-verified-pure-typescript-escape-hatch-and-zero-dependency-runtime">3.6 Verified pure-TypeScript escape hatch and zero-dependency runtime</a>
+<a class="toc-l3" href="#37-dual-http-and-mcp-serving">3.7 Dual HTTP and MCP serving</a>
+<a class="toc-l2" href="#4-scaling-to-massive-agent-written-codebases">4. Scaling to massive agent-written codebases</a>
+<a class="toc-l3" href="#41-bounded-modules-with-enforced-public-contracts">4.1 Bounded modules with enforced public contracts</a>
+<a class="toc-l3" href="#42-one-small-file-per-node-for-clean-git-merges">4.2 One small file per node for clean git merges</a>
+<a class="toc-l3" href="#43-tiered-o1-progressive-manifest">4.3 Tiered O(1) progressive manifest</a>
+<a class="toc-l3" href="#44-exact-blast-radius-queries-era-impact">4.4 Exact blast-radius queries (era impact)</a>
+<a class="toc-l3" href="#45-incremental-subgraph-check-compile-and-verify">4.5 Incremental subgraph check, compile, and verify</a>
+<a class="toc-l3" href="#46-per-worktree-isolation-and-parallel-agents">4.6 Per-worktree isolation and parallel agents</a>
+<a class="toc-l3" href="#47-automated-growth-hygiene-and-dead-node-loops">4.7 Automated growth hygiene and dead-node loops</a>
+<a class="toc-l2" href="#5-native-software-factory-loops">5. Native software-factory loops</a>
+<a class="toc-l3" href="#51-declared-loops">5.1 Declared loops</a>
+<a class="toc-l3" href="#52-shadow-mode-and-the-10-run-90-trust-gate">5.2 Shadow mode and the 10-run / 90% trust gate</a>
+<a class="toc-l3" href="#53-risk-based-human-gates">5.3 Risk-based human gates</a>
+<a class="toc-l3" href="#54-stop-on-repeat-and-checkpoint-rollback">5.4 Stop-on-repeat and checkpoint rollback</a>
+<a class="toc-l3" href="#55-rule-enforcement-audit-era-pyramid">5.5 Rule enforcement audit (era pyramid)</a>
+<a class="toc-l3" href="#56-read-mostly-gardener-view-_eragarden">5.6 Read-mostly Gardener view (/_era/garden)</a>
+<a class="toc-l2" href="#6-public-benchmark-and-falsification-criteria">6. Public benchmark and falsification criteria</a>
+<a class="toc-l3" href="#61-baselines-and-benchmark-suite">6.1 Baselines and benchmark suite</a>
+<a class="toc-l3" href="#62-cache-aware-cost-accounting">6.2 Cache-aware cost accounting</a>
+<a class="toc-l3" href="#63-scale-benchmark-10-100-1000-screens">6.3 Scale benchmark (10 / 100 / 1,000 screens)</a>
+<a class="toc-l3" href="#64-explicit-hypotheses-and-falsification-criteria">6.4 Explicit hypotheses and falsification criteria</a>
+<a class="toc-l2" href="#7-roadmap-and-open-design-questions">7. Roadmap and open design questions</a>
+<a class="toc-l3" href="#71-phased-build-plan">7.1 Phased build plan</a>
+<a class="toc-l3" href="#72-open-design-questions">7.2 Open design questions</a>
+<a class="toc-l2" href="#references">References</a>
+  </nav>
+  <div>
+    <details class="toc-mobile">
+      <summary>Contents</summary>
+      <a class="toc-l2" href="#abstract">Abstract</a>
+<a class="toc-l2" href="#1-why-human-first-stacks-fail-coding-agents">1. Why human-first stacks fail coding agents</a>
+<a class="toc-l3" href="#11-implicit-conventions-and-constraint-decay">1.1 Implicit conventions and constraint decay</a>
+<a class="toc-l3" href="#12-patching-the-wrong-layer">1.2 Patching the wrong layer</a>
+<a class="toc-l3" href="#13-version-drift-and-ignored-agent-skills">1.3 Version drift and ignored agent skills</a>
+<a class="toc-l3" href="#14-frontend-backend-drift-and-flaky-ui-verification">1.4 Frontend-backend drift and flaky UI verification</a>
+<a class="toc-l3" href="#15-unbounded-codebase-growth">1.5 Unbounded codebase growth</a>
+<a class="toc-l3" href="#16-limits-of-current-agent-oriented-tools">1.6 Limits of current agent-oriented tools</a>
+<a class="toc-l2" href="#2-the-token-economics-of-agentic-coding">2. The token economics of agentic coding</a>
+<a class="toc-l3" href="#21-empirical-breakdown-of-agent-token-spend">2.1 Empirical breakdown of agent token spend</a>
+<a class="toc-l3" href="#22-static-representation-cost">2.2 Static representation cost</a>
+<a class="toc-l2" href="#3-core-architecture-an-agent-first-language-and-runtime">3. Core architecture: an agent-first language and runtime</a>
+<a class="toc-l3" href="#31-sharded-domain-graph-and-day-1-syntax-bake-off">3.1 Sharded domain graph and Day-1 syntax bake-off</a>
+<a class="toc-l3" href="#32-tiered-o1-manifest-dependency-context-packs-and-hard-token-budgets">3.2 Tiered O(1) manifest, dependency context packs, and hard token budgets</a>
+<a class="toc-l3" href="#33-append-only-revision-deltas-since-rev">3.3 Append-only revision deltas (--since &lt;rev&gt;)</a>
+<a class="toc-l3" href="#34-compact-failure-packets-and-framework-applied-repairs-fix-apply">3.4 Compact failure packets and framework-applied repairs (fix --apply)</a>
+<a class="toc-l3" href="#35-browser-free-server-rendered-html-and-headless-accessibility-tree-proof-receipts">3.5 Browser-free server-rendered HTML and headless accessibility-tree proof receipts</a>
+<a class="toc-l3" href="#36-verified-pure-typescript-escape-hatch-and-zero-dependency-runtime">3.6 Verified pure-TypeScript escape hatch and zero-dependency runtime</a>
+<a class="toc-l3" href="#37-dual-http-and-mcp-serving">3.7 Dual HTTP and MCP serving</a>
+<a class="toc-l2" href="#4-scaling-to-massive-agent-written-codebases">4. Scaling to massive agent-written codebases</a>
+<a class="toc-l3" href="#41-bounded-modules-with-enforced-public-contracts">4.1 Bounded modules with enforced public contracts</a>
+<a class="toc-l3" href="#42-one-small-file-per-node-for-clean-git-merges">4.2 One small file per node for clean git merges</a>
+<a class="toc-l3" href="#43-tiered-o1-progressive-manifest">4.3 Tiered O(1) progressive manifest</a>
+<a class="toc-l3" href="#44-exact-blast-radius-queries-era-impact">4.4 Exact blast-radius queries (era impact)</a>
+<a class="toc-l3" href="#45-incremental-subgraph-check-compile-and-verify">4.5 Incremental subgraph check, compile, and verify</a>
+<a class="toc-l3" href="#46-per-worktree-isolation-and-parallel-agents">4.6 Per-worktree isolation and parallel agents</a>
+<a class="toc-l3" href="#47-automated-growth-hygiene-and-dead-node-loops">4.7 Automated growth hygiene and dead-node loops</a>
+<a class="toc-l2" href="#5-native-software-factory-loops">5. Native software-factory loops</a>
+<a class="toc-l3" href="#51-declared-loops">5.1 Declared loops</a>
+<a class="toc-l3" href="#52-shadow-mode-and-the-10-run-90-trust-gate">5.2 Shadow mode and the 10-run / 90% trust gate</a>
+<a class="toc-l3" href="#53-risk-based-human-gates">5.3 Risk-based human gates</a>
+<a class="toc-l3" href="#54-stop-on-repeat-and-checkpoint-rollback">5.4 Stop-on-repeat and checkpoint rollback</a>
+<a class="toc-l3" href="#55-rule-enforcement-audit-era-pyramid">5.5 Rule enforcement audit (era pyramid)</a>
+<a class="toc-l3" href="#56-read-mostly-gardener-view-_eragarden">5.6 Read-mostly Gardener view (/_era/garden)</a>
+<a class="toc-l2" href="#6-public-benchmark-and-falsification-criteria">6. Public benchmark and falsification criteria</a>
+<a class="toc-l3" href="#61-baselines-and-benchmark-suite">6.1 Baselines and benchmark suite</a>
+<a class="toc-l3" href="#62-cache-aware-cost-accounting">6.2 Cache-aware cost accounting</a>
+<a class="toc-l3" href="#63-scale-benchmark-10-100-1000-screens">6.3 Scale benchmark (10 / 100 / 1,000 screens)</a>
+<a class="toc-l3" href="#64-explicit-hypotheses-and-falsification-criteria">6.4 Explicit hypotheses and falsification criteria</a>
+<a class="toc-l2" href="#7-roadmap-and-open-design-questions">7. Roadmap and open design questions</a>
+<a class="toc-l3" href="#71-phased-build-plan">7.1 Phased build plan</a>
+<a class="toc-l3" href="#72-open-design-questions">7.2 Open design questions</a>
+<a class="toc-l2" href="#references">References</a>
+    </details>
+    <article>
+<h1 id="era-working-name-an-agent-first-language-and-full-stack-web-framework">Era (working name): An agent-first language and full-stack web framework</h1>
+<p class="meta"><strong>Author:</strong> Nazeeh Vahora (@naz3eh)<br><strong>Date:</strong> December 2026<br><strong>Version:</strong> Architecture White Paper v0.1 (Pre-Build)<br><strong>Status:</strong> Architecture specification and falsifiable benchmark design. No runtime benchmarks have been executed yet; all performance figures for Era are pre-build targets and hypotheses to be tested in Week 1.</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Conventional web frameworks assume a human reads source files, remembers implicit conventions, and edits separate database, API, and UI layers. Coding-agent logs show why bolting skills or <code>AGENTS.md</code> files onto those stacks fails: input tokens outnumber output tokens by roughly 800 to 1, reading and search take 46.5% of tokens, context grows 5.3x across turns, and pass rates drop 27 to 30 percentage points as rules accumulate.</p>
+<p>This paper specifies Era (working name), an agent-first language and full-stack web framework designed for AI coding agents as the primary developers. Era stores an application as a sharded, versioned domain graph with one file per node. Agents query O(1) manifests and <code>--budget N</code> context packs, apply typed operations, receive <code>--since &lt;rev&gt;</code> deltas, delegate routine fixes to <code>fix --apply</code>, and verify changes with browser-free accessibility-tree proof receipts and shadow-gated loops. All performance targets (at least 50% fewer tokens than Next.js 16 with Drizzle, at least 25% lower cost than ArtScript, and flat cost from 10 to 1,000 screens) are unmeasured pre-build hypotheses for Week 1.</p>
+<hr />
+<h2 id="1-why-human-first-stacks-fail-coding-agents">1. Why human-first stacks fail coding agents</h2>
+<p>Human-oriented web frameworks optimize for human file navigation, expressive abstractions, and ecosystem breadth. Coding agents experience those same properties as structural failure modes. Empirical studies from 2026 isolate five recurring defects when agents build and maintain applications on human-first stacks.</p>
+<h3 id="11-implicit-conventions-and-constraint-decay">1.1 Implicit conventions and constraint decay</h3>
+<p>Conventional frameworks encode critical behavior in directory layouts, file-naming rules, middleware order, and ORM conventions that live outside any single file. The Constraint Decay study (arXiv 2605.06445) measured agent accuracy as structural rules accumulate across schema definitions, ORM mappings, authorization checks, and API contracts. Agent pass rates dropped 27 to 30 percentage points as constraints piled up, and convention-heavy frameworks started 25 to 32 percentage points behind more explicit baselines. When rules live in prose or convention rather than a checked graph, every added requirement increases the chance that an edit silently violates an earlier invariant.</p>
+<h3 id="12-patching-the-wrong-layer">1.2 Patching the wrong layer</h3>
+<p>Web applications split a single user requirement across database migrations, model types, server actions, API routes, client state, and UI components. Beyond Resolution Rates (arXiv 2604.02547) found that top coding agents located the right file yet patched the wrong architectural layer on 10 of 12 never-solved tasks. The same study reported a +0.50 correlation between validation effort and task success. Without a single typed representation that links data, access rules, handlers, and screens, agents frequently apply a local fix that compiles in isolation while breaking an adjacent layer.</p>
+<h3 id="13-version-drift-and-ignored-agent-skills">1.3 Version drift and ignored agent skills</h3>
+<p>Fast-moving JavaScript ecosystems outpace model training cutoffs. Adding external skill files or prompt libraries does not reliably fix this gap. In January 2026, Vercel evaluated coding agents on Next.js 16 tasks and found that agents never opened available skill files in 56% of cases. Replacing optional skills with a compact, inline documentation index raised Next.js 16 pass rates from 53% to 100%. The implication for framework design is direct: anything an agent must remember to look up will often be skipped, and any third-party dependency introduces version drift against model weights.</p>
+<h3 id="14-frontend-backend-drift-and-flaky-ui-verification">1.4 Frontend-backend drift and flaky UI verification</h3>
+<p>In standard full-stack applications, validation schemas, transport types, API clients, and rendered views live in separate files. Agents routinely update a backend field while leaving a form input or client query stale. Verifying the UI then requires booting a real browser, waiting on hydration and network timing, and inspecting screenshots. Browser runs introduce timing flakes and heavy visual token bills, encouraging agents to skip end-to-end UI checks altogether.</p>
+<h3 id="15-unbounded-codebase-growth">1.5 Unbounded codebase growth</h3>
+<p>Human engineering teams rely on architectural taste, code review, and periodic refactoring to keep a repository navigable. Coding agents write code far faster than humans review it, and they tend to add new helpers, routes, and fields without deleting dead ones. Without machine-enforced module boundaries and automated reachability checks, agent-written repositories accumulate circular imports, duplicate logic, and sprawling context graphs that degrade every subsequent task.</p>
+<h3 id="16-limits-of-current-agent-oriented-tools">1.6 Limits of current agent-oriented tools</h3>
+<p>Recent projects have attacked individual parts of this problem, yet none close the full loop from agent edit to full-stack verification and scale governance. As of December 19, 2026, <code>agentlanguages.dev</code> tracked 74 agent-oriented languages, most targeting systems or general-purpose programming rather than full-stack web applications. On December 1 and 2, 2026, Laravel shipped beta releases of Laravel Rust (built on Axum and Tokio) and Laravel Go (built on <code>net/http</code> and goroutines), reaching v0.4.0 on December 16. Taylor Otwell framed the shift directly in the Laravel Rust announcement:</p>
+<blockquote>
+<p>"Laravel Rust is built with the forward-looking perspective that humans will increasingly neither write nor manually read application code at scale."</p>
+</blockquote>
+<p>Laravel Rust and Laravel Go improve backend runtime speed and compile-time safety and bundle agent skills, yet they leave the frontend in React, Vue, or Svelte via Inertia, keep human-readable files as the source of truth, and provide no context governor, repair engine, or native loop runner. Table 1 summarizes how adjacent projects map onto the problem space.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Project</th>
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">Core agent-facing idea</th>
+<th style="text-align: left;">Primary limit for Era's goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Laravel Rust / Go</td>
+<td style="text-align: left;">Compiled backend framework</td>
+<td style="text-align: left;">Strict compiler, Laravel conventions, bundled agent skills</td>
+<td style="text-align: left;">Frontend stays in React/Vue/Svelte via Inertia; file-based source</td>
+</tr>
+<tr>
+<td style="text-align: left;">OpenTide</td>
+<td style="text-align: left;">Live-app kernel</td>
+<td style="text-align: left;">App stored as a semantic graph edited via 100+ MCP tools; server-minted evidence</td>
+<td style="text-align: left;">TypeScript, backend-heavy; frontend depth unclear</td>
+</tr>
+<tr>
+<td style="text-align: left;">ArtScript</td>
+<td style="text-align: left;">Agent web language</td>
+<td style="text-align: left;">Compact syntax, JSON errors with fixes, <code>art patch</code> edits; claims about half the cost of React or Next.js</td>
+<td style="text-align: left;">Agent still writes and edits source files directly</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lingot</td>
+<td style="text-align: left;">Declarative Rust web framework</td>
+<td style="text-align: left;">Tables, views, actions, and mandatory policies; errors carry proposed fixes</td>
+<td style="text-align: left;">Early draft (v0.0.1); agent still writes source and HTML templates</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mandu</td>
+<td style="text-align: left;">Bun full-stack framework</td>
+<td style="text-align: left;">Single contract generates types, OpenAPI, and tests; runtime Guard; 100+ MCP tools</td>
+<td style="text-align: left;">Still built on React and conventional files</td>
+</tr>
+<tr>
+<td style="text-align: left;">Expo Exact</td>
+<td style="text-align: left;">Cross-platform UI framework</td>
+<td style="text-align: left;">Declarative Contract UI, 10 agent operations, agent-controlled clock</td>
+<td style="text-align: left;">UI layer only; no data, auth, or API model</td>
+</tr>
+<tr>
+<td style="text-align: left;">Vercel Zero</td>
+<td style="text-align: left;">Systems language</td>
+<td style="text-align: left;">Graph store and JSON diagnostics with typed repair plans</td>
+<td style="text-align: left;">Systems programming, not full-stack web apps</td>
+</tr>
+<tr>
+<td style="text-align: left;">Wasp 0.27</td>
+<td style="text-align: left;">Spec-driven web tool</td>
+<td style="text-align: left;">Single configuration spec and per-worktree databases</td>
+<td style="text-align: left;">Covers wiring only; no full-stack verification loop</td>
+</tr>
+<tr>
+<td style="text-align: left;">Builder.io Agent-Native</td>
+<td style="text-align: left;">Action runtime</td>
+<td style="text-align: left;">Define an action once; serve it to UI and end-user agents over MCP, HTTP, and CLI</td>
+<td style="text-align: left;">Targets end-user agents, not coding agents</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four specific gaps remain open across this ecosystem: no full-stack single graph spans data, auth, API, UI, and acceptance criteria; no framework governs agent context with hard per-command token caps and revision deltas; no graph-based framework is sharded for massive multi-agent codebases; and no framework binds deterministic full-stack proof receipts to shadow-gated native loops.</p>
+<hr />
+<h2 id="2-the-token-economics-of-agentic-coding">2. The token economics of agentic coding</h2>
+<p>Designing an agent-first language requires measuring where coding agents actually spend tokens and money. A common assumption is that shrinking output syntax solves agent cost. Empirical telemetry from 2026 shows the opposite: input context dominates cost, and naive compression can reduce task accuracy.</p>
+<h3 id="21-empirical-breakdown-of-agent-token-spend">2.1 Empirical breakdown of agent token spend</h3>
+<p>Six published measurements anchor Era's architecture:</p>
+<ol>
+<li><strong>Input dwarfs output.</strong> Klarlabs (July 3, 2026) analyzed coding-agent execution logs and measured roughly 800 input tokens for every 1 output token; model prose accounted for 0.12% of total tokens. Bai et al. (arXiv 2604.22750, April 2026) similarly found that input tokens dominate total session cost, and that token spend on identical tasks varies up to 30x with no corresponding gain in accuracy.</li>
+<li><strong>Reading and searching consume nearly half of all tokens.</strong> Both Klarlabs session logs and FastContext (arXiv 2606.14066, June 2026) put file reading and repository search at approximately 46.5% of agent tokens, with shell and bash output accounting for another 26.6% in Klarlabs' breakdown.</li>
+<li><strong>Context is re-sent on every turn.</strong> Re-Reading Is Not Free (arXiv 2611.20873) measured multi-turn coding sessions and found that cached-context reads accounted for 94.8% of API-reported tokens, while total context size grew 5.3x over the course of a session. Even with prompt caching discounts, bloated tool outputs compound across every subsequent turn.</li>
+<li><strong>Over-compressing syntax hurts pass rates.</strong> The token minification study (arXiv 2606.01326) compressed source representations to cut input tokens by 42%, yet task resolution dropped by 12 percentage points. Cutting <em>what</em> an agent has to read beats mangling readability into cryptic shorthand.</li>
+<li><strong>Structured checks beat re-reading.</strong> FlowPlan (arXiv 2611.13241) replaced post-edit file re-reading with deterministic structured checks and reduced token consumption to 0.32 to 0.76x of baseline with zero loss in task accuracy.</li>
+<li><strong>Screenshots impose a heavy verification tax.</strong> Yeswelab (October 19, 2026) compared browser verification modes on a 10-step web task and measured 1,991 tokens using the accessibility tree versus 13,650 tokens using screenshots, an 85% token reduction.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Cost driver</th>
+<th style="text-align: left;">Empirical finding</th>
+<th style="text-align: left;">Source</th>
+<th style="text-align: left;">Architectural implication for Era</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Input vs. output ratio</td>
+<td style="text-align: left;">~800 input tokens per 1 output token; up to 30x variance on same task</td>
+<td style="text-align: left;">Klarlabs (Jul 2026); Bai et al. (arXiv 2604.22750)</td>
+<td style="text-align: left;">Optimize read path and turn count first, not only output syntax</td>
+</tr>
+<tr>
+<td style="text-align: left;">Reading and searching</td>
+<td style="text-align: left;">~46.5% of tokens spent reading files and searching repos; 26.6% on bash output</td>
+<td style="text-align: left;">Klarlabs (Jul 2026); FastContext (arXiv 2606.14066)</td>
+<td style="text-align: left;">Replace repo search with O(1) manifests and exact dependency context packs</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multi-turn re-reads</td>
+<td style="text-align: left;">94.8% of API-reported tokens are cached re-reads; context grows 5.3x per session</td>
+<td style="text-align: left;">Re-Reading Is Not Free (arXiv 2611.20873)</td>
+<td style="text-align: left;">Return small append-only <code>--since &lt;rev&gt;</code> deltas and enforce <code>--budget N</code> caps</td>
+</tr>
+<tr>
+<td style="text-align: left;">Syntax minification</td>
+<td style="text-align: left;">42% fewer input tokens, but task resolution drops 12 percentage points</td>
+<td style="text-align: left;">Minification study (arXiv 2606.01326)</td>
+<td style="text-align: left;">Benchmark compact syntax against readable JSON Patch on pass rate before locking</td>
+</tr>
+<tr>
+<td style="text-align: left;">Post-edit verification</td>
+<td style="text-align: left;">Replacing re-reading with structured checks cuts tokens to 0.32 to 0.76x at equal accuracy</td>
+<td style="text-align: left;">FlowPlan (arXiv 2611.13241)</td>
+<td style="text-align: left;">Return compact proof receipts and deterministic failure packets instead of raw logs</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI verification</td>
+<td style="text-align: left;">Accessibility tree uses 1,991 tokens vs. 13,650 for screenshots (85% reduction)</td>
+<td style="text-align: left;">Yeswelab (Oct 2026)</td>
+<td style="text-align: left;">Verify UI headlessly against the accessibility tree with zero screenshot tokens</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-static-representation-cost">2.2 Static representation cost</h3>
+<p>To ground syntax choices before writing the compiler, we tokenized one small full-stack feature (a <code>task</code> entity with owner-only read/write access, a <code>/tasks</code> screen displaying a list and creation form, and one acceptance check) across six representations on December 20, 2026 using <code>gpt-tokenizer</code> (<code>o200k_base</code> and <code>cl100k_base</code>). We also compared a standard Next.js client-hook error message against a structured Era failure packet.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Artifact / representation</th>
+<th style="text-align: right;">Characters</th>
+<th style="text-align: right;"><code>o200k_base</code> tokens</th>
+<th style="text-align: right;"><code>cl100k_base</code> tokens</th>
+<th style="text-align: left;">Relative size vs. Next.js</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Next.js sketch (page, server action, Prisma model)</td>
+<td style="text-align: right;">1,199</td>
+<td style="text-align: right;">306</td>
+<td style="text-align: right;">298</td>
+<td style="text-align: left;">1.00x (baseline)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pretty JSON graph</td>
+<td style="text-align: right;">403</td>
+<td style="text-align: right;">133</td>
+<td style="text-align: right;">134</td>
+<td style="text-align: left;">0.43x</td>
+</tr>
+<tr>
+<td style="text-align: left;">Compact JSON graph</td>
+<td style="text-align: right;">325</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: left;">0.29x</td>
+</tr>
+<tr>
+<td style="text-align: left;">TOON-like notation</td>
+<td style="text-align: right;">277</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: left;">0.29x</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-expression</td>
+<td style="text-align: right;">244</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: left;">0.23x</td>
+</tr>
+<tr>
+<td style="text-align: left;">Compact slice operations (candidate wire form)</td>
+<td style="text-align: right;">157</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: left;">0.14x</td>
+</tr>
+<tr>
+<td style="text-align: left;">Next.js <code>useState</code> client-hook prose error</td>
+<td style="text-align: right;">364</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: left;">1.00x (error baseline)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Era structured failure packet</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: left;">0.29x</td>
+</tr>
+</tbody>
+</table></div>
+<p>Static token counts favor compact slice operations by roughly 3x over pretty JSON and 7x over the Next.js sketch. However, static token size does not guarantee session savings if a compact grammar causes syntax retries. Because of the minification penalty documented in arXiv 2606.01326, Era treats the wire syntax as an empirical question to settle on Day 1 rather than a dogma.</p>
+<hr />
+<h2 id="3-core-architecture-an-agent-first-language-and-runtime">3. Core architecture: an agent-first language and runtime</h2>
+<p>Era treats the framework as the agent's working memory, token governor, static checker, repair engine, and verification runtime. Instead of letting an agent grep a repository, edit raw text files, parse prose stack traces, and guess whether a screen works, Era exposes a typed graph interface over both a CLI and a stdio MCP server.</p>
+<pre><code>Coding agent(s) (Claude Code, Codex, Devin, any MCP client)
+       |
+       v
+Native loop runner &amp; safety gates
+  (shadow mode, trust gate, risk gates, budgets, stop-on-repeat x2)
+       |
+       v
+Context &amp; mutation interface
+  (L0/L1/L2 manifest, --budget N, --since &lt;rev&gt;, slice ops, cost ledger)
+       |
+       v
+Sharded domain graph (canonical JSON IR, one small file per node)
+  (bounded modules, contracts, entities, auth, actions, screens, accept)
+       |
+       v
+Incremental checker &amp; blast-radius engine
+  (subgraph validation, contract boundaries, entropy &amp; pyramid audit)
+       |
+       +---[errors]---&gt; &lt;150-token failure packet &amp; framework-applied `fix --apply`
+       |
+       +---[ok]-------&gt; Incremental deterministic build
+                         (zero-dep Node 22.18+, native .ts, node:sqlite,
+                          dual HTTP + MCP serving, server-rendered HTML/forms)
+                               |
+                               v
+                        Headless full-stack simulator
+                         (seeded SQLite, frozen clock, API + a11y-tree checks)
+                               |
+                               v
+                        Proof receipts (tiny pass/fail per criterion)
+                               |
+                               +---[fail]--&gt; next loop turn (or rollback)
+                               +---[pass]--&gt; Review card &amp; Gardener view
+</code></pre>
+<h3 id="31-sharded-domain-graph-and-day-1-syntax-bake-off">3.1 Sharded domain graph and Day-1 syntax bake-off</h3>
+<p>The canonical source of truth in Era is a typed, versioned domain graph stored on disk as normalized JSON IR, partitioned into bounded modules with one small file per node. Every entity, access policy, action, screen, acceptance criterion, and loop is a first-class graph node with a stable identifier and explicit dependency edges.</p>
+<p>To separate storage durability from agent token efficiency, Era distinguishes the canonical JSON storage IR from the agent-facing authoring syntax. A full-stack feature in the candidate compact slice-operation syntax looks like this:</p>
+<pre><code class="language-text">task title:str done:bool owner:user | own
+tasks: list tasks.mine + form newTask @/tasks
+ok add-task: /tasks, title=&quot;Buy milk&quot;, submit =&gt; tasks has &quot;Buy milk&quot;
+</code></pre>
+<p>In 44 <code>o200k</code> tokens, those three lines declare the database entity, owner-only read and write access policy, server route, list query, creation form, and end-to-end acceptance test. Common CRUD operations use declared implementations generated directly from the graph with zero hand-written handler boilerplate.</p>
+<p>Because arXiv 2606.01326 showed that over-compressed syntax can reduce resolution accuracy, Week 1 Day 1 runs a controlled syntax bake-off before locking the authoring interface. The bake-off pits the compact slice-operation syntax against readable JSON Patch operations on identical full-stack edit tasks, measuring both total session tokens and first-pass accuracy. Era locks whichever representation achieves lower total cost per passing task.</p>
+<h3 id="32-tiered-o1-manifest-dependency-context-packs-and-hard-token-budgets">3.2 Tiered O(1) manifest, dependency context packs, and hard token budgets</h3>
+<p>Agents in Era do not browse source files or run repository-wide grep. Instead, the framework serves structured views derived directly from the dependency graph:</p>
+<ul>
+<li><strong>L0 Root Map (~200 to 400 tokens):</strong> Lists module names, one-line purposes, exported symbols, cross-module import edges, and current revision numbers.</li>
+<li><strong>L1 Module Manifest (~300 to 600 tokens):</strong> Lists the nodes inside one module alongside the exact signatures of imported symbols.</li>
+<li><strong>L2 Dependency Context Pack:</strong> For any target node or action (<code>era context tasks.create</code>), the framework computes the exact 1-hop dependency closure (the action specification, its handler if custom, the entities and access rules it touches, and any failing acceptance criteria).</li>
+</ul>
+<p>Every CLI and MCP command enforces a hard <code>--budget N</code> token cap. When a response exceeds <code>N</code> tokens, the framework drops lowest-priority fields first, guarantees that the required identifiers and errors remain intact, and returns a continuation cursor for the omitted tail. A built-in cost ledger (<code>era stats</code>) records input, cached, and output tokens per command, task, and loop run.</p>
+<h3 id="33-append-only-revision-deltas-since-rev">3.3 Append-only revision deltas (<code>--since &lt;rev&gt;</code>)</h3>
+<p>Multi-turn coding sessions suffer from compounding context growth (5.3x in arXiv 2611.20873). Every mutation in Era increments a monotonic graph revision number. When an agent queries state or submits an edit with <code>--since &lt;rev&gt;</code>, the framework returns only the semantic nodes and receipts that changed after <code>&lt;rev&gt;</code>. Replies stay small and append-only, which preserves prefix stability for LLM prompt caches while curbing context growth across turns.</p>
+<h3 id="34-compact-failure-packets-and-framework-applied-repairs-fix-apply">3.4 Compact failure packets and framework-applied repairs (<code>fix --apply</code>)</h3>
+<p>When a check fails, Era never dumps raw compiler prose or stack traces. It returns a structured failure packet capped below 150 tokens containing four fields: a stable error code, the offending node ID, a minimal counterexample, and a typed repair operation. For example, a 96-token Next.js client-hook error compresses into a 28-token packet:</p>
+<pre><code class="language-text">E_CLIENT_HOOK tasks.form: useState in server node; fix: move interactive part to client node | op: split tasks.form client
+</code></pre>
+<p>Because repair operations are typed graph mutations rather than prose hints, routine mechanical repairs (missing imports, missing auth policy defaults, schema-to-form field mismatches, unused node cleanup) can be executed directly by the framework via <code>era fix --apply</code>. The framework applies the repair and re-runs the checker in a single step, spending zero agent output tokens and avoiding an entire repair turn. Bad edits that introduce new graph errors are rejected atomically before disk writes occur.</p>
+<h3 id="35-browser-free-server-rendered-html-and-headless-accessibility-tree-proof-receipts">3.5 Browser-free server-rendered HTML and headless accessibility-tree proof receipts</h3>
+<p>Verification in Era is mandatory, deterministic, and full-stack. Rather than compiling v1 screens to a heavy client-side single-page application that demands a headless browser and screenshots, v1 compiles screens to server-rendered HTML with standard HTML forms.</p>
+<p>The built-in headless simulator boots the compiled application in-process against a seeded in-memory SQLite database with a frozen clock. It executes both API assertions and UI flows (opening routes, filling form fields, submitting forms, and inspecting the resulting accessibility tree) directly against the server-rendered output. Each acceptance criterion returns a compact proof receipt (pass/fail status, assertion ID, and a minimal diff on failure) with zero screenshot tokens and zero browser-timing flakes. Real-browser verification remains an optional deeper check, not the inner-loop bottleneck.</p>
+<h3 id="36-verified-pure-typescript-escape-hatch-and-zero-dependency-runtime">3.6 Verified pure-TypeScript escape hatch and zero-dependency runtime</h3>
+<p>Declarative graphs hit a ceiling when applications need custom business logic, external API calls, or complex calculations. Era handles custom logic through small, pure TypeScript handler functions referenced by graph nodes. Each handler declares its typed inputs, outputs, and allowed effects (such as database reads, writes, or outbound HTTP) and cannot import framework internals. The checker verifies that the handler matches its graph contract before compilation.</p>
+<p>The v1 runtime targets Node 22.18+ using native <code>.ts</code> execution and the built-in <code>node:sqlite</code> module, with zero external npm dependencies in the core runtime. Zero dependencies eliminate package-version drift against LLM training data and remove build-step latency from the edit-check-verify loop.</p>
+<h3 id="37-dual-http-and-mcp-serving">3.7 Dual HTTP and MCP serving</h3>
+<p>Applications built with Era serve both human users and end-user AI agents from a single definition. When <code>era serve</code> boots a compiled application, every declared action is exposed both as a typed HTTP endpoint (backing the server-rendered UI and standard API clients) and as a schema-validated MCP tool. End-user agents interact with the running app through the same auth policies and invariants that govern human HTTP requests, with no duplicate wrapper layer.</p>
+<hr />
+<h2 id="4-scaling-to-massive-agent-written-codebases">4. Scaling to massive agent-written codebases</h2>
+<p>Because coding agents generate entities, actions, and screens far faster than human engineering teams, an agent-built application can reach hundreds of entities and thousands of screens in weeks. Both conventional file trees and naive single-file specifications collapse at that scale: flat manifests overflow context windows, global spec files cause merge conflicts between parallel agents, full test suites slow to a crawl, and dead code accumulates unchecked.</p>
+<p>Era treats massive-codebase manageability as a core architectural invariant. The goal is O(1) agent cost per change: the tokens and wall time required to modify a feature should depend on the size of the feature's dependency closure, not on the total size of the application.</p>
+<h3 id="41-bounded-modules-with-enforced-public-contracts">4.1 Bounded modules with enforced public contracts</h3>
+<p>The application graph is partitioned into explicit bounded modules (for example, <code>auth</code>, <code>billing</code>, <code>tasks</code>). Each module declares its public exports (entities, actions, events, and types) and its explicit imports from other modules. Reaching into another module's private internal nodes is a compile-time error, and the module dependency graph is checked to stay acyclic.</p>
+<h3 id="42-one-small-file-per-node-for-clean-git-merges">4.2 One small file per node for clean git merges</h3>
+<p>Rather than storing the entire application in one monolithic <code>era.json</code> file, Era serializes the graph as one small canonical file per node under its owning module directory. Storing one node per file produces three practical benefits at scale: git diffs read as changes to named semantic nodes rather than noisy line offsets, standard git merges stay clean without custom merge drivers, and two agents editing different actions in the same module rarely touch the same file.</p>
+<h3 id="43-tiered-o1-progressive-manifest">4.3 Tiered O(1) progressive manifest</h3>
+<p>Context loading never scales linearly with repository size. An agent starting a task reads only the L0 Root Map (~200 to 400 tokens, even in a 500-entity or 10,000-node app), expands the L1 manifest of the single module it needs (~300 to 600 tokens), and requests a budgeted L2 dependency context pack for the target node:</p>
+<pre><code class="language-text"># L0 Root Map (stays ~250 tokens even in a 500-entity app)
+domains:
+  auth     [exports: User, session.verify]                     rev:412
+  billing  [imports: auth.User | exports: Plan, charge.create] rev:889
+  tasks    [imports: auth.User | exports: Task, tasks.mine]    rev:1204
+
+# Agent zooms into one module + exact dependency pack (--budget 1200)
+$ era context tasks.create --budget 1200 --since rev:1201
+</code></pre>
+<h3 id="44-exact-blast-radius-queries-era-impact">4.4 Exact blast-radius queries (<code>era impact</code>)</h3>
+<p>Before changing a shared entity field, access policy, or exported action signature, an agent runs <code>era impact &lt;node&gt;</code>. Because every reference is a typed edge in the graph, the framework returns the exact downstream subgraph of affected modules, actions, screens, and acceptance criteria. Agents know the exact blast radius of a breaking change before making it, eliminating brittle repo-wide text searches.</p>
+<h3 id="45-incremental-subgraph-check-compile-and-verify">4.5 Incremental subgraph check, compile, and verify</h3>
+<p>Every node in Era is content-addressed by its normalized definition and its dependency hashes. When a change touches a node, type-checking, code generation, and headless proof-receipt verification execute only on the affected subgraph. Untouched modules are served from cache at zero wall-time cost and zero token cost.</p>
+<h3 id="46-per-worktree-isolation-and-parallel-agents">4.6 Per-worktree isolation and parallel agents</h3>
+<p>Multiple coding agents can work concurrently on the same Era repository without colliding on global state. Each agent claims a module scope, submits revision-checked operations that reject stale writes if the target node moved, and runs verification against an isolated per-worktree SQLite database (building on the isolation pattern popularized by Wasp and OpenTide's task forks).</p>
+<h3 id="47-automated-growth-hygiene-and-dead-node-loops">4.7 Automated growth hygiene and dead-node loops</h3>
+<p>Agents frequently add new code without removing superseded paths. Era includes built-in structural hygiene checks that flag unreachable nodes, unused entity fields, duplicate actions sharing identical inputs, outputs, and effects, oversized modules exceeding a configurable node limit, and rules still enforced only in prose. Each hygiene finding carries a typed repair operation (merge, delete, or split) so a scheduled cleanup loop can keep large agent-written repositories compact over time.</p>
+<hr />
+<h2 id="5-native-software-factory-loops">5. Native software-factory loops</h2>
+<p>External automation tools such as Warp Factories, Claude Code routines, and Devin run coding loops outside the application, treating the repository as an opaque folder of files. Era makes the software-factory loop a first-class node declared inside the application graph, governed by the same checker, budgets, and proof receipts as application code.</p>
+<p>This design follows Lauren Tan (poteto)'s December 11, 2026 engineering stream with Matt Palmer ("Software factories, the future of engineering, and mindset"). Tan defines a factory plainly at 0:48:22:</p>
+<blockquote>
+<p>"That's really a factory. It's just it's just a trigger."</p>
+</blockquote>
+<p>Her core warning is that quality must precede throughput. Wiring an automated trigger onto a low-trust loop produces "a thousand pull requests that are all crap" and burns tokens without shipping reliable software. The path to reliable automation is moving engineering rules out of prose (<code>AGENTS.md</code>, skills, human review comments) up into deterministic checks enforced by the codebase itself.</p>
+<h3 id="51-declared-loops">5.1 Declared loops</h3>
+<p>A loop node inside the Era graph declares its module scope, trigger, context pack, pluggable coding agent, verification ladder, merge gate, token and turn budgets, stop conditions, and rollback behavior:</p>
+<pre><code class="language-text">loop fix-tasks
+  domain  tasks
+  trigger manual | on:test.failed
+  context pack:failing --budget 2000
+  agent   pluggable (claude, codex, mcp)
+  verify  check &gt; receipts &gt; fuzz(200)
+  gate    auto:[spec, handler] | human:[auth, schema, contract]
+  budget  6 turns | 40k tokens
+  stop    all receipts pass | budget hit | same failure x2
+  mode    shadow (enable requires &gt;=10 runs @ &gt;=90% pass)
+  on-stop checkpoint rollback on fail + review card
+</code></pre>
+<p>The CLI drives loops with <code>era loop run</code>, <code>era loop replay</code>, and <code>era loop stats</code>. The verification ladder always executes cheap deterministic checks first (graph check, then incremental compile, then subgraph proof receipts, then schema-based property fuzzing) so expensive checks run only on candidates that pass cheaper gates.</p>
+<h3 id="52-shadow-mode-and-the-10-run-90-trust-gate">5.2 Shadow mode and the 10-run / 90% trust gate</h3>
+<p>Every newly declared loop starts in shadow mode. In shadow mode, the loop runs on triggers, generates patches, executes the full verification ladder, and logs an evidence bundle, yet applies nothing to the repository. Running <code>era loop enable</code> is rejected by the framework until the loop meets its configured trust bar: by default, at least 10 shadow runs with a 90% or higher pass rate. Automation must earn write access through measured reliability.</p>
+<h3 id="53-risk-based-human-gates">5.3 Risk-based human gates</h3>
+<p>Not every change carries the same blast radius. Era attaches risk-based gates to loop outputs:</p>
+<ul>
+<li><strong>Auto-apply tier:</strong> Low-risk specification and pure handler fixes that pass all checks, proof receipts, and property tests apply automatically without blocking on a human.</li>
+<li><strong>Human-approval tier:</strong> Changes touching authentication policies, database entity schemas, or exported cross-module contracts always pause in a review inbox with an evidence bundle (semantic diff, proof receipts, fuzzing summary, and token cost).</li>
+</ul>
+<h3 id="54-stop-on-repeat-and-checkpoint-rollback">5.4 Stop-on-repeat and checkpoint rollback</h3>
+<p>Autonomous loops waste the most money when an agent gets stuck oscillating on the same error. Era enforces hard turn caps, hard token budgets, and a stop-on-repeat rule: if a loop hits the identical failure packet code and node twice (<code>same failure x2</code>), the runner halts immediately, rolls the graph back to the last passing checkpoint revision, and emits a compact review card explaining the blocker.</p>
+<h3 id="55-rule-enforcement-audit-era-pyramid">5.5 Rule enforcement audit (<code>era pyramid</code>)</h3>
+<p>To operationalize Tan's rule-enforcement pyramid, Era tracks engineering rules in the graph alongside the layer that enforces each rule: prose, agent verification, deterministic check, or codebase design. Running <code>era pyramid</code> lists every rule still enforced only by prose, calculates the recurring token cost of injecting that prose into agent prompts, and suggests the deterministic check or schema constraint that can replace it.</p>
+<h3 id="56-read-mostly-gardener-view-_eragarden">5.6 Read-mostly Gardener view (<code>/_era/garden</code>)</h3>
+<p>Humans remain on the loop without reading raw generated source files. Era serves a built-in read-mostly dashboard at <code>/_era/garden</code> displaying the L0 module map, check and proof-receipt health, the <code>era pyramid</code> prose-rule audit, active and shadow loop statistics, the token cost ledger, and the human gate inbox. The dashboard permits only governance writes: approving or rejecting gated changes and toggling loops.</p>
+<hr />
+<h2 id="6-public-benchmark-and-falsification-criteria">6. Public benchmark and falsification criteria</h2>
+<p>Architecture arguments do not count until measured against real baselines. Before expanding Era beyond its core MVP, Week 1 concludes with a locked, reproducible public benchmark. Every performance target listed below is an <strong>unmeasured pre-build hypothesis</strong> designed to be falsified if Era fails to beat existing stacks.</p>
+<h3 id="61-baselines-and-benchmark-suite">6.1 Baselines and benchmark suite</h3>
+<p>Era will be benchmarked head-to-head against two baselines:</p>
+<ol>
+<li><strong>Next.js 16 + Drizzle ORM:</strong> The dominant human-first full-stack TypeScript baseline.</li>
+<li><strong>ArtScript:</strong> The closest compact-syntax agent-oriented web baseline, which already claims roughly half the token cost of React or Next.js.</li>
+</ol>
+<p>The same coding agent (Claude Code, pinned to a single model version) will build and modify 4 to 6 standard full-stack applications across all three stacks, with at least 3 independent runs per task to account for LLM variance:</p>
+<ul>
+<li>A task manager (to-do list with owner-scoped items and status toggles)</li>
+<li>A booking form (validated date/slot submission, conflict checks, and confirmation state)</li>
+<li>A small analytics dashboard (filtered queries, summary aggregates, and detail views)</li>
+<li>A multi-entity CRUD application with authentication and role-scoped access rules</li>
+</ul>
+<p>All implementations will be graded against identical held-back acceptance tests that the coding agent never sees during development.</p>
+<h3 id="62-cache-aware-cost-accounting">6.2 Cache-aware cost accounting</h3>
+<p>Because cached reads represent 94.8% of API-reported tokens in multi-turn sessions (arXiv 2611.20873), reporting a single blended token count hides real dollar cost. The benchmark runner will record and publish raw logs containing:</p>
+<ul>
+<li>Uncached input tokens</li>
+<li>Cached input tokens</li>
+<li>Output tokens</li>
+<li>Total USD cost computed from published model pricing</li>
+<li>Number of agent turns</li>
+<li>Context growth curve across turns</li>
+<li>Wall-clock time</li>
+<li>Held-back acceptance test pass rate</li>
+</ul>
+<h3 id="63-scale-benchmark-10-100-1000-screens">6.3 Scale benchmark (10 / 100 / 1,000 screens)</h3>
+<p>To test Era's large-codebase architecture directly, the benchmark includes a synthetic scale suite. The runner generates valid applications at three sizes: 10 screens, 100 screens, and 1,000 screens. It then applies the same 5 feature and bug-fix changes at each scale and measures tokens per change and check/verify wall time.</p>
+<h3 id="64-explicit-hypotheses-and-falsification-criteria">6.4 Explicit hypotheses and falsification criteria</h3>
+<p>Table 2 states the projected mechanism for each cost driver and the exact pre-build targets that define success or failure in Week 1.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Dimension</th>
+<th style="text-align: left;">Projected mechanism in Era</th>
+<th style="text-align: left;">Unmeasured pre-build hypothesis / Week-1 target</th>
+<th style="text-align: left;">Falsification condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Cost vs. Next.js 16 + Drizzle</td>
+<td style="text-align: left;">O(1) manifest, context packs, slice ops, <code>fix --apply</code>, browser-free receipts</td>
+<td style="text-align: left;">At least 50% fewer total tokens and lower USD cost at equal or higher pass rate</td>
+<td style="text-align: left;">Fails if token reduction is below 50% or pass rate drops below Next.js baseline</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cost vs. ArtScript</td>
+<td style="text-align: left;">Graph-owned context budgets, revision deltas, framework-applied repairs, headless receipts</td>
+<td style="text-align: left;">At least 25% lower USD cost per working app at equal or higher pass rate</td>
+<td style="text-align: left;">Fails if USD cost is not at least 25% below ArtScript at equal pass rate</td>
+</tr>
+<tr>
+<td style="text-align: left;">Large-codebase scaling</td>
+<td style="text-align: left;">Bounded modules, one file per node, L0/L1/L2 manifest, incremental subgraph checks</td>
+<td style="text-align: left;">Flat tokens per change and bounded check time across 10, 100, and 1,000 screens</td>
+<td style="text-align: left;">Fails if tokens per change climb meaningfully with screen count</td>
+</tr>
+<tr>
+<td style="text-align: left;">Authoring syntax</td>
+<td style="text-align: left;">Day-1 bake-off: compact slice ops vs. readable JSON Patch</td>
+<td style="text-align: left;">Lower total cost per passing task without incurring a minification pass-rate drop</td>
+<td style="text-align: left;">If slice ops hurt pass rate, fall back to readable JSON Patch immediately</td>
+</tr>
+</tbody>
+</table></div>
+<p>If Era misses these bars in Week 1, the raw logs and failure analysis will be published alongside the code rather than hidden.</p>
+<hr />
+<h2 id="7-roadmap-and-open-design-questions">7. Roadmap and open design questions</h2>
+<p>Building stays on hold until final sign-off on this specification and the language's final name. Once approved, execution follows a strict three-phase sequence designed to test the core economic hypothesis in seven days before investing in full factory automation or production adapters.</p>
+<h3 id="71-phased-build-plan">7.1 Phased build plan</h3>
+<ul>
+<li><strong>Phase 1: Lean Week-1 MVP and public benchmark (Days 1 to 7).</strong></li>
+<li><em>Day 1:</em> Define the sharded domain-graph IR (one file per node), explicit module contracts, and L0/L1/L2 manifest. Run the Day-1 syntax bake-off comparing compact slice operations against readable JSON Patch on token count and first-pass accuracy.</li>
+<li><em>Days 2 to 3:</em> Build the incremental subgraph checker, <code>era impact</code> blast-radius analyzer, <code>&lt;150</code>-token failure packets, <code>era fix --apply</code>, and the deterministic compiler emitting a zero-dependency Node 22.18+ and <code>node:sqlite</code> full-stack app (HTTP, server-rendered HTML/forms, and MCP tool serving).</li>
+<li><em>Day 4:</em> Expose CLI and stdio MCP tools with hard <code>--budget N</code> caps, <code>--since &lt;rev&gt;</code> append-only deltas, declared CRUD implementations, and the <code>era stats</code> cost ledger.</li>
+<li><em>Day 5:</em> Build the incremental headless full-stack simulator (seeded SQLite, frozen clock, API and accessibility-tree assertions) returning compact proof receipts.</li>
+<li><em>Day 6:</em> Implement the minimal manual-trigger native loop (module scope, turn/token budgets, stop-on-repeat x2, checkpoint rollback, review card) and execute the 10 / 100 / 1,000-screen scale stress test.</li>
+<li><em>Day 7:</em> Run the locked benchmark against Next.js 16 + Drizzle and ArtScript across the 4 to 6 full-stack apps (&gt;=3 runs per task) and publish raw logs and results.</li>
+<li><strong>Phase 2: Safe software factory and Gardener UI (post-benchmark).</strong> Add shadow-mode trust gates (10 runs at &gt;=90% pass rate), risk-based human gates, schema-based property fuzzing, the <code>era pyramid</code> prose-rule audit, automated dead-node and duplicate-action hygiene loops, per-worktree parallel agent SQLite isolation, and the read-mostly <code>/_era/garden</code> dashboard.</li>
+<li><strong>Phase 3: Production scale and runtime portability.</strong> Add real authentication (sessions, sign-in providers, and role-based policies declared in the graph), richer client-side interactive components still verified through the accessibility tree, a PostgreSQL adapter with one-command deployments, structured runtime observability triggers (action errors, failed invariants, and slow actions feeding reproduction loops), and an optional Go runtime port compiling the same canonical graph for higher runtime throughput and a stricter backend compiler.</li>
+</ul>
+<h3 id="72-open-design-questions">7.2 Open design questions</h3>
+<p>Four questions remain open prior to kicking off Phase 1:</p>
+<ol>
+<li><strong>Final language name.</strong> "Era" is a working placeholder; a final short, CLI-friendly name that aligns with the agent-first language narrative is still under selection.</li>
+<li><strong>Authoring syntax lock.</strong> Whether the Day-1 bake-off confirms compact slice operations or favors readable JSON Patch (or a restricted TypeScript DSL) once pass-rate variance is measured.</li>
+<li><strong>Human visibility boundary.</strong> Beyond <code>/_era/garden</code> and generated readable projections of the graph, how much visual specification tooling humans need when agents author almost all edits.</li>
+<li><strong>Cross-module transaction semantics.</strong> How multi-module writes compose cleanly without violating strict module boundary encapsulation when Phase 3 introduces PostgreSQL.</li>
+</ol>
+<hr />
+<h2 id="references">References</h2>
+<ol>
+<li>Bai et al. (April 2026). <em>How do AI agents spend your money?</em> arXiv:2604.22750. <a href="https://arxiv.org/abs/2604.22750" rel="noopener">https://arxiv.org/abs/2604.22750</a></li>
+<li><em>Beyond Resolution Rates</em> (April 2026). arXiv:2604.02547. <a href="https://arxiv.org/abs/2604.02547" rel="noopener">https://arxiv.org/abs/2604.02547</a></li>
+<li><em>Constraint Decay</em> (May 2026). arXiv:2605.06445. <a href="https://arxiv.org/abs/2605.06445" rel="noopener">https://arxiv.org/abs/2605.06445</a></li>
+<li><em>Reducing token usage of state-in-context agents using minification</em> (June 2026). arXiv:2606.01326. <a href="https://arxiv.org/abs/2606.01326" rel="noopener">https://arxiv.org/abs/2606.01326</a></li>
+<li><em>FastContext: training efficient repository explorer for coding agents</em> (June 2026). arXiv:2606.14066. <a href="https://arxiv.org/abs/2606.14066" rel="noopener">https://arxiv.org/abs/2606.14066</a></li>
+<li><em>FlowPlan: reducing the token cost of coding agents</em> (November 2026). arXiv:2611.13241. <a href="https://arxiv.org/abs/2611.13241" rel="noopener">https://arxiv.org/abs/2611.13241</a></li>
+<li><em>Re-Reading Is Not Free</em> (November 2026). arXiv:2611.20873. <a href="https://arxiv.org/abs/2611.20873" rel="noopener">https://arxiv.org/abs/2611.20873</a></li>
+<li>Klarlabs (July 3, 2026). <em>800 to 1: where AI coding tokens actually go.</em> <a href="https://klarlabs.de/writing/where-ai-coding-tokens-actually-go/" rel="noopener">https://klarlabs.de/writing/where-ai-coding-tokens-actually-go/</a></li>
+<li>Yeswelab (October 19, 2026). <em>Browser agents: accessibility tree vs screenshots tokens.</em> <a href="https://yeswelab.com/en/experiments/browser-agents-accessibility-tree-vs-screenshots-tokens/" rel="noopener">https://yeswelab.com/en/experiments/browser-agents-accessibility-tree-vs-screenshots-tokens/</a></li>
+<li>Vercel (January 2026). <em>AGENTS.md outperforms skills in our agent evals.</em></li>
+<li>Otwell, Taylor (December 1, 2026). <em>Introducing Laravel for Rust.</em> Laravel Blog. <a href="https://laravel.com/blog/introducing-laravel-for-rust/" rel="noopener">https://laravel.com/blog/introducing-laravel-for-rust/</a></li>
+<li>Laravel (December 2, 2026). <em>Introducing Laravel for Go.</em> Laravel Blog. <a href="https://laravel.com/blog/introducing-laravel-for-go" rel="noopener">https://laravel.com/blog/introducing-laravel-for-go</a></li>
+<li>Tan, Lauren (poteto) &amp; Palmer, Matt (December 11, 2026). <em>Software factories, the future of engineering, and mindset with Lauren Tan.</em> YouTube. <a href="https://youtu.be/7_kbBlaCQ9k" rel="noopener">https://youtu.be/7_kbBlaCQ9k</a></li>
+<li>OpenTide. <em>Agent-native web framework.</em> <a href="https://opentide.ai/" rel="noopener">https://opentide.ai/</a></li>
+<li>ArtScript. <em>Agent web language.</em> <a href="https://artscript.dev/" rel="noopener">https://artscript.dev/</a></li>
+<li>Lingot. <em>Web framework for AI agents.</em> <a href="https://lingot.run/" rel="noopener">https://lingot.run/</a></li>
+<li>Mandu. <em>Agent-native fullstack framework.</em> <a href="https://mandujs.com/en" rel="noopener">https://mandujs.com/en</a></li>
+<li>Genc, Deniz (November 10, 2026). <em>Expo launches Exact, a cross-platform UI framework built for AI agents.</em> <a href="https://deniz.in/expo-launches-exact-a-cross-platform-ui-framework-built-for-ai-agents" rel="noopener">https://deniz.in/expo-launches-exact-a-cross-platform-ui-framework-built-for-ai-agents</a></li>
+<li>InfoQ (August 6, 2026). <em>Vercel Labs ships Zero for AI.</em> <a href="https://www.infoq.com/news/2026/08/vercel-ships-zero-ai/" rel="noopener">https://www.infoq.com/news/2026/08/vercel-ships-zero-ai/</a></li>
+<li>Wasp (December 2026). <em>Web frameworks in 2026: year in review</em> and Wasp 0.27 release notes.</li>
+<li>Builder.io. <em>Agent-Native architecture and README.</em></li>
+</ol>
+    </article>
+  </div>
+</div>
+<footer class="foot">Era (working name) by Nazeeh Vahora (<a href="https://x.com/naz3eh">@naz3eh</a>). <a href="./whitepaper.pdf">PDF</a> · <a href="./whitepaper.md">Markdown</a> · <a href="https://github.com/naz3eh/era">GitHub</a></footer>
+</body>
+</html>
