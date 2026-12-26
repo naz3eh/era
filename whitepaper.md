@@ -1,4 +1,4 @@
-# Era (working name): An agent-first language and full-stack web framework
+# Era: An agent-first language and full-stack web framework
 
 **Author:** Nazeeh Vahora (@naz3eh)
 **Date:** December 2026
@@ -11,7 +11,7 @@
 
 Conventional web frameworks assume a human reads source files, remembers implicit conventions, and edits separate database, API, and UI layers. Coding-agent logs show why bolting skills or `AGENTS.md` files onto those stacks fails: input tokens outnumber output tokens by roughly 800 to 1, reading and search take 46.5% of tokens, context grows 5.3x across turns, and pass rates drop 27 to 30 percentage points as rules accumulate.
 
-This paper specifies Era (working name), an agent-first language and full-stack web framework designed for AI coding agents as the primary developers. Era stores an application as a sharded, versioned domain graph with one file per node. Agents query O(1) manifests and `--budget N` context packs, apply typed operations, receive `--since <rev>` deltas, delegate routine fixes to `fix --apply`, and verify changes with browser-free accessibility-tree proof receipts and shadow-gated loops. All performance targets (at least 50% fewer tokens than Next.js 16 with Drizzle, at least 25% lower cost than ArtScript, and flat cost from 10 to 1,000 screens) are unmeasured pre-build hypotheses for Week 1.
+This paper specifies Era, an agent-first language and full-stack web framework designed for AI coding agents as the primary developers. Era stores an application as a sharded, versioned domain graph with one file per node. Agents query O(1) manifests and `--budget N` context packs, apply typed operations, receive `--since <rev>` deltas, delegate routine fixes to `fix --apply`, and verify changes with browser-free accessibility-tree proof receipts and shadow-gated loops. All performance targets (at least 50% fewer tokens than Next.js 16 with Drizzle, at least 25% lower cost than ArtScript, and flat cost from 10 to 1,000 screens) are unmeasured pre-build hypotheses for Week 1.
 
 ---
 
@@ -69,7 +69,7 @@ Designing an agent-first language requires measuring where coding agents actuall
 
 ### 2.1 Empirical breakdown of agent token spend
 
-Six published measurements anchor Era's architecture:
+Seven reported measurements anchor Era's architecture:
 
 1. **Input dwarfs output.** Klarlabs (July 3, 2026) analyzed coding-agent execution logs and measured roughly 800 input tokens for every 1 output token; model prose accounted for 0.12% of total tokens. Bai et al. (arXiv 2604.22750, April 2026) similarly found that input tokens dominate total session cost, and that token spend on identical tasks varies up to 30x with no corresponding gain in accuracy.
 2. **Reading and searching consume nearly half of all tokens.** Both Klarlabs session logs and FastContext (arXiv 2606.14066, June 2026) put file reading and repository search at approximately 46.5% of agent tokens, with shell and bash output accounting for another 26.6% in Klarlabs' breakdown.
@@ -77,6 +77,7 @@ Six published measurements anchor Era's architecture:
 4. **Over-compressing syntax hurts pass rates.** The token minification study (arXiv 2606.01326) compressed source representations to cut input tokens by 42%, yet task resolution dropped by 12 percentage points. Cutting *what* an agent has to read beats mangling readability into cryptic shorthand.
 5. **Structured checks beat re-reading.** FlowPlan (arXiv 2611.13241) replaced post-edit file re-reading with deterministic structured checks and reduced token consumption to 0.32 to 0.76x of baseline with zero loss in task accuracy.
 6. **Screenshots impose a heavy verification tax.** Yeswelab (October 19, 2026) compared browser verification modes on a 10-step web task and measured 1,991 tokens using the accessibility tree versus 13,650 tokens using screenshots, an 85% token reduction.
+7. **Verification rivals generation in token spend.** Lauren Tan (poteto) reported at AI Engineer (November 14, 2026) that roughly 70% of her daily agent tokens go to verification rather than generation. Verification is therefore a first-class cost line in Era, measured separately from edit tokens and attacked with browser-free proof receipts instead of screenshots.
 
 | Cost driver | Empirical finding | Source | Architectural implication for Era |
 | :--- | :--- | :--- | :--- |
@@ -86,6 +87,7 @@ Six published measurements anchor Era's architecture:
 | Syntax minification | 42% fewer input tokens, but task resolution drops 12 percentage points | Minification study (arXiv 2606.01326) | Benchmark compact syntax against readable JSON Patch on pass rate before locking |
 | Post-edit verification | Replacing re-reading with structured checks cuts tokens to 0.32 to 0.76x at equal accuracy | FlowPlan (arXiv 2611.13241) | Return compact proof receipts and deterministic failure packets instead of raw logs |
 | UI verification | Accessibility tree uses 1,991 tokens vs. 13,650 for screenshots (85% reduction) | Yeswelab (Oct 2026) | Verify UI headlessly against the accessibility tree with zero screenshot tokens |
+| Verification loops | ~70% of daily agent tokens go to verification | Tan, AI Engineer (Nov 2026) | Track verification tokens and wall-clock separately; verify via accessibility-tree receipts instead of screenshots |
 
 ### 2.2 Static representation cost
 
@@ -162,6 +164,8 @@ In 44 `o200k` tokens, those three lines declare the database entity, owner-only 
 
 Because arXiv 2606.01326 showed that over-compressed syntax can reduce resolution accuracy, Week 1 Day 1 runs a controlled syntax bake-off before locking the authoring interface. The bake-off pits the compact slice-operation syntax against readable JSON Patch operations on identical full-stack edit tasks, measuring both total session tokens and first-pass accuracy. Era locks whichever representation achieves lower total cost per passing task.
 
+Two v1 design rules keep the graph honest. First, the schema rejects unenforced comment prose: free-text intent cannot be machine-checked, spends tokens on every read, and gives agents an escape hatch for rationalizing shortcuts, so intent must be expressed through checked acceptance criteria instead. Second, the bake-off also scores zero-nuance constructs alongside token count and first-pass accuracy: every construct in the chosen syntax must have exactly one unambiguous correct use, because constructs with several valid readings invite divergent agent interpretations.
+
 ### 3.2 Tiered O(1) manifest, dependency context packs, and hard token budgets
 
 Agents in Era do not browse source files or run repository-wide grep. Instead, the framework serves structured views derived directly from the dependency graph:
@@ -185,6 +189,8 @@ E_CLIENT_HOOK tasks.form: useState in server node; fix: move interactive part to
 ```
 
 Because repair operations are typed graph mutations rather than prose hints, routine mechanical repairs (missing imports, missing auth policy defaults, schema-to-form field mismatches, unused node cleanup) can be executed directly by the framework via `era fix --apply`. The framework applies the repair and re-runs the checker in a single step, spending zero agent output tokens and avoiding an entire repair turn. Bad edits that introduce new graph errors are rejected atomically before disk writes occur.
+
+Every diagnostic message and every `fix --apply` repair must target the root cause rather than patch around the symptom. The rule binds the declarative graph and the verified TypeScript escape hatch alike: a repair that quiets a failing check without correcting the node that produced it is rejected.
 
 ### 3.5 Browser-free server-rendered HTML and headless accessibility-tree proof receipts
 
@@ -300,9 +306,11 @@ Autonomous loops waste the most money when an agent gets stuck oscillating on th
 
 To operationalize Tan's rule-enforcement pyramid, Era tracks engineering rules in the graph alongside the layer that enforces each rule: prose, agent verification, deterministic check, or codebase design. Running `era pyramid` lists every rule still enforced only by prose, calculates the recurring token cost of injecting that prose into agent prompts, and suggests the deterministic check or schema constraint that can replace it.
 
+The audit also pushes repeated failures up the enforcement ladder. When a loop stops on the same failure packet twice under the stop-on-repeat rule or a human rejects the same change pattern twice in the gate inbox, Era drafts a deterministic check for that failure and queues it for human approval; once approved, it sweeps existing violations with `fix --apply`. Legacy anti-patterns get repaired once instead of being copied forward by future agents.
+
 ### 5.6 Read-mostly Gardener view (`/_era/garden`)
 
-Humans remain on the loop without reading raw generated source files. Era serves a built-in read-mostly dashboard at `/_era/garden` displaying the L0 module map, check and proof-receipt health, the `era pyramid` prose-rule audit, active and shadow loop statistics, the token cost ledger, and the human gate inbox. The dashboard permits only governance writes: approving or rejecting gated changes and toggling loops.
+Humans remain on the loop without reading raw generated source files. Era serves a built-in read-mostly dashboard at `/_era/garden` displaying the L0 module map, check and proof-receipt health, the `era pyramid` prose-rule audit, active and shadow loop statistics, the token cost ledger, and the human gate inbox. Two projections are generated automatically from the graph with no extra authoring: a user-POV feature map derived from screens, routes, and acceptance criteria that lets agents resolve vague requests to exact node IDs, and auto-drawn screen and flow statecharts that give humans a faster review surface. The dashboard permits only governance writes: approving or rejecting gated changes and toggling loops.
 
 ---
 
@@ -337,6 +345,8 @@ Because cached reads represent 94.8% of API-reported tokens in multi-turn sessio
 - Number of agent turns
 - Context growth curve across turns
 - Wall-clock time
+- Verification tokens (tracked separately)
+- Verification wall-clock time
 - Held-back acceptance test pass rate
 
 ### 6.3 Scale benchmark (10 / 100 / 1,000 screens)
@@ -365,13 +375,13 @@ Building stays on hold until final sign-off on this specification and the langua
 ### 7.1 Phased build plan
 
 - **Phase 1: Lean Week-1 MVP and public benchmark (Days 1 to 7).**
-  - *Day 1:* Define the sharded domain-graph IR (one file per node), explicit module contracts, and L0/L1/L2 manifest. Run the Day-1 syntax bake-off comparing compact slice operations against readable JSON Patch on token count and first-pass accuracy.
-  - *Days 2 to 3:* Build the incremental subgraph checker, `era impact` blast-radius analyzer, `<150`-token failure packets, `era fix --apply`, and the deterministic compiler emitting a zero-dependency Node 22.18+ and `node:sqlite` full-stack app (HTTP, server-rendered HTML/forms, and MCP tool serving).
+  - *Day 1:* Define the sharded domain-graph IR (one file per node, with unenforced comment prose rejected at the schema level), explicit module contracts, and L0/L1/L2 manifest. Run the Day-1 syntax bake-off comparing compact slice operations against readable JSON Patch on token count, first-pass accuracy, and zero-nuance construct clarity.
+  - *Days 2 to 3:* Build the incremental subgraph checker, `era impact` blast-radius analyzer, `<150`-token failure packets, `era fix --apply` restricted to root-cause repairs (including inside the TypeScript escape hatch), and the deterministic compiler emitting a zero-dependency Node 22.18+ and `node:sqlite` full-stack app (HTTP, server-rendered HTML/forms, and MCP tool serving).
   - *Day 4:* Expose CLI and stdio MCP tools with hard `--budget N` caps, `--since <rev>` append-only deltas, declared CRUD implementations, and the `era stats` cost ledger.
   - *Day 5:* Build the incremental headless full-stack simulator (seeded SQLite, frozen clock, API and accessibility-tree assertions) returning compact proof receipts.
   - *Day 6:* Implement the minimal manual-trigger native loop (module scope, turn/token budgets, stop-on-repeat x2, checkpoint rollback, review card) and execute the 10 / 100 / 1,000-screen scale stress test.
   - *Day 7:* Run the locked benchmark against Next.js 16 + Drizzle and ArtScript across the 4 to 6 full-stack apps (>=3 runs per task) and publish raw logs and results.
-- **Phase 2: Safe software factory and Gardener UI (post-benchmark).** Add shadow-mode trust gates (10 runs at >=90% pass rate), risk-based human gates, schema-based property fuzzing, the `era pyramid` prose-rule audit, automated dead-node and duplicate-action hygiene loops, per-worktree parallel agent SQLite isolation, and the read-mostly `/_era/garden` dashboard.
+- **Phase 2: Safe software factory and Gardener UI (post-benchmark).** Add shadow-mode trust gates (10 runs at >=90% pass rate), risk-based human gates, schema-based property fuzzing, the `era pyramid` prose-rule audit with promoted deterministic checks for repeated failures, automated dead-node and duplicate-action hygiene loops, per-worktree parallel agent SQLite isolation, the read-mostly `/_era/garden` dashboard with an auto-generated user-POV feature map and auto-drawn screen/flow statecharts, and `fix --apply` sweeps of legacy violations once a promoted check is approved.
 - **Phase 3: Production scale and runtime portability.** Add real authentication (sessions, sign-in providers, and role-based policies declared in the graph), richer client-side interactive components still verified through the accessibility tree, a PostgreSQL adapter with one-command deployments, structured runtime observability triggers (action errors, failed invariants, and slow actions feeding reproduction loops), and an optional Go runtime port compiling the same canonical graph for higher runtime throughput and a stricter backend compiler.
 
 ### 7.2 Open design questions
@@ -400,11 +410,12 @@ Four questions remain open prior to kicking off Phase 1:
 11. Otwell, Taylor (December 1, 2026). *Introducing Laravel for Rust.* Laravel Blog. https://laravel.com/blog/introducing-laravel-for-rust/
 12. Laravel (December 2, 2026). *Introducing Laravel for Go.* Laravel Blog. https://laravel.com/blog/introducing-laravel-for-go
 13. Tan, Lauren (poteto) & Palmer, Matt (December 11, 2026). *Software factories, the future of engineering, and mindset with Lauren Tan.* YouTube. https://youtu.be/7_kbBlaCQ9k
-14. OpenTide. *Agent-native web framework.* https://opentide.ai/
-15. ArtScript. *Agent web language.* https://artscript.dev/
-16. Lingot. *Web framework for AI agents.* https://lingot.run/
-17. Mandu. *Agent-native fullstack framework.* https://mandujs.com/en
-18. Genc, Deniz (November 10, 2026). *Expo launches Exact, a cross-platform UI framework built for AI agents.* https://deniz.in/expo-launches-exact-a-cross-platform-ui-framework-built-for-ai-agents
-19. InfoQ (August 6, 2026). *Vercel Labs ships Zero for AI.* https://www.infoq.com/news/2026/08/vercel-ships-zero-ai/
-20. Wasp (December 2026). *Web frameworks in 2026: year in review* and Wasp 0.27 release notes.
-21. Builder.io. *Agent-Native architecture and README.*
+14. Tan, Lauren (poteto) (November 14, 2026). *All Code Is Slop (Except Mine).* AI Engineer, YouTube. https://youtu.be/O_zcc6Xl12g
+15. OpenTide. *Agent-native web framework.* https://opentide.ai/
+16. ArtScript. *Agent web language.* https://artscript.dev/
+17. Lingot. *Web framework for AI agents.* https://lingot.run/
+18. Mandu. *Agent-native fullstack framework.* https://mandujs.com/en
+19. Genc, Deniz (November 10, 2026). *Expo launches Exact, a cross-platform UI framework built for AI agents.* https://deniz.in/expo-launches-exact-a-cross-platform-ui-framework-built-for-ai-agents
+20. InfoQ (August 6, 2026). *Vercel Labs ships Zero for AI.* https://www.infoq.com/news/2026/08/vercel-ships-zero-ai/
+21. Wasp (December 2026). *Web frameworks in 2026: year in review* and Wasp 0.27 release notes.
+22. Builder.io. *Agent-Native architecture and README.*

@@ -1,6 +1,6 @@
-# Era (working name): agent-first language and full-stack framework
+# Era: agent-first language and full-stack framework
 
-This repo holds the architecture white paper for Era (working name), a programming language and full-stack web framework designed for AI coding agents as the primary developers.
+This repo holds the architecture white paper for Era, a programming language and full-stack web framework designed for AI coding agents as the primary developers.
 
 Read it here:
 
