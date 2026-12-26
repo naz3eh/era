@@ -1,0 +1,444 @@
+// Era runtime engine: zero-dependency full-stack execution over the domain
+// graph. Backed by node:sqlite, serves three consumers:
+//   - HTTP/SSR server (serve.ts)
+//   - headless verify simulator (verify.ts) with seeded db + frozen clock
+//   - MCP tool surface (mcp.ts) for end-user agents
+// Custom logic lives in pure .ts handlers invoked with a declared ctx; they
+// never import framework internals.
+import { DatabaseSync } from 'node:sqlite';
+import { existsSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { loadApp, type AppGraph, type Node } from '../graph/store.ts';
+import { resolveRef } from '../graph/refs.ts';
+import {
+  FIELD_TYPES, type ActionSpec, type ComputeSpec, type EntitySpec,
+  type EntityField, type PolicySpec, type ScreenSpec, type HandlerSpec,
+} from '../graph/types.ts';
+
+export interface UserCtx { id: number; role: string | null; entity: string | null }
+export interface CallCtx { user?: UserCtx | null; as?: string }
+export interface CallResult { status: number; body: unknown }
+
+export interface Db {
+  all(sql: string, params?: unknown[]): Record<string, unknown>[];
+  get(sql: string, params?: unknown[]): Record<string, unknown> | undefined;
+  run(sql: string, params?: unknown[]): { changes: number; lastInsertRowid: number | bigint };
+}
+
+export interface Engine {
+  root: string;
+  app: AppGraph;
+  db: DatabaseSync;
+  raw: Db;
+  now: () => Date;
+  reload(): void;
+  close(): void;
+}
+
+const PRIMS = new Set<string>(FIELD_TYPES);
+const ident = (s: string) => s.replace(/[^A-Za-z0-9_]/g, '_');
+export const tableName = (domain: string, name: string) => ident(`${domain}_${name}`);
+
+interface FieldPlan { name: string; col: string; sql: string; refTable?: string }
+
+function sqlTypeFor(field: EntityField, app: AppGraph, domain: string): { sql: string; refTable?: string } {
+  const t = String(field.type);
+  if (PRIMS.has(t)) {
+    return { sql: t === 'int' ? 'INTEGER' : t === 'float' ? 'REAL' : t === 'bool' ? 'INTEGER' : 'TEXT' };
+  }
+  const ref = t.startsWith('ref:') ? t.slice(4) : t;
+  const target = resolveRef(app, domain, ref);
+  if (target?.kind === 'entity') return { sql: 'INTEGER', refTable: tableName(target.domain, target.name) };
+  return { sql: 'TEXT' }; // unresolved refs degrade to text; checker reports the error
+}
+
+export function openEngine(root: string, opts: { dbPath?: string; now?: () => Date } = {}): Engine {
+  const app = loadApp(root);
+  const dbPath = opts.dbPath ?? join(root, '.era', 'app.db');
+  if (dbPath !== ':memory:') mkdirSync(join(root, '.era'), { recursive: true });
+  const db = new DatabaseSync(dbPath);
+  db.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;');
+  const raw: Db = {
+    all: (sql, params = []) => db.prepare(sql).all(...(params as never[])) as Record<string, unknown>[],
+    get: (sql, params = []) => db.prepare(sql).get(...(params as never[])) as Record<string, unknown> | undefined,
+    run: (sql, params = []) => db.prepare(sql).run(...(params as never[])) as { changes: number; lastInsertRowid: number | bigint },
+  };
+  const engine: Engine = {
+    root, app, db, raw,
+    now: opts.now ?? (() => new Date()),
+    reload() { engine.app = loadApp(root); },
+    close() { db.close(); },
+  };
+  ensureSchema(engine);
+  return engine;
+}
+
+// Create/upgrade tables for every entity node. Idempotent (IF NOT EXISTS).
+export function ensureSchema(engine: Engine): void {
+  for (const n of engine.app.nodes.values()) {
+    if (n.kind !== 'entity') continue;
+    const spec = n.spec as EntitySpec;
+    const t = tableName(n.domain, n.name);
+    const cols: string[] = ['id INTEGER PRIMARY KEY AUTOINCREMENT'];
+    const plans: FieldPlan[] = [];
+    for (const f of spec.fields ?? []) {
+      const col = ident(f.name);
+      const { sql, refTable } = sqlTypeFor(f, engine.app, n.domain);
+      cols.push(`${col} ${sql}`);
+      plans.push({ name: f.name, col, sql, refTable });
+    }
+    engine.db.exec(`CREATE TABLE IF NOT EXISTS ${t} (${cols.join(', ')})`);
+    // additive column migration for fields added after first build
+    const existing = new Set(
+      (engine.raw.all(`PRAGMA table_info(${t})`) as { name: string }[]).map(r => r.name),
+    );
+    for (const p of plans) {
+      if (!existing.has(p.col)) engine.db.exec(`ALTER TABLE ${t} ADD COLUMN ${p.col} ${p.sql}`);
+    }
+  }
+}
+
+// ---- users / auth context ----
+export function findUserEntity(app: AppGraph): Node | null {
+  const hits = [...app.nodes.values()].filter(n => n.kind === 'entity' && n.name === 'user');
+  return hits.length === 1 ? hits[0] : null;
+}
+
+export function resolveUser(engine: Engine, idOrEmail: unknown): UserCtx | null {
+  if (idOrEmail === undefined || idOrEmail === null || idOrEmail === '') return null;
+  const ue = findUserEntity(engine.app);
+  if (!ue) return { id: Number(idOrEmail), role: null, entity: null };
+  const t = tableName(ue.domain, ue.name);
+  const row = typeof idOrEmail === 'number' || /^\d+$/.test(String(idOrEmail))
+    ? engine.raw.get(`SELECT * FROM ${t} WHERE id = ?`, [Number(idOrEmail)])
+    : engine.raw.get(`SELECT * FROM ${t} WHERE email = ?`, [String(idOrEmail)]);
+  if (!row) return null;
+  return { id: Number(row.id), role: (row.role as string) ?? null, entity: ue.gid };
+}
+
+// ---- policies ----
+const CRUD_OP_MAP: Record<string, string> = { list: 'list', get: 'read', create: 'create', update: 'update', delete: 'delete' };
+
+interface PolicyHit { who: string; scope: 'action' | 'entity' }
+
+function policiesFor(engine: Engine, action: Node, entity: Node | null): { hits: PolicyHit[]; crud: string } {
+  const hits: PolicyHit[] = [];
+  const spec = action.spec as ActionSpec;
+  const crud = spec.op ? CRUD_OP_MAP[spec.op] : 'read';
+  // 1. inline who on the action
+  if (spec.policy && /^(any|auth|owner|role:[\w-]+)$/.test(spec.policy)) hits.push({ who: spec.policy, scope: 'action' });
+  // 2. policy nodes targeting the action or its entity
+  for (const n of engine.app.nodes.values()) {
+    if (n.kind !== 'policy') continue;
+    const ps = n.spec as PolicySpec;
+    let tgt: Node | null = null;
+    try { tgt = resolveRef(engine.app, n.domain, ps.target); } catch { tgt = null; }
+    if (!tgt) continue;
+    if (tgt.gid === action.gid) { hits.push({ who: ps.who, scope: 'action' }); continue; }
+    if (entity && tgt.gid === entity.gid && (ps.ops ?? []).includes(crud as never))
+      hits.push({ who: ps.who, scope: 'entity' });
+  }
+  return { hits, crud };
+}
+
+// who semantics:
+//   any    -> public
+//   auth   -> any authenticated caller
+//   owner  -> caller must own the row (reads: row filtered downstream;
+//             writes: row/input owner must equal caller id)
+//   role:x -> caller's role field must equal x
+export function whoAllows(who: string, ctx: CallCtx, row?: Record<string, unknown> | null, input?: Record<string, unknown>): boolean {
+  switch (who) {
+    case 'any': return true;
+    case 'auth': return !!ctx.user;
+    case 'owner': {
+      if (!ctx.user) return false;
+      if (row) return Number(row.owner) === ctx.user.id;
+      if (input && input.owner !== undefined) return Number(input.owner) === ctx.user.id;
+      return true; // list/get: allowed; rows are owner-filtered downstream
+    }
+    default:
+      if (who.startsWith('role:')) return ctx.user?.role === who.slice(5);
+      return false;
+  }
+}
+
+interface Authz { deny: CallResult | null; hits: PolicyHit[]; ownerScoped: boolean }
+
+function authorize(engine: Engine, action: Node, entity: Node | null, ctx: CallCtx, input: Record<string, unknown>): Authz {
+  const { hits, crud } = policiesFor(engine, action, entity);
+  if (!hits.length) {
+    // default: reads public, writes require a declared policy
+    if (crud === 'read' || crud === 'list') return { deny: null, hits: [], ownerScoped: false };
+    return { deny: { status: 403, body: { error: 'E_POLICY_DENY', message: `${action.gid}: no policy covers ${crud}; writes require a declared policy`, node: action.gid } }, hits: [], ownerScoped: false };
+  }
+  const single = crud === 'get' || crud === 'update' || crud === 'delete';
+  const row = single && entity ? peekRow(engine, entity, input) : null;
+  for (const h of hits) {
+    if (whoAllows(h.who, ctx, row, input)) {
+      // owner scoping applies only when every granting hit is owner
+      const ownerScoped = hits.every(h2 => h2.who === 'owner');
+      return { deny: null, hits, ownerScoped };
+    }
+  }
+  return { deny: { status: 403, body: { error: 'E_POLICY_DENY', message: `${action.gid}: policy denies ${crud} for this caller`, node: action.gid } }, hits, ownerScoped: false };
+}
+
+function peekRow(engine: Engine, entity: Node, input: Record<string, unknown>): Record<string, unknown> | null {
+  const t = tableName(entity.domain, entity.name);
+  const id = input.id ?? input[`${entity.name}Id`];
+  if (id === undefined) return null;
+  return engine.raw.get(`SELECT * FROM ${t} WHERE id = ?`, [Number(id)]) ?? null;
+}
+
+function entityNode(engine: Engine, app: AppGraph, domain: string, spec: ActionSpec): Node | null {
+  if (!spec.entity) return null;
+  try { return resolveRef(app, domain, spec.entity); } catch { return null; }
+}
+
+// ---- CRUD execution ----
+function coerceForField(f: EntityField, v: unknown): unknown {
+  if (v === null || v === undefined) return v;
+  const t = String(f.type);
+  if (PRIMS.has(t)) {
+    if (t === 'int' || t === 'bool') { const n = Number(v); return t === 'bool' ? (n ? 1 : 0) : n; }
+    if (t === 'float') return Number(v);
+    return String(v);
+  }
+  return Number(v); // entity ref -> row id
+}
+
+function crud(engine: Engine, action: Node, spec: ActionSpec, input: Record<string, unknown>, ctx: CallCtx): CallResult {
+  const ent = entityNode(engine, engine.app, action.domain, spec);
+  if (!ent || ent.kind !== 'entity') return { status: 500, body: { error: 'E_ACTION_ENTITY', message: `${action.gid}: entity unresolved` } };
+  const es = ent.spec as EntitySpec;
+  const t = tableName(ent.domain, ent.name);
+  const plans = (es.fields ?? []).map(f => ({ f, col: ident(f.name), ref: sqlTypeFor(f, engine.app, ent.domain) }));
+  const op = spec.op!;
+  const authz = authorize(engine, action, ent, ctx, input);
+  if (authz.deny) return authz.deny;
+  // owner-scoped creates attribute the row to the caller when unset
+  if (op === 'create' && ctx.user && input.owner === undefined && plans.some(p => p.f.name === 'owner'))
+    input = { ...input, owner: ctx.user.id };
+
+  const whereEq = (extra: Record<string, unknown> = {}) => {
+    const clauses: string[] = []; const params: unknown[] = [];
+    for (const [k, v] of Object.entries({ ...input, ...extra })) {
+      if (k === 'id' || k === '_user' || k === 'as') continue;
+      const plan = plans.find(p => p.col === ident(k) || p.f.name === k);
+      if (!plan) continue;
+      clauses.push(`${plan.col} = ?`);
+      params.push(coerceForField(plan.f, v));
+    }
+    return { sql: clauses.length ? ` WHERE ${clauses.join(' AND ')}` : '', params };
+  };
+
+  switch (op) {
+    case 'list': {
+      const { sql, params } = whereEq();
+      const limit = Number(input.limit ?? input._limit ?? 100);
+      let rows = engine.raw.all(`SELECT * FROM ${t}${sql} ORDER BY id LIMIT ?`, [...params, limit]);
+      if (authz.ownerScoped && ctx.user) rows = rows.filter(r => Number(r.owner) === ctx.user!.id);
+      return { status: 200, body: { rows, count: rows.length } };
+    }
+    case 'get': {
+      const id = input.id ?? input[`${ent.name}Id`];
+      const { sql, params } = whereEq();
+      const row = id !== undefined
+        ? engine.raw.get(`SELECT * FROM ${t} WHERE id = ?${sql}`, [Number(id), ...params])
+        : engine.raw.get(`SELECT * FROM ${t}${sql} LIMIT 1`, params);
+      if (row && authz.ownerScoped && ctx.user && Number(row.owner) !== ctx.user.id)
+        return { status: 403, body: { error: 'E_POLICY_DENY', message: `${action.gid}: row not owned by caller` } };
+      return row ? { status: 200, body: row } : { status: 404, body: { error: 'E_NOT_FOUND', id } };
+    }
+    case 'create': {
+      const cols: string[] = []; const vals: unknown[] = []; const ph: string[] = [];
+      for (const p of plans) {
+        const v = input[p.f.name] ?? (p.f as { default?: unknown }).default;
+        if (v === undefined) continue;
+        cols.push(p.col); ph.push('?'); vals.push(coerceForField(p.f, v));
+      }
+      if (!cols.length) return { status: 400, body: { error: 'E_EMPTY_CREATE', message: 'no fields supplied' } };
+      const r = engine.raw.run(`INSERT INTO ${t} (${cols.join(',')}) VALUES (${ph.join(',')})`, vals);
+      const row = engine.raw.get(`SELECT * FROM ${t} WHERE id = ?`, [Number(r.lastInsertRowid)]);
+      return { status: 201, body: row };
+    }
+    case 'update': {
+      const id = input.id ?? input[`${ent.name}Id`];
+      if (id === undefined) return { status: 400, body: { error: 'E_UPDATE_ID', message: 'update needs id' } };
+      const sets: string[] = []; const vals: unknown[] = [];
+      for (const p of plans) {
+        if (!(p.f.name in input)) continue;
+        sets.push(`${p.col} = ?`); vals.push(coerceForField(p.f, input[p.f.name]));
+      }
+      if (!sets.length) return { status: 400, body: { error: 'E_EMPTY_UPDATE' } };
+      vals.push(Number(id));
+      engine.raw.run(`UPDATE ${t} SET ${sets.join(', ')} WHERE id = ?`, vals);
+      const row = engine.raw.get(`SELECT * FROM ${t} WHERE id = ?`, [Number(id)]);
+      return row ? { status: 200, body: row } : { status: 404, body: { error: 'E_NOT_FOUND', id } };
+    }
+    case 'delete': {
+      const id = input.id ?? input[`${ent.name}Id`];
+      if (id === undefined) return { status: 400, body: { error: 'E_DELETE_ID', message: 'delete needs id' } };
+      const r = engine.raw.run(`DELETE FROM ${t} WHERE id = ?`, [Number(id)]);
+      return { status: r.changes ? 200 : 404, body: { deleted: Number(r.changes) } };
+    }
+  }
+  return { status: 500, body: { error: 'E_ACTION_OP' } };
+}
+
+// ---- compute actions ----
+function substitute(v: unknown, vars: Record<string, unknown>): unknown {
+  if (typeof v === 'string' && v.startsWith('$') && v.length > 1) return vars[v.slice(1)] ?? v;
+  return v;
+}
+
+function computeRows(rows: Record<string, unknown>[], spec: ComputeSpec, vars: Record<string, unknown>): Record<string, unknown>[] {
+  let out = rows;
+  for (const [k, v] of Object.entries(spec.filter ?? {})) {
+    const want = substitute(v, vars);
+    out = out.filter(r => r[k] === want || String(r[k]) === String(want));
+  }
+  if (spec.groupBy || spec.aggregate?.length) {
+    const groups = new Map<string, Record<string, unknown>[]>();
+    for (const r of out) {
+      const key = spec.groupBy ? String(r[spec.groupBy]) : '';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(r);
+    }
+    const result: Record<string, unknown>[] = [];
+    for (const [key, rs] of groups) {
+      const row: Record<string, unknown> = spec.groupBy ? { [spec.groupBy]: isNaN(Number(key)) ? key : Number(key) } : {};
+      for (const a of spec.aggregate ?? []) {
+        const vals = a.field ? rs.map(r => Number(r[a.field!]) || 0) : rs.map(() => 1);
+        const sum = vals.reduce((x, y) => x + y, 0);
+        row[a.as] = a.fn === 'count' ? vals.length
+          : a.fn === 'sum' ? sum
+          : a.fn === 'avg' ? (vals.length ? sum / vals.length : 0)
+          : a.fn === 'min' ? Math.min(...vals)
+          : Math.max(...vals);
+      }
+      result.push(row);
+    }
+    out = result;
+  }
+  if (spec.limit) out = out.slice(0, spec.limit);
+  return out;
+}
+
+function runCompute(engine: Engine, action: Node, spec: ComputeSpec, ctx: CallCtx, vars: Record<string, unknown>): CallResult {
+  let rows: Record<string, unknown>[] = [];
+  if (spec.source) {
+    let src: Node | null = null;
+    try { src = resolveRef(engine.app, action.domain, spec.source); } catch { src = null; }
+    if (!src) return { status: 500, body: { error: 'E_COMPUTE_SOURCE', message: `unresolved source ${spec.source}` } };
+    if (src.kind === 'entity') {
+      const t = tableName(src.domain, src.name);
+      rows = engine.raw.all(`SELECT * FROM ${t} ORDER BY id`);
+    } else if (src.kind === 'action') {
+      const r = callAction(engine, src.gid, {}, ctx, vars);
+      const body = r.body as { rows?: Record<string, unknown>[] } | Record<string, unknown>[];
+      rows = Array.isArray(body) ? body : (body.rows ?? [body as Record<string, unknown>]);
+    }
+  }
+  const out = computeRows(rows, spec, vars);
+  return { status: 200, body: spec.aggregate?.length && !spec.groupBy ? (out[0] ?? {}) : { rows: out, count: out.length } };
+}
+
+// ---- handlers (pure TS escape hatch) ----
+async function runHandler(engine: Engine, action: Node, spec: ActionSpec, input: Record<string, unknown>, ctx: CallCtx): Promise<CallResult> {
+  let href: Node | null = null;
+  try { href = resolveRef(engine.app, action.domain, spec.handler!); } catch { href = null; }
+  if (!href || href.kind !== 'handler') return { status: 500, body: { error: 'E_ACTION_HANDLER', message: 'handler unresolved' } };
+  const hspec = href.spec as HandlerSpec;
+  const file = join(engine.root, hspec.file);
+  if (!existsSync(file)) return { status: 500, body: { error: 'E_HANDLER_FILE', message: `missing ${hspec.file}` } };
+  const mod = await import(pathToFileURL(file).href);
+  const fn = mod[hspec.entry ?? 'handle'];
+  if (typeof fn !== 'function') return { status: 500, body: { error: 'E_HANDLER_ENTRY', message: `no export "${hspec.entry ?? 'handle'}"` } };
+  const hctx = {
+    input, user: ctx.user ?? null, now: engine.now,
+    app: engine.app,
+    db: engine.raw,
+    callAction: (gid: string, inp: Record<string, unknown>) => callAction(engine, gid, inp, ctx),
+  };
+  const out = await fn(input, hctx);
+  if (out && typeof out === 'object' && 'status' in (out as object)) return out as CallResult;
+  return { status: 200, body: out ?? { ok: true } };
+}
+
+// ---- top-level action dispatch ----
+export async function callAction(engine: Engine, gidOrName: string, input: Record<string, unknown> = {}, ctx: CallCtx = {}, vars: Record<string, unknown> = {}): Promise<CallResult> {
+  let node = engine.app.nodes.get(gidOrName);
+  if (!node) {
+    const hits = [...engine.app.nodes.values()].filter(n => n.gid === gidOrName || n.name === gidOrName || `${n.domain}.${n.name}` === gidOrName);
+    if (hits.length === 1) node = hits[0];
+  }
+  if (!node || node.kind !== 'action') return { status: 404, body: { error: 'E_ACTION_MISSING', message: `no action "${gidOrName}"` } };
+  const spec = node.spec as ActionSpec;
+  const clean = { ...input };
+  for (const k of Object.keys(clean)) clean[k] = substitute(clean[k], vars);
+  const ent = spec.entity ? entityNode(engine, engine.app, node.domain, spec) : null;
+  const authz = authorize(engine, node, ent, ctx, clean);
+  if (authz.deny) return authz.deny;
+  if (spec.op) return crud(engine, node, spec, clean, ctx);
+  if (spec.compute) return runCompute(engine, node, spec.compute, ctx, vars);
+  if (spec.handler) return runHandler(engine, node, spec, clean, ctx);
+  return { status: 500, body: { error: 'E_ACTION_MODE', message: `${node.gid}: no op/handler/compute` } };
+}
+
+// ---- screen rendering (SSR + a11y tree) ----
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
+export async function renderScreen(engine: Engine, screen: Node, ctx: CallCtx = {}, vars: Record<string, unknown> = {}): Promise<{ html: string; a11y: string }> {
+  const spec = screen.spec as ScreenSpec;
+  const parts: string[] = [];
+  const a11y: string[] = [`screen ${screen.gid} route=${spec.route}`];
+  for (const b of spec.blocks ?? []) {
+    if (b.type === 'text') { parts.push(`<p>${esc(b.content)}</p>`); a11y.push(`text: ${b.content}`); continue; }
+    if (b.type === 'list' && b.action) {
+      const r = await callAction(engine, b.action, {}, ctx, vars);
+      const rows = ((r.body as { rows?: Record<string, unknown>[] })?.rows ?? []) as Record<string, unknown>[];
+      const fields = b.fields?.length ? b.fields : rows[0] ? Object.keys(rows[0]).filter(k => k !== 'id') : [];
+      parts.push('<table>');
+      if (fields.length) parts.push(`<thead><tr>${fields.map(f => `<th>${esc(f)}</th>`).join('')}</tr></thead>`);
+      parts.push('<tbody>');
+      for (const row of rows) {
+        parts.push(`<tr>${fields.map(f => `<td>${esc(row[f])}</td>`).join('')}</tr>`);
+        a11y.push(`row: ${fields.map(f => `${f}=${row[f]}`).join(' ')}`);
+      }
+      parts.push('</tbody></table>');
+      continue;
+    }
+    if (b.type === 'detail' && b.action) {
+      const r = await callAction(engine, b.action, {}, ctx, vars);
+      const row = r.body as Record<string, unknown>;
+      parts.push('<dl>');
+      for (const [k, v] of Object.entries(row ?? {})) { parts.push(`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`); a11y.push(`${k}: ${v}`); }
+      parts.push('</dl>');
+      continue;
+    }
+    if (b.type === 'form' && b.name) {
+      let act: Node | null = null;
+      if (b.action) { try { act = resolveRef(engine.app, screen.domain, b.action); } catch { act = null; } }
+      const route = act?.kind === 'action' ? (act.spec as ActionSpec).route ?? '#' : '#';
+      const method = act?.kind === 'action' ? ((act.spec as ActionSpec).method ?? 'POST') : 'POST';
+      parts.push(`<form method="${esc(method.toLowerCase())}" action="${esc(route)}" data-form="${esc(b.name)}">`);
+      a11y.push(`form ${b.name} -> ${method} ${route}`);
+      for (const f of b.fields ?? []) {
+        const fo = typeof f === 'string' ? { name: f } : f;
+        const t = fo.type === 'bool' ? 'checkbox' : fo.type === 'int' || fo.type === 'float' ? 'number' : fo.type === 'text' ? 'textarea' : 'text';
+        const req = fo.required ? ' required' : '';
+        parts.push(`<label>${esc(fo.label ?? fo.name)}<input type="${t}" name="${esc(fo.name)}"${req}></label>`);
+        a11y.push(`field ${fo.name}${fo.required ? ' (required)' : ''}`);
+      }
+      parts.push(`<button type="submit">${esc(b.submit ?? 'Submit')}</button></form>`);
+      a11y.push(`submit ${b.submit ?? 'Submit'}`);
+      continue;
+    }
+  }
+  const title = spec.title ?? screen.name;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body><main data-screen="${esc(screen.gid)}"><h1>${esc(title)}</h1>${parts.join('\n')}</main></body></html>`;
+  return { html, a11y: a11y.join('\n') };
+}

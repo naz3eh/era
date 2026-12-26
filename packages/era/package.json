@@ -1,0 +1,17 @@
+{
+  "name": "@era/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Era: agent-first language and full-stack web framework (v0.1 MVP). Zero runtime dependencies; requires Node 22.18+ (or Node 22.6+ with --experimental-strip-types).",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "era": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/",
+    "era": "node --experimental-strip-types src/cli.ts"
+  }
+}

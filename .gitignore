@@ -1,0 +1,6 @@
+node_modules/
+.era/app.db*
+.era/checkpoints/
+.era/verify-*.db*
+dist/
+.DS_Store
