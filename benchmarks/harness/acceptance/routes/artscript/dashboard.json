@@ -1,0 +1,11 @@
+{
+  "normalize": "arrayToRows",
+  "ops": {
+    "sale.create": { "method": "POST", "path": "/api/sales" },
+    "sale.list": { "method": "GET", "path": "/api/sales" },
+    "totals.query": { "method": "POST", "path": "/api/_fn/totals", "body": { "args": [] } },
+    "byRegion.query": { "method": "POST", "path": "/api/_fn/byRegion", "body": { "args": ["$region"] } },
+    "recent.query": { "method": "POST", "path": "/api/_fn/recent", "body": { "args": [] } },
+    "page.dashboard": { "method": "GET", "path": "/" }
+  }
+}

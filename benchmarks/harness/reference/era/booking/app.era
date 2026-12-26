@@ -1,0 +1,22 @@
+domain auth exports=user,user_policy,signup
+entity user email:str! pass:str! role:str=user | any
+action signup op=create entity=user route=/api/signup method=POST
+
+domain catalog exports=service,list,create
+entity service name:str! duration:int=30 price:float=0 | any
+action list op=list entity=service route=/api/services method=GET
+action create op=create entity=service route=/api/services method=POST
+
+ok catalog-seed: call catalog.create name="Haircut" duration=45 price=25.5 => catalog.list has name="Haircut"
+
+domain booking imports=catalog,auth exports=booking,booking_policy,list,create,cancel,slots,bookings,book
+entity booking service:service! customer:str! date:str! slot:str! status:str=confirmed owner:user
+policy booking_policy on booking who=owner ops=read,create,update,delete,list
+action list op=list entity=booking route=/api/bookings method=GET
+action create op=create entity=booking route=/api/bookings method=POST
+action cancel op=update entity=booking route=/api/bookings/cancel method=POST
+action slots compute={"source":"booking","groupBy":"slot","aggregate":[{"fn":"count","as":"booked"}]} route=/api/slots method=GET
+screen services @/services + text "Book a service" + list catalog.list fields=name,duration,price
+screen book @/book + form newBooking action=booking.create fields=service:int!,customer:str!,date:str!,slot:str!
+screen bookings @/bookings + list booking.list fields=service,customer,date,slot,status + form cancelForm action=booking.cancel fields=id:int!,status:str=cancelled
+ok book-flow: call auth.signup email="c@x.com" pass="pw" as u ; user $u ; call booking.create service=1 customer="Carol" date="2026-02-01" slot="10:00" as b => booking.list has customer="Carol" slot="10:00" ; => booking.slots with date="2026-02-01" has slot="10:00" booked=1 ; call booking.cancel id=$b.id status=cancelled => booking.list has customer="Carol" status=cancelled ; view /bookings contains "cancelled"

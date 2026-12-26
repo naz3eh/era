@@ -2,6 +2,8 @@
   "kind": "action",
   "rev": 1,
   "spec": {
+    "route": "/api/recent",
+    "method": "GET",
     "compute": {
       "source": "sale",
       "limit": 5

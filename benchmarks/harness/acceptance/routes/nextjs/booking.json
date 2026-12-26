@@ -1,0 +1,16 @@
+{
+  "auth": { "type": "header", "name": "x-user-email" },
+  "ops": {
+    "user.signup": { "method": "POST", "path": "/api/signup" },
+    "user.login": { "method": "POST", "path": "/api/login" },
+    "service.create": { "method": "POST", "path": "/api/services" },
+    "service.list": { "method": "GET", "path": "/api/services" },
+    "booking.create": { "method": "POST", "path": "/api/bookings" },
+    "booking.list": { "method": "GET", "path": "/api/bookings" },
+    "booking.cancel": { "method": "POST", "path": "/api/bookings/cancel" },
+    "slots.query": { "method": "GET", "path": "/api/slots", "query": { "date": "$date" } },
+    "page.bookings": { "method": "GET", "path": "/bookings" },
+    "page.services": { "method": "GET", "path": "/services" },
+    "page.book": { "method": "GET", "path": "/book" }
+  }
+}

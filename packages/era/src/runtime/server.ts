@@ -30,6 +30,13 @@ async function parseInput(req: IncomingMessage, body: string): Promise<Record<st
 
 interface Route { method: string; segments: string[]; node: { gid: string; spec: ActionSpec } }
 
+// Caller identity for demo-grade auth: X-User-Email (stack-neutral
+// benchmark contract), X-Era-User (era-native), or ?as=<email|id>.
+function callerAs(req: IncomingMessage, url: URL): unknown {
+  const h = req.headers['x-user-email'] ?? req.headers['x-era-user'];
+  return h ?? url.searchParams.get('as');
+}
+
 function compileRoutes(engine: Engine): Route[] {
   const routes: Route[] = [];
   for (const n of engine.app.nodes.values()) {
@@ -84,8 +91,12 @@ export function serveApp(root: string, opts: ServeOptions): { engine: Engine; se
       const hit = matchRoute(routes, method, path);
       if (hit) {
         const body = await readBody(req);
-        const input = { ...(await parseInput(req, body)), ...hit.params };
-        const as = req.headers['x-era-user'] ?? url.searchParams.get('as');
+        // query params feed action input (e.g. GET /api/slots?date=...);
+        // body and path params take precedence
+        const query: Record<string, unknown> = {};
+        for (const [k, v] of url.searchParams) if (k !== 'as') query[k] = v;
+        const input = { ...query, ...(await parseInput(req, body)), ...hit.params };
+        const as = callerAs(req, url);
         const ctx: CallCtx = { user: resolveUser(engine, as) };
         const r = await callAction(engine, hit.route.node.gid, input, ctx);
         res.writeHead(r.status, { 'content-type': 'application/json' });
@@ -97,7 +108,7 @@ export function serveApp(root: string, opts: ServeOptions): { engine: Engine; se
         for (const n of engine.app.nodes.values()) {
           if (n.kind !== 'screen') continue;
           if ((n.spec as ScreenSpec).route !== path) continue;
-          const as = req.headers['x-era-user'] ?? url.searchParams.get('as');
+          const as = callerAs(req, url);
           const ctx: CallCtx = { user: resolveUser(engine, as) };
           const { html } = await renderScreen(engine, n, ctx);
           res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });

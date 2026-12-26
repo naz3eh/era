@@ -2,3 +2,6 @@ node_modules/
 .era/
 dist/
 .DS_Store
+benchmarks/harness/reference/**/data/
+benchmarks/harness/reference/**/.next/
+benchmarks/harness/results/

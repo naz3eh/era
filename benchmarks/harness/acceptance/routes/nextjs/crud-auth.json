@@ -1,0 +1,14 @@
+{
+  "auth": { "type": "header", "name": "x-user-email" },
+  "ops": {
+    "user.signup": { "method": "POST", "path": "/api/signup" },
+    "user.login": { "method": "POST", "path": "/api/login" },
+    "post.create": { "method": "POST", "path": "/api/posts" },
+    "post.list": { "method": "GET", "path": "/api/posts" },
+    "feed.list": { "method": "GET", "path": "/api/feed" },
+    "post.update": { "method": "POST", "path": "/api/posts/update" },
+    "post.delete": { "method": "POST", "path": "/api/posts/delete" },
+    "page.posts": { "method": "GET", "path": "/posts" },
+    "page.new": { "method": "GET", "path": "/new" }
+  }
+}

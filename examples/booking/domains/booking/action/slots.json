@@ -2,6 +2,8 @@
   "kind": "action",
   "rev": 1,
   "spec": {
+    "route": "/api/slots",
+    "method": "GET",
     "compute": {
       "source": "booking",
       "groupBy": "slot",

@@ -1,0 +1,10 @@
+{
+  "ops": {
+    "sale.create": { "method": "POST", "path": "/api/sales" },
+    "sale.list": { "method": "GET", "path": "/api/sales" },
+    "totals.query": { "method": "GET", "path": "/api/totals" },
+    "byRegion.query": { "method": "GET", "path": "/api/byRegion", "query": { "region": "$region" } },
+    "recent.query": { "method": "GET", "path": "/api/recent" },
+    "page.dashboard": { "method": "GET", "path": "/" }
+  }
+}

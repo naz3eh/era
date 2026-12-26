@@ -1,0 +1,131 @@
+// Era stack adapter: the agent authors app.era (+ handlers/*.ts); the
+// deterministic pipeline is `era apply` (compile slice ops -> sharded
+// graph), `era check` + `era verify` (proof receipts), `era serve`
+// (SSR + JSON + MCP). All real, zero-dependency, measured locally.
+import { spawn, execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { StackAdapter, PrepResult, BuildResult, VerifyResult, ServerHandle } from './types.ts';
+import type { Task } from '../tasks.ts';
+
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const CLI = join(REPO, 'packages', 'era', 'src', 'cli.ts');
+const NODE = process.execPath;
+
+function era(args: string[], cwd: string, timeoutMs = 120_000): { code: number; out: string } {
+  try {
+    const out = execFileSync(NODE, ['--experimental-strip-types', CLI, ...args, '--root', cwd], {
+      cwd, encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return { code: 0, out };
+  } catch (e) {
+    const err = e as { status?: number; stdout?: string; stderr?: string; message?: string };
+    return { code: err.status ?? 1, out: `${err.stdout ?? ''}${err.stderr ?? ''}${err.message ?? ''}` };
+  }
+}
+
+// Required action/screen routes per task — the held-back suite binds
+// logical ops to exactly these paths (acceptance/routes/era/<task>.json).
+const SURFACES: Record<string, string> = {
+  todo: `- actions: signup route=/api/signup method=POST ; login route=/api/login method=POST
+- tasks domain actions: list route=/api/tasks method=GET ; create route=/api/tasks method=POST
+  update route=/api/tasks/update method=POST ; delete route=/api/tasks/delete method=POST
+- screen @/tasks containing "My tasks" + a create form (title, done)`,
+  booking: `- actions: signup route=/api/signup method=POST ; login route=/api/login method=POST
+- catalog: services list route=/api/services method=GET ; create route=/api/services method=POST
+- booking: bookings list route=/api/bookings method=GET ; create route=/api/bookings method=POST
+  cancel route=/api/bookings/cancel method=POST ; slots compute route=/api/slots method=GET
+- screens: @/services (public list) @/bookings (caller bookings + status) @/book (booking form)`,
+  dashboard: `- sales: list route=/api/sales method=GET ; create route=/api/sales method=POST
+- analytics compute actions: totals route=/api/totals method=GET ;
+  byRegion route=/api/byRegion method=GET ; recent route=/api/recent method=GET
+- screen @/ containing "Sales dashboard" + totals/byRegion/recent`,
+  'crud-auth': `- actions: signup route=/api/signup method=POST ; login route=/api/login method=POST
+- posts: create route=/api/posts method=POST ; list route=/api/posts method=GET
+  feed route=/api/feed method=GET ; update route=/api/posts/update method=POST
+  delete route=/api/posts/delete method=POST (admin role required)
+- screens: @/posts (public feed) @/new (create form)`,
+};
+
+export class EraAdapter implements StackAdapter {
+  name = 'era';
+
+  setupDoc(task?: Task): string {
+    const surface = task ? SURFACES[task.id] : undefined;
+    return `# Era stack setup
+You are building an Era app. Era is an agent-first language: the whole app is a sharded domain graph.
+Write ONE file app.era in the workspace root using the slice-op grammar below, plus optional pure-TS handlers under handlers/.
+
+Slice grammar (one correct form per construct):
+  domain <name> [exports=a,b] [imports=c,d] [purpose="..."]   switch current domain
+  entity <name> <field>:<type>[!][=default] ... [ | <who> ]
+  action <name> [op=<crud>] [entity=<eid>] [route=<r>] [method=GET|POST]
+               [handler=<hid>] [compute=<json>] [policy=<who>]
+  screen <name> @<route> [+ text "..."] [+ list <aid> [fields a,b]]
+               [+ form <name> action=<aid> [fields f:t!,...]] [+ detail <aid>]
+  policy <name> on <target> who=<who> ops=<csv> [fields=<csv>]
+  accept <name>: <step> ; <step> ...   (verification criteria)
+  handler <name> file=<path> [entry=<fn>] [inputs=<json>] [effects=<csv>]
+  delete <kind> <name>
+
+Field types: str int float bool date text, or <entityName> for refs. who: any|auth|owner|role:<r>.
+Crud ops: list get create update delete. Action refs are domain-qualified: domain.name (e.g. tasks.list).
+Accept steps: call <aid> [k=v] [as <name>] ; => <aid> has k=v ; => <aid> count N ; => <aid> empty ;
+  => view <route> contains "x" | form <name> fields a,b | link <href> ; => status <code> ; user <email|$var> ; view <route> contains "x"
+Handlers: export async function handle(input, ctx) — ctx.db/ctx.http/ctx.user/ctx.now; declare effects=db.read,db.write,http,clock.
+Rules: no comment/prose fields anywhere; names unique per domain across kinds; cross-domain refs need the target exported AND the domain in imports=.
+
+After writing app.era run:  node --experimental-strip-types ${CLI} apply app.era --root .
+then:                      node --experimental-strip-types ${CLI} check --root .
+then:                      node --experimental-strip-types ${CLI} verify --root .
+Fix every reported error until check is clean and all accept receipts pass.
+Caller identity for HTTP calls: the "x-user-email" header (or ?as=<email>) resolves to the user entity row; owner-scoped actions require it (403 without).${surface ? `\n\nRequired HTTP surface for this app:\n${surface}` : ''}`;
+  }
+
+  async prepare(workspace: string): Promise<PrepResult> {
+    mkdirSync(join(workspace, 'handlers'), { recursive: true });
+    return { ok: true, notes: [] };
+  }
+
+  async build(workspace: string): Promise<BuildResult> {
+    const t0 = performance.now();
+    if (!existsSync(join(workspace, 'app.era'))) return { ok: false, wallMs: 0, log: 'no app.era written' };
+    const r = era(['apply', 'app.era'], workspace);
+    return { ok: r.code === 0, wallMs: performance.now() - t0, log: r.out.slice(-2000) };
+  }
+
+  async verify(workspace: string): Promise<VerifyResult> {
+    const t0 = performance.now();
+    const notes: string[] = [];
+    const chk = era(['check'], workspace);
+    const checkOk = chk.code === 0 && /ok\s+\d+ node/.test(chk.out);
+    if (!checkOk) notes.push(`check failed: ${chk.out.slice(-300)}`);
+    const t1 = performance.now();
+    const ver = era(['verify'], workspace);
+    const verifyWallMs = performance.now() - t1;
+    const m = ver.out.match(/(\d+)\/(\d+) receipts pass/);
+    const pass = !!m && m[1] === m[2] && ver.code === 0 && !/FAIL/.test(ver.out);
+    if (!pass) notes.push(`verify: ${ver.out.slice(-300)}`);
+    return { ok: checkOk && pass, wallMs: performance.now() - t0, verifyWallMs, tokens: null, notes };
+  }
+
+  async start(workspace: string, port: number): Promise<ServerHandle> {
+    const child = spawn(NODE, ['--experimental-strip-types', CLI, 'serve', '--root', workspace, '--port', String(port)], { cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '';
+    child.stdout.on('data', d => { out += d; });
+    child.stderr.on('data', d => { out += d; });
+    // wait for listen
+    const deadline = Date.now() + 10_000;
+    while (Date.now() < deadline) {
+      if (out.includes(`localhost:${port}`) || out.includes('listening')) break;
+      await new Promise(r => setTimeout(r, 100));
+      if (child.exitCode !== null) return { ok: false, notes: [`serve exited ${child.exitCode}: ${out.slice(-300)}`] };
+    }
+    return {
+      ok: true, baseUrl: `http://127.0.0.1:${port}`,
+      stop: () => { child.kill('SIGTERM'); },
+      notes: [],
+    };
+  }
+}

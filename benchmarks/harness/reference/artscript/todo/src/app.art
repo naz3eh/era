@@ -1,0 +1,45 @@
+model User {
+  id: ID
+  email: Email
+  password: String
+  name: String
+}
+
+api users: User
+
+auth users
+
+model Task {
+  id: ID
+  title: String min=1
+  done: Bool = false
+  owner: ID
+}
+
+api tasks: Task private
+
+page Tasks "/tasks" {
+  data me = auth.me()
+  data tasks = api.tasks.list()
+  state title = ""
+  state done = false
+  column gap=4 {
+    title "My tasks"
+    text me?.email ?? "sign in to see your tasks"
+    for t in tasks key t.id {
+      row gap=2 {
+        text t.title
+        text t.done ? "done" : "open"
+      }
+    }
+    form {
+      input title placeholder="Title" required
+      input done type=checkbox label="Done"
+      button "Add" primary -> addTask()
+    }
+  }
+
+  fn addTask() {
+    api.tasks.create({ title, done })
+  }
+}

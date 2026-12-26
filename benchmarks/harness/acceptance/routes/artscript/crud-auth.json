@@ -1,0 +1,15 @@
+{
+  "auth": { "type": "session", "cookie": "art_session" },
+  "normalize": "arrayToRows",
+  "ops": {
+    "user.signup": { "method": "POST", "path": "/api/_auth/signup", "body": { "email": "$email", "password": "$pass", "name": "$name|User" } },
+    "user.login": { "method": "POST", "path": "/api/_auth/login", "body": { "email": "$email", "password": "$pass" } },
+    "post.create": { "method": "POST", "path": "/api/_fn/createPost", "body": { "args": [{ "title": "$title", "body": "$body", "status": "$status" }] } },
+    "post.list": { "method": "GET", "path": "/api/posts" },
+    "feed.list": { "method": "POST", "path": "/api/_fn/feed", "body": { "args": [] } },
+    "post.update": { "method": "POST", "path": "/api/_fn/updatePost", "body": { "args": ["$id", { "title": "$title", "body": "$body", "status": "$status" }] } },
+    "post.delete": { "method": "POST", "path": "/api/_fn/deletePost", "body": { "args": ["$id"] } },
+    "page.posts": { "method": "GET", "path": "/posts" },
+    "page.new": { "method": "GET", "path": "/new" }
+  }
+}

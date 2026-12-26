@@ -2,6 +2,8 @@
   "kind": "action",
   "rev": 1,
   "spec": {
+    "route": "/api/totals",
+    "method": "GET",
     "compute": {
       "source": "sale",
       "aggregate": [

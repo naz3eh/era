@@ -15,7 +15,7 @@ policy booking_policy on booking who=owner ops=read,create,update,delete,list
 action list op=list entity=booking route=/api/bookings method=GET
 action create op=create entity=booking route=/api/bookings method=POST
 action cancel op=update entity=booking route=/api/bookings/cancel method=POST
-action slots compute={"source":"booking","groupBy":"slot","aggregate":[{"fn":"count","as":"booked"}]}
+action slots compute={"source":"booking","groupBy":"slot","aggregate":[{"fn":"count","as":"booked"}]} route=/api/slots method=GET
 screen services @/services + text "Book a service" + list catalog.list fields=name,duration,price
 screen book @/book + form newBooking action=booking.create fields=service:int!,customer:str!,date:str!,slot:str!
 screen bookings @/bookings + list booking.list fields=service,customer,date,slot,status + form cancelForm action=booking.cancel fields=id:int!,status:str=cancelled

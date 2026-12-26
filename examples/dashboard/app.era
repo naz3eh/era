@@ -6,8 +6,8 @@ action create op=create entity=sale route=/api/sales method=POST
 ok seed-sales: call shop.sales count 0
 
 domain analytics imports=shop exports=totals,byRegion,recent,dashboard
-action totals compute={"source":"sale","aggregate":[{"fn":"sum","field":"amount","as":"revenue"},{"fn":"count","as":"orders"},{"fn":"sum","field":"qty","as":"units"}]}
-action byRegion compute={"source":"sale","groupBy":"region","aggregate":[{"fn":"sum","field":"amount","as":"revenue"},{"fn":"count","as":"orders"}]}
-action recent compute={"source":"sale","limit":5}
+action totals compute={"source":"sale","aggregate":[{"fn":"sum","field":"amount","as":"revenue"},{"fn":"count","as":"orders"},{"fn":"sum","field":"qty","as":"units"}]} route=/api/totals method=GET
+action byRegion compute={"source":"sale","groupBy":"region","aggregate":[{"fn":"sum","field":"amount","as":"revenue"},{"fn":"count","as":"orders"}]} route=/api/byRegion method=GET
+action recent compute={"source":"sale","limit":5} route=/api/recent method=GET
 screen dashboard @/ + text "Sales dashboard" + list analytics.totals fields=revenue,orders,units + list analytics.byRegion fields=region,revenue,orders + list analytics.recent fields=item,qty,amount,region
 ok dashboard-flow: call shop.create item="Widget" qty=2 amount=19.98 region="west" ; call shop.create item="Gadget" qty=1 amount=49.0 region="east" ; call shop.create item="Widget" qty=3 amount=29.97 region="west" => analytics.totals has revenue=98.95 orders=3 units=6 ; => analytics.byRegion with region="west" has revenue=49.95 orders=2 ; view / contains "Sales dashboard"
