@@ -17,7 +17,7 @@ export function resolveRef(app: AppGraph, fromDomain: string, ref: string): Node
   }
   const local = app.nodes.get(gidOf(fromDomain, ref));
   if (local) return local;
-  const hits = [...app.nodes.values()].filter(n => n.name === ref);
+  const hits = app.byName?.get(ref) ?? [...app.nodes.values()].filter(n => n.name === ref);
   if (hits.length === 1) return hits[0];
   if (hits.length > 1)
     throw new GraphError('E_REF_AMBIGUOUS', `${fromDomain}: "${ref}" matches ${hits.map(h => h.gid).join(', ')}; qualify with domain`, { gid: fromDomain });

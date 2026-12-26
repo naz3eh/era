@@ -53,8 +53,8 @@ function sqlTypeFor(field: EntityField, app: AppGraph, domain: string): { sql: s
   return { sql: 'TEXT' }; // unresolved refs degrade to text; checker reports the error
 }
 
-export function openEngine(root: string, opts: { dbPath?: string; now?: () => Date } = {}): Engine {
-  const app = loadApp(root);
+export function openEngine(root: string, opts: { dbPath?: string; now?: () => Date; app?: AppGraph } = {}): Engine {
+  const app = opts.app ?? loadApp(root);
   const dbPath = opts.dbPath ?? join(root, '.era', 'app.db');
   if (dbPath !== ':memory:') mkdirSync(join(root, '.era'), { recursive: true });
   const db = new DatabaseSync(dbPath);

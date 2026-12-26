@@ -2,9 +2,9 @@
 // Seeded in-memory node:sqlite, frozen clock, no browser. Each accept node
 // produces a tiny structured receipt: pass/fail per step with evidence.
 import { openEngine, callAction, renderScreen, resolveUser, substitute, type Engine, type CallCtx } from './runtime/engine.ts';
-import { loadApp, type AppGraph } from './graph/store.ts';
+import { loadApp, loadSubgraph, readRevisions, readStateRev, type AppGraph } from './graph/store.ts';
+import { readEdgeIndex, closure } from './graph/edges.ts';
 import { impact } from './check/impact.ts';
-import { readRevisions } from './graph/store.ts';
 import type { AcceptSpec, AcceptStep, Node, ScreenSpec } from './graph/types.ts';
 
 export const VERIFY_NOW = new Date('2026-01-01T00:00:00.000Z');
@@ -17,7 +17,7 @@ export interface AcceptReceipt {
 export interface VerifyResult {
   rev: number; scoped: boolean; since?: number; accepts: number;
   passed: number; failed: number; receipts: AcceptReceipt[];
-  verifyMs: number;
+  verifyMs: number; lazy?: boolean;
 }
 
 function subst(v: unknown, vars: Record<string, unknown>): unknown {
@@ -155,21 +155,52 @@ export function acceptsInScope(app: AppGraph, root: string, since?: number): Nod
   });
 }
 
+interface VerifyScope { app: AppGraph; accepts: Node[]; lazy: boolean }
+
+// Resolve which accepts to run and which app view to run them against.
+// With --since and a fresh edge index, only the affected subgraph is loaded:
+// reverse closure finds in-scope accepts, forward closure gathers every node
+// they can touch at runtime (actions, entities, screens, handlers, policies).
+function scopeForVerify(root: string, since?: number): VerifyScope {
+  const rev = readStateRev(root);
+  const idx = since !== undefined ? readEdgeIndex(root) : null;
+  if (since === undefined || !idx || idx.rev !== rev) {
+    const app = loadApp(root);
+    return { app, accepts: acceptsInScope(app, root, since), lazy: false };
+  }
+  const seeds = new Set(readRevisions(root).filter(e => e.rev > since).map(e => e.gid));
+  const affected = closure(idx, seeds, 'inc');
+  const acceptGids = [...affected].filter(g => idx.nodes[g] === 'accept').sort();
+  const needed = closure(idx, acceptGids, 'out');
+  // policy nodes targeting in-scope entities/actions are runtime deps found
+  // by scan, not spec refs: pull them in via reverse edges to fixpoint
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const g of [...needed]) {
+      for (const p of idx.inc[g] ?? []) {
+        if (idx.nodes[p] === 'policy' && !needed.has(p)) { needed.add(p); grew = true; }
+      }
+    }
+  }
+  const app = loadSubgraph(root, needed);
+  const accepts = acceptGids.map(g => app.nodes.get(g)).filter((n): n is Node => !!n);
+  return { app, accepts, lazy: true };
+}
+
 export async function verifyApp(root: string, opts: { since?: number } = {}): Promise<VerifyResult> {
   const t0 = performance.now();
-  const app = loadApp(root);
-  const engine = openEngine(root, { dbPath: ':memory:', now: () => VERIFY_NOW });
+  const scope = scopeForVerify(root, opts.since);
+  const engine = openEngine(root, { dbPath: ':memory:', now: () => VERIFY_NOW, app: scope.app });
   try {
-    const nodes = acceptsInScope(engine.app, root, opts.since);
     const receipts: AcceptReceipt[] = [];
-    for (const n of nodes) receipts.push(await runAccept(engine, n));
+    for (const n of scope.accepts) receipts.push(await runAccept(engine, n));
     const verifyMs = performance.now() - t0;
     return {
-      rev: app.rev, scoped: opts.since !== undefined, since: opts.since,
+      rev: scope.app.rev, scoped: opts.since !== undefined, since: opts.since,
       accepts: receipts.length,
       passed: receipts.filter(r => r.pass).length,
       failed: receipts.filter(r => !r.pass).length,
-      receipts, verifyMs,
+      receipts, verifyMs, lazy: scope.lazy,
     };
   } finally {
     engine.close();

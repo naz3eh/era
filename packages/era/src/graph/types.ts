@@ -105,6 +105,7 @@ export interface AppGraph {
   root: string;
   domains: Map<string, DomainManifest>;
   nodes: Map<string, Node>;
+  byName?: Map<string, Node[]>;    // bare-name index for O(1) ref fallback
   rev: number;                    // global revision counter
 }
 

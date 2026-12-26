@@ -1,6 +1,10 @@
 // Exact blast-radius queries: reverse dependency closure over spec refs.
+// Uses the persisted edge index when it is fresh (O(closure)); otherwise
+// falls back to scanning the loaded graph.
 import type { AppGraph, Node } from '../graph/types.ts';
 import { resolveRef, specRefs } from '../graph/refs.ts';
+import { readEdgeIndex, closure } from '../graph/edges.ts';
+import { readStateRev } from '../graph/store.ts';
 
 export interface Impact {
   changed: string[];
@@ -10,12 +14,30 @@ export interface Impact {
 }
 
 export function impact(app: AppGraph, changedRefs: string[]): Impact {
+  // ref forms: gid "d.n", kind.name "action.list", or unique bare name
+  const resolveSeed = (ref: string): Node | null => {
+    const direct = app.nodes.get(ref);
+    if (direct) return direct;
+    if (ref.includes('.')) return [...app.nodes.values()].find(x => `${x.kind}.${x.name}` === ref) ?? null;
+    const hits = app.byName?.get(ref) ?? [...app.nodes.values()].filter(x => x.name === ref);
+    return hits.length === 1 ? hits[0] : null;
+  };
   const seeds = new Set<string>();
   for (const ref of changedRefs) {
-    // ref may be gid "d.n", kind.name, or bare name
-    const n = app.nodes.get(ref)
-      ?? [...app.nodes.values()].find(x => `${x.domain}.${x.name}` === ref || x.name === ref || `${x.kind}.${x.name}` === ref);
+    const n = resolveSeed(ref);
     if (n) seeds.add(n.gid);
+  }
+  // fast path: fresh persisted edge index -> closure without scanning nodes
+  const idx = readEdgeIndex(app.root);
+  if (idx && idx.rev === readStateRev(app.root)) {
+    const affectedGids = [...closure(idx, seeds, 'inc')].filter(g => !seeds.has(g));
+    const all = affectedGids.map(g => ({ gid: g, kind: idx.nodes[g] }));
+    return {
+      changed: [...seeds].sort(),
+      affected: affectedGids.sort(),
+      screens: all.filter(n => n.kind === 'screen').map(n => n.gid).sort(),
+      accepts: all.filter(n => n.kind === 'accept').map(n => n.gid).sort(),
+    };
   }
   // reverse adjacency
   const dependents = new Map<string, Set<string>>();

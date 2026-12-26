@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, readdirSync, rmSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { KINDS, type AppGraph, type DomainManifest, type Kind, type Node, type Spec, gidOf } from './types.ts';
+import { writeEdgeIndex } from './edges.ts';
 
 export const NODE_FILE = (domain: string, kind: Kind, name: string) =>
   join('domains', domain, kind, `${name}.json`);
@@ -64,6 +65,13 @@ export function loadApp(root: string): AppGraph {
   }
   const sp = join(root, STATE_FILE);
   if (existsSync(sp)) app.rev = JSON.parse(readFileSync(sp, 'utf8')).rev ?? 0;
+  // bare-name index: name -> nodes (for unique-global ref fallback)
+  const byName = new Map<string, Node[]>();
+  for (const n of app.nodes.values()) {
+    if (!byName.has(n.name)) byName.set(n.name, []);
+    byName.get(n.name)!.push(n);
+  }
+  app.byName = byName;
   return app;
 }
 
@@ -122,10 +130,17 @@ export function mutate(root: string, app: AppGraph, ops: { op: 'add' | 'update' 
     }
   }
   next.rev = rev;
+  const byName = new Map<string, Node[]>();
+  for (const n of next.nodes.values()) {
+    if (!byName.has(n.name)) byName.set(n.name, []);
+    byName.get(n.name)!.push(n);
+  }
+  next.byName = byName;
   mkdirSync(join(root, '.era'), { recursive: true });
   writeFileSync(join(root, STATE_FILE), JSON.stringify({ rev }) + '\n');
   const rp = join(root, REV_FILE);
   appendFileSync(rp, entries.map(e => JSON.stringify(e)).join('\n') + '\n');
+  writeEdgeIndex(root, next);
   return next;
 }
 
@@ -133,4 +148,48 @@ export function initApp(root: string): AppGraph {
   mkdirSync(join(root, 'domains'), { recursive: true });
   mkdirSync(join(root, '.era'), { recursive: true });
   return loadApp(root);
+}
+
+export function readStateRev(root: string): number {
+  const sp = join(root, STATE_FILE);
+  if (!existsSync(sp)) return 0;
+  return JSON.parse(readFileSync(sp, 'utf8')).rev ?? 0;
+}
+
+// Load only the named nodes plus every domain manifest. Used by scoped
+// verify/impact so wall time tracks subgraph size, not app size.
+// gids are "<domain>.<name>"; domain is everything before the first dot.
+export function loadSubgraph(root: string, gids: Iterable<string>): AppGraph {
+  const app: AppGraph = { root, domains: new Map(), nodes: new Map(), rev: readStateRev(root) };
+  const domainsDir = join(root, 'domains');
+  if (existsSync(domainsDir)) {
+    for (const d of readdirSync(domainsDir, { withFileTypes: true })) {
+      if (!d.isDirectory()) continue;
+      const mpath = join(domainsDir, d.name, 'domain.json');
+      if (!existsSync(mpath)) continue;
+      const m = JSON.parse(readFileSync(mpath, 'utf8')) as DomainManifest;
+      m.exports ??= []; m.imports ??= [];
+      app.domains.set(d.name, m);
+    }
+  }
+  const wanted = new Set(gids);
+  for (const gid of wanted) {
+    const dot = gid.indexOf('.');
+    if (dot === -1) continue;
+    const domain = gid.slice(0, dot), name = gid.slice(dot + 1);
+    for (const k of KINDS) {
+      const p = join(domainsDir, domain, k, `${name}.json`);
+      if (!existsSync(p)) continue;
+      const raw = JSON.parse(readFileSync(p, 'utf8'));
+      app.nodes.set(gid, { gid, domain, kind: k, name, rev: raw.rev ?? 1, spec: raw.spec });
+      break;
+    }
+  }
+  const byName = new Map<string, Node[]>();
+  for (const n of app.nodes.values()) {
+    if (!byName.has(n.name)) byName.set(n.name, []);
+    byName.get(n.name)!.push(n);
+  }
+  app.byName = byName;
+  return app;
 }
