@@ -1,0 +1,231 @@
+{
+  "tokenizer": "deterministic countTokens (see packages/era/src/tokens.ts)",
+  "fixture": "benchmarks/syntax-bakeoff/fixture/app.era",
+  "edits": 10,
+  "totals": {
+    "slice": {
+      "tokens": 549,
+      "ops": 17,
+      "edits": 10
+    },
+    "jsonpatch": {
+      "tokens": 1881,
+      "ops": 17,
+      "edits": 10
+    }
+  },
+  "winner": "slice",
+  "rule": "fewest total tokens across first-pass-valid, graph-equivalent edits",
+  "results": [
+    {
+      "id": "e01-entity-field",
+      "title": "add a field to an existing entity",
+      "slice": {
+        "tokens": 33,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.6507500000000022
+      },
+      "jsonpatch": {
+        "tokens": 171,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.83995800000001
+      },
+      "equivalent": true
+    },
+    {
+      "id": "e02-entity-crud-bundle",
+      "title": "new domain: entity + auto policy + two CRUD actions",
+      "slice": {
+        "tokens": 96,
+        "ops": 5,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 3.7502080000000007
+      },
+      "jsonpatch": {
+        "tokens": 447,
+        "ops": 5,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 4.8587909999999965
+      },
+      "equivalent": true
+    },
+    {
+      "id": "e03-screen-new",
+      "title": "new screen with text + bound list",
+      "slice": {
+        "tokens": 39,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.6088750000000118
+      },
+      "jsonpatch": {
+        "tokens": 125,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.4922499999999843
+      },
+      "equivalent": true
+    },
+    {
+      "id": "e04-policy-new",
+      "title": "new role policy on an entity",
+      "slice": {
+        "tokens": 21,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.75162499999999
+      },
+      "jsonpatch": {
+        "tokens": 69,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 2.4769589999999937
+      },
+      "equivalent": true
+    },
+    {
+      "id": "e05-accept-flow",
+      "title": "multi-step acceptance flow across three domains",
+      "slice": {
+        "tokens": 154,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.720124999999996
+      },
+      "jsonpatch": {
+        "tokens": 441,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.4349579999999946
+      },
+      "equivalent": true
+    },
+    {
+      "id": "e06-cross-domain-screen",
+      "title": "screen in members domain listing catalog books (new import)",
+      "slice": {
+        "tokens": 36,
+        "ops": 2,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 2.0133329999999887
+      },
+      "jsonpatch": {
+        "tokens": 189,
+        "ops": 2,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 3.3873749999999916
+      },
+      "equivalent": true
+    },
+    {
+      "id": "e07-compute-action",
+      "title": "declarative compute action (no handler)",
+      "slice": {
+        "tokens": 58,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.3717499999999916
+      },
+      "jsonpatch": {
+        "tokens": 90,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.6117500000000007
+      },
+      "equivalent": true
+    },
+    {
+      "id": "e08-handler-bundle",
+      "title": "TS escape hatch: handler node + action + handler file",
+      "slice": {
+        "tokens": 59,
+        "ops": 2,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.813666000000012
+      },
+      "jsonpatch": {
+        "tokens": 152,
+        "ops": 2,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 2.709167000000008
+      },
+      "equivalent": true
+    },
+    {
+      "id": "e09-delete-node",
+      "title": "delete an exported action (needs manifest exports fix)",
+      "slice": {
+        "tokens": 22,
+        "ops": 2,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 2.315624999999983
+      },
+      "jsonpatch": {
+        "tokens": 116,
+        "ops": 2,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.775083000000052
+      },
+      "equivalent": true
+    },
+    {
+      "id": "e10-update-route",
+      "title": "change an action route (full node replace)",
+      "slice": {
+        "tokens": 31,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 1.5891249999999673
+      },
+      "jsonpatch": {
+        "tokens": 81,
+        "ops": 1,
+        "applied": true,
+        "checkErrors": 0,
+        "firstPass": true,
+        "ms": 2.446542000000022
+      },
+      "equivalent": true
+    }
+  ]
+}
