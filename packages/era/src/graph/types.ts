@@ -60,7 +60,7 @@ export interface ScreenSpec { route: string; title?: string; blocks: ScreenBlock
 export type AcceptStep =
   | { do: 'call'; action: string; with?: Record<string, unknown>; as?: string }
   | { do: 'user'; user: string | number }                 // set auth context for following steps
-  | { do: 'expect'; action: string; where: Record<string, unknown>; as?: string }
+  | { do: 'expect'; action: string; input?: Record<string, unknown>; where?: Record<string, unknown>; count?: number; as?: string }
   | { do: 'expect'; view: string; contains?: string; form?: string; fields?: string[]; link?: string }
   | { do: 'expect'; status: number; action?: string };
 export interface AcceptSpec { steps: AcceptStep[]; }

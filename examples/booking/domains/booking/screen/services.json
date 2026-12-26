@@ -1,0 +1,22 @@
+{
+  "kind": "screen",
+  "rev": 1,
+  "spec": {
+    "route": "/services",
+    "blocks": [
+      {
+        "type": "text",
+        "content": "Book a service"
+      },
+      {
+        "type": "list",
+        "action": "catalog.list",
+        "fields": [
+          "name",
+          "duration",
+          "price"
+        ]
+      }
+    ]
+  }
+}

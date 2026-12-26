@@ -1,0 +1,10 @@
+{
+  "name": "auth",
+  "purpose": "",
+  "exports": [
+    "user",
+    "user_policy",
+    "signup"
+  ],
+  "imports": []
+}

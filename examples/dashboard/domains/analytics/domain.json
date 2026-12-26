@@ -1,0 +1,13 @@
+{
+  "name": "analytics",
+  "purpose": "",
+  "exports": [
+    "totals",
+    "byRegion",
+    "recent",
+    "dashboard"
+  ],
+  "imports": [
+    "shop"
+  ]
+}

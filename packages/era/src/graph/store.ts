@@ -93,6 +93,9 @@ export function mutate(root: string, app: AppGraph, ops: { op: 'add' | 'update' 
       next.nodes.delete(gid);
       entries.push({ rev, gid, op: 'delete' });
     } else {
+      const gidClash = next.nodes.get(gid);
+      if (gidClash && gidClash.kind !== o.kind)
+        throw new GraphError('E_DUP_NAME', `${gid}: name "${o.name}" already used by ${gidClash.kind} in ${o.domain}; names must be unique per domain across kinds`, { gid });
       const prose = o.spec ? findProseKeys(o.spec) : [];
       if (prose.length) throw new GraphError('E_COMMENT_PROSE', `${gid}: unenforced comment prose fields rejected: ${prose.join(', ')}`, { gid, repair: 'move intent into accept/policy nodes' });
       const node: Node = { gid, domain: o.domain, kind: o.kind, name: o.name, rev, spec: o.spec as Spec };

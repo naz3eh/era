@@ -1,0 +1,41 @@
+{
+  "kind": "screen",
+  "rev": 1,
+  "spec": {
+    "route": "/",
+    "blocks": [
+      {
+        "type": "text",
+        "content": "Sales dashboard"
+      },
+      {
+        "type": "list",
+        "action": "analytics.totals",
+        "fields": [
+          "revenue",
+          "orders",
+          "units"
+        ]
+      },
+      {
+        "type": "list",
+        "action": "analytics.byRegion",
+        "fields": [
+          "region",
+          "revenue",
+          "orders"
+        ]
+      },
+      {
+        "type": "list",
+        "action": "analytics.recent",
+        "fields": [
+          "item",
+          "qty",
+          "amount",
+          "region"
+        ]
+      }
+    ]
+  }
+}

@@ -43,6 +43,8 @@ function csv(s: string | undefined): string[] | undefined {
 
 // ---- value coercion for accept `with`/`has` k=v ----
 function coerce(v: string): unknown {
+  if ((v.startsWith('"') && v.endsWith('"') && v.length > 1) || (v.startsWith("'") && v.endsWith("'") && v.length > 1))
+    return v.slice(1, -1);
   if (v === 'true') return true;
   if (v === 'false') return false;
   if (v !== '' && !isNaN(Number(v))) return Number(v);
@@ -116,6 +118,28 @@ function parseAcceptSteps(body: string): AcceptStep[] {
       continue;
     }
     // expectation segments: <aid> has k=v | status <code> | view ...
+    // <aid> with k=v ... has k=v | count n | empty   (input args + assertion)
+    const wm = seg.match(/^(\S+)\s+with\s+(.+)$/);
+    if (wm) {
+      const rest = wm[2];
+      const th = rest.match(/^(.*?)\s+has\s+(.*)$/);
+      const tc = rest.match(/^(.*?)\s+count\s+(\d+)$/);
+      const te = rest.match(/^(.*?)\s+empty\s*$/);
+      const chosen = th ?? tc ?? te;
+      if (!chosen) throw new GraphError('E_SLICE_STEP', `bad expect-with step "${seg}"`);
+      const input = parseKV(chosen[1]);
+      const inputObj = Object.keys(input).length ? Object.fromEntries(Object.entries(input).map(([k, v]) => [k, coerce(v)])) : undefined;
+      if (th) {
+        const kv = parseKV(th[2]);
+        steps.push({ do: 'expect', action: wm[1], input: inputObj, where: Object.fromEntries(Object.entries(kv).map(([k, v]) => [k, coerce(v)])) });
+      } else if (tc) steps.push({ do: 'expect', action: wm[1], input: inputObj, count: Number(tc[2]) });
+      else steps.push({ do: 'expect', action: wm[1], input: inputObj, count: 0 });
+      continue;
+    }
+    const cm = seg.match(/^(\S+)\s+count\s+(\d+)$/);
+    if (cm) { steps.push({ do: 'expect', action: cm[1], count: Number(cm[2]) }); continue; }
+    const em = seg.match(/^(\S+)\s+empty$/);
+    if (em) { steps.push({ do: 'expect', action: em[1], count: 0 }); continue; }
     const hm = seg.match(/^(\S+)\s+has\s+(.*)$/);
     if (hm) {
       const kv = parseKV(hm[2]);
@@ -208,10 +232,13 @@ export function parseSlice(src: string, opts: { domain?: string } = {}): Op[] {
       continue;
     }
     if (head === 'policy') {
-      const name = toks[0];
-      const kv = parseKV(rest);
-      if (!kv.on || !kv.who || !kv.ops) throw new GraphError('E_SLICE_POLICY', `policy needs on=/who=/ops=: "${line}"`);
-      ops.push({ op: 'add', kind: 'policy', domain, name, spec: { target: kv.on, who: kv.who, ops: kv.ops.split(','), fields: csv(kv.fields) } as Spec });
+      // policy <name> on <target> who=<who> ops=<csv> [fields=<csv>]
+      const m = rest.match(/^(\S+)\s+on\s+(\S+)\s*(.*)$/);
+      if (!m) throw new GraphError('E_SLICE_POLICY', `policy needs "on <target>": "${line}"`);
+      const [, name, on, kvSrc] = m;
+      const kv = parseKV(kvSrc);
+      if (!kv.who || !kv.ops) throw new GraphError('E_SLICE_POLICY', `policy needs who=/ops=: "${line}"`);
+      ops.push({ op: 'add', kind: 'policy', domain, name, spec: { target: on, who: kv.who, ops: kv.ops.split(','), fields: csv(kv.fields) } as Spec });
       continue;
     }
     if (head === 'accept' || head === 'ok') {

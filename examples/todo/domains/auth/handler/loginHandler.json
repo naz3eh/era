@@ -1,0 +1,7 @@
+{
+  "kind": "handler",
+  "rev": 1,
+  "spec": {
+    "file": "handlers/login.ts"
+  }
+}

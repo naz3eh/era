@@ -1,0 +1,10 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "compute": {
+      "source": "sale",
+      "limit": 5
+    }
+  }
+}

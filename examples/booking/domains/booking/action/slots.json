@@ -1,0 +1,16 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "compute": {
+      "source": "booking",
+      "groupBy": "slot",
+      "aggregate": [
+        {
+          "fn": "count",
+          "as": "booked"
+        }
+      ]
+    }
+  }
+}

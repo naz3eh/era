@@ -1,0 +1,31 @@
+{
+  "kind": "screen",
+  "rev": 1,
+  "spec": {
+    "route": "/new",
+    "blocks": [
+      {
+        "type": "form",
+        "name": "newPost",
+        "action": "content.create",
+        "fields": [
+          {
+            "name": "title",
+            "type": "str",
+            "required": true
+          },
+          {
+            "name": "body",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "str",
+            "default": "published"
+          }
+        ]
+      }
+    ]
+  }
+}

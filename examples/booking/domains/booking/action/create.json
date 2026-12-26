@@ -1,0 +1,10 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "op": "create",
+    "entity": "booking",
+    "route": "/api/bookings",
+    "method": "POST"
+  }
+}

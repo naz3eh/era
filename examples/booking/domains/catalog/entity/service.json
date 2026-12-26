@@ -1,0 +1,23 @@
+{
+  "kind": "entity",
+  "rev": 1,
+  "spec": {
+    "fields": [
+      {
+        "name": "name",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "int",
+        "default": 30
+      },
+      {
+        "name": "price",
+        "type": "float",
+        "default": 0
+      }
+    ]
+  }
+}

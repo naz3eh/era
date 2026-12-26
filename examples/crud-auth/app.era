@@ -1,0 +1,18 @@
+domain auth exports=user,user_policy,signup,login
+entity user email:str! pass:str! role:str=user | any
+action signup op=create entity=user route=/api/signup method=POST
+handler loginHandler file=handlers/login.ts
+action login handler=loginHandler route=/api/login method=POST
+
+domain content imports=auth exports=post,post_policy,feed,list,create,update,delete,posts,newPost
+entity post title:str! body:text! owner:user status:str=published
+policy post_policy on post who=owner ops=read,create,update,list
+policy post_admin on post who=role:admin ops=delete
+action feed op=list entity=post route=/api/feed method=GET policy=any
+action list op=list entity=post route=/api/posts method=GET
+action create op=create entity=post route=/api/posts method=POST
+action update op=update entity=post route=/api/posts/update method=POST
+action delete op=delete entity=post route=/api/posts/delete method=POST
+screen posts @/posts + text "Community feed" + list content.feed fields=title,owner,status
+screen newPost @/new + form newPost action=content.create fields=title:str!,body:text!,status:str=published
+ok auth-flow: call auth.signup email="a@x.com" pass="pw" as u ; user $u ; call content.create title="Hello" body="first post" => content.feed has title="Hello" ; => content.list count 1 ; call content.create title="Draft" body="wip" status="draft" as p2 ; call content.update id=$p2.id title="Draft v2" => content.list has title="Draft v2" ; call auth.login email="a@x.com" pass="pw" as lg ; user $lg.id ; => content.list count 2 ; call auth.signup email="admin@x.com" pass="pw" role="admin" as adm ; user $adm ; call content.delete id=$p2.id => content.feed count 1 ; => content.list count 0 ; view /new form newPost fields title,body,status

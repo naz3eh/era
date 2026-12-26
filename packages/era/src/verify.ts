@@ -1,7 +1,7 @@
 // Headless proof receipts: deterministic simulator over accept nodes.
 // Seeded in-memory node:sqlite, frozen clock, no browser. Each accept node
 // produces a tiny structured receipt: pass/fail per step with evidence.
-import { openEngine, callAction, renderScreen, resolveUser, type Engine, type CallCtx } from './runtime/engine.ts';
+import { openEngine, callAction, renderScreen, resolveUser, substitute, type Engine, type CallCtx } from './runtime/engine.ts';
 import { loadApp, type AppGraph } from './graph/store.ts';
 import { impact } from './check/impact.ts';
 import { readRevisions } from './graph/store.ts';
@@ -21,11 +21,9 @@ export interface VerifyResult {
 }
 
 function subst(v: unknown, vars: Record<string, unknown>): unknown {
-  if (typeof v === 'string' && v.startsWith('$') && v.length > 1) {
-    const got = vars[v.slice(1)];
-    return got && typeof got === 'object' && 'id' in (got as object) ? (got as { id: unknown }).id : got ?? v;
-  }
-  return v;
+  const got = substitute(v, vars);
+  if (typeof got === 'object' && got !== null && 'id' in (got as object)) return (got as { id: unknown }).id;
+  return got;
 }
 function substObj(o: Record<string, unknown> | undefined, vars: Record<string, unknown>): Record<string, unknown> | undefined {
   if (!o) return o;
@@ -39,7 +37,13 @@ function rowsOf(body: unknown): Record<string, unknown>[] {
 }
 
 function matchWhere(row: Record<string, unknown>, where: Record<string, unknown>): boolean {
-  return Object.entries(where).every(([k, v]) => row[k] === v || String(row[k]) === String(v));
+  return Object.entries(where).every(([k, v]) => {
+    const rv = row[k];
+    if (v === true) return rv === 1 || rv === true || rv === '1' || rv === 'true';
+    if (v === false) return rv === 0 || rv === false || rv === '0' || rv === 'false';
+    if (typeof v === 'number' && typeof rv === 'number' && Math.abs(rv - v) < 1e-6) return true;
+    return rv === v || String(rv) === String(v);
+  });
 }
 
 async function runAccept(engine: Engine, node: Node): Promise<AcceptReceipt> {
@@ -69,10 +73,19 @@ async function runAccept(engine: Engine, node: Node): Promise<AcceptReceipt> {
         continue;
       }
       if (s.do === 'expect' && 'action' in s && s.action) {
-        const where = substObj(s.where, vars) ?? {};
-        const r = await callAction(engine, s.action, {}, ctx, vars);
+        const st = s as Extract<AcceptStep, { do: 'expect'; action: string }>;
+        const r = await callAction(engine, s.action, substObj(st.input, vars) ?? {}, ctx, vars);
         lastStatus = r.status; lastBody = r.body;
-        const hit = rowsOf(r.body).some(row => matchWhere(row, where));
+        const rows = rowsOf(r.body);
+        if (st.count !== undefined) {
+          const bodyCount = (r.body as { count?: number })?.count;
+          const n = bodyCount ?? rows.length;
+          const pass = n === st.count;
+          steps.push({ ...base, pass, detail: pass ? `count=${n}` : `count=${n} want=${st.count} body=${JSON.stringify(r.body).slice(0, 120)}` });
+          continue;
+        }
+        const where = substObj(st.where, vars) ?? {};
+        const hit = rows.some(row => matchWhere(row, where));
         steps.push({ ...base, pass: hit, detail: hit ? `matched ${JSON.stringify(where)}` : `no row matched ${JSON.stringify(where)} in ${JSON.stringify(r.body).slice(0, 120)}` });
         continue;
       }
@@ -119,7 +132,7 @@ function findScreen(app: AppGraph, route: string): Node | null {
 // Accepts in scope: those touched by the blast radius of nodes changed since
 // `since`, or every accept when no revision bound is given.
 export function acceptsInScope(app: AppGraph, root: string, since?: number): Node[] {
-  const all = [...app.nodes.values()].filter(n => n.kind === 'accept');
+  const all = [...app.nodes.values()].filter(n => n.kind === 'accept').sort((a, b) => a.gid.localeCompare(b.gid));
   if (since === undefined) return all;
   const changed = [...new Set(readRevisions(root).filter(e => e.rev > since).map(e => e.gid))];
   const imp = impact(app, changed);

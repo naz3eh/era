@@ -1,0 +1,21 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "compute": {
+      "source": "sale",
+      "groupBy": "region",
+      "aggregate": [
+        {
+          "fn": "sum",
+          "field": "amount",
+          "as": "revenue"
+        },
+        {
+          "fn": "count",
+          "as": "orders"
+        }
+      ]
+    }
+  }
+}

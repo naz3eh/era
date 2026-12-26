@@ -1,0 +1,37 @@
+{
+  "kind": "entity",
+  "rev": 1,
+  "spec": {
+    "fields": [
+      {
+        "name": "service",
+        "type": "service",
+        "required": true
+      },
+      {
+        "name": "customer",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "date",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "slot",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "str",
+        "default": "confirmed"
+      },
+      {
+        "name": "owner",
+        "type": "user"
+      }
+    ]
+  }
+}

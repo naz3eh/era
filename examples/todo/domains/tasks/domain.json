@@ -1,0 +1,16 @@
+{
+  "name": "tasks",
+  "purpose": "",
+  "exports": [
+    "task",
+    "task_policy",
+    "list",
+    "create",
+    "update",
+    "delete",
+    "tasks"
+  ],
+  "imports": [
+    "auth"
+  ]
+}

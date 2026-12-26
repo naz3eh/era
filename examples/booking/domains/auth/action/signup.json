@@ -1,0 +1,10 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "op": "create",
+    "entity": "user",
+    "route": "/api/signup",
+    "method": "POST"
+  }
+}

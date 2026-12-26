@@ -289,8 +289,14 @@ function crud(engine: Engine, action: Node, spec: ActionSpec, input: Record<stri
 }
 
 // ---- compute actions ----
-function substitute(v: unknown, vars: Record<string, unknown>): unknown {
-  if (typeof v === 'string' && v.startsWith('$') && v.length > 1) return vars[v.slice(1)] ?? v;
+// $name and $name.field.path substitution against call-scoped vars.
+export function substitute(v: unknown, vars: Record<string, unknown>): unknown {
+  if (typeof v === 'string' && v.startsWith('$') && v.length > 1) {
+    const parts = v.slice(1).split('.');
+    let cur: unknown = vars[parts[0]];
+    for (const p of parts.slice(1)) cur = (cur as Record<string, unknown> | null)?.[p];
+    return cur === undefined ? v : cur;
+  }
   return v;
 }
 
@@ -327,7 +333,7 @@ function computeRows(rows: Record<string, unknown>[], spec: ComputeSpec, vars: R
   return out;
 }
 
-function runCompute(engine: Engine, action: Node, spec: ComputeSpec, ctx: CallCtx, vars: Record<string, unknown>): CallResult {
+function runCompute(engine: Engine, action: Node, spec: ComputeSpec, input: Record<string, unknown>, ctx: CallCtx, vars: Record<string, unknown>): CallResult {
   let rows: Record<string, unknown>[] = [];
   if (spec.source) {
     let src: Node | null = null;
@@ -342,8 +348,15 @@ function runCompute(engine: Engine, action: Node, spec: ComputeSpec, ctx: CallCt
       rows = Array.isArray(body) ? body : (body.rows ?? [body as Record<string, unknown>]);
     }
   }
-  const out = computeRows(rows, spec, vars);
-  return { status: 200, body: spec.aggregate?.length && !spec.groupBy ? (out[0] ?? {}) : { rows: out, count: out.length } };
+  // call input doubles as runtime equality filters (e.g. ?date= for availability)
+  const dynFilter: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(input)) {
+    if (k.startsWith('_') || k === 'as' || k === 'id') continue;
+    dynFilter[k] = substitute(v, vars);
+  }
+  const merged: ComputeSpec = { ...spec, filter: { ...(spec.filter ?? {}), ...dynFilter } };
+  const out = computeRows(rows, merged, vars);
+  return { status: 200, body: { rows: out, count: out.length } };
 }
 
 // ---- handlers (pure TS escape hatch) ----
@@ -383,7 +396,7 @@ export async function callAction(engine: Engine, gidOrName: string, input: Recor
   const authz = authorize(engine, node, ent, ctx, clean);
   if (authz.deny) return authz.deny;
   if (spec.op) return crud(engine, node, spec, clean, ctx);
-  if (spec.compute) return runCompute(engine, node, spec.compute, ctx, vars);
+  if (spec.compute) return runCompute(engine, node, spec.compute, clean, ctx, vars);
   if (spec.handler) return runHandler(engine, node, spec, clean, ctx);
   return { status: 500, body: { error: 'E_ACTION_MODE', message: `${node.gid}: no op/handler/compute` } };
 }

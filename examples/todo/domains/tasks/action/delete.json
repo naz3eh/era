@@ -1,0 +1,10 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "op": "delete",
+    "entity": "task",
+    "route": "/api/tasks/delete",
+    "method": "POST"
+  }
+}

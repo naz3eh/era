@@ -1,0 +1,70 @@
+{
+  "kind": "accept",
+  "rev": 1,
+  "spec": {
+    "steps": [
+      {
+        "do": "call",
+        "action": "auth.signup",
+        "with": {
+          "email": "a@x.com",
+          "pass": "pw"
+        },
+        "as": "u"
+      },
+      {
+        "do": "user",
+        "user": "$u"
+      },
+      {
+        "do": "call",
+        "action": "tasks.create",
+        "with": {
+          "title": "Buy milk"
+        }
+      },
+      {
+        "do": "expect",
+        "action": "tasks.list",
+        "where": {
+          "title": "Buy milk",
+          "done": false
+        }
+      },
+      {
+        "do": "call",
+        "action": "tasks.create",
+        "with": {
+          "title": "Write paper"
+        },
+        "as": "t2"
+      },
+      {
+        "do": "call",
+        "action": "tasks.update",
+        "with": {
+          "id": "$t2.id",
+          "done": true
+        }
+      },
+      {
+        "do": "expect",
+        "action": "tasks.list",
+        "where": {
+          "title": "Write paper",
+          "done": true
+        }
+      },
+      {
+        "do": "expect",
+        "view": "/tasks",
+        "contains": "Buy milk",
+        "form": "newTask",
+        "fields": [
+          "title",
+          "done"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "policy",
+  "rev": 1,
+  "spec": {
+    "target": "post",
+    "who": "owner",
+    "ops": [
+      "read",
+      "create",
+      "update",
+      "list"
+    ]
+  }
+}

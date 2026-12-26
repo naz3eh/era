@@ -1,0 +1,27 @@
+{
+  "kind": "entity",
+  "rev": 1,
+  "spec": {
+    "fields": [
+      {
+        "name": "title",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "body",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "owner",
+        "type": "user"
+      },
+      {
+        "name": "status",
+        "type": "str",
+        "default": "published"
+      }
+    ]
+  }
+}

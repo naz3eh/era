@@ -1,0 +1,28 @@
+{
+  "kind": "entity",
+  "rev": 1,
+  "spec": {
+    "fields": [
+      {
+        "name": "item",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "qty",
+        "type": "int",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "float",
+        "required": true
+      },
+      {
+        "name": "region",
+        "type": "str",
+        "required": true
+      }
+    ]
+  }
+}

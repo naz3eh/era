@@ -1,0 +1,11 @@
+{
+  "kind": "policy",
+  "rev": 1,
+  "spec": {
+    "target": "post",
+    "who": "role:admin",
+    "ops": [
+      "delete"
+    ]
+  }
+}
