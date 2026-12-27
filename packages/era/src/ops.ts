@@ -9,7 +9,8 @@
 //   screen <name> @<route> [+ text "..."] [+ list <aid> [fields a,b]]
 //                [+ form <name> action=<aid> [fields f:t!,...]] [+ detail <aid>]
 //   policy <name> on <target> who=<who> ops=<csv> [fields=<csv>]
-//   accept <name>: <step> ; <step> ...   (steps below)
+//   accept <name>: <step> ; <step> ...   (steps below; may span lines —
+//                                        any non-directive line continues it)
 //   handler <name> file=<path> [entry=<fn>] [inputs=<json>] [effects=<csv>]
 //   loop <name> [domain=<d>] [tokens=<n>] [turns=<n>]
 //   delete <kind> <name>
@@ -156,13 +157,28 @@ function parseAcceptSteps(body: string): AcceptStep[] {
 
 // Parse compact slice ops into mutation ops. `currentDomain` starts at
 // opts.domain ?? 'app'; `domain <name>` lines switch it.
+// Accept blocks may span multiple lines: any line that does not start with
+// a directive keyword continues the open accept's step list.
+const SLICE_DIRECTIVE = /^(domain|entity|action|screen|policy|accept|ok|handler|loop|delete)\b/;
+
 export function parseSlice(src: string, opts: { domain?: string } = {}): Op[] {
   const ops: Op[] = [];
   let domain = opts.domain ?? 'app';
-  const lines = src.split('\n');
-  for (const raw of lines) {
+  const logical: string[] = [];
+  let acceptOpen = false;
+  for (const raw of src.split('\n')) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
+    if (SLICE_DIRECTIVE.test(line)) {
+      logical.push(line);
+      acceptOpen = /^(accept|ok)\b/.test(line);
+    } else if (acceptOpen && logical.length) {
+      logical[logical.length - 1] += ' ' + line;
+    } else {
+      logical.push(line);
+    }
+  }
+  for (const line of logical) {
     const sp = line.indexOf(' ');
     const head = sp === -1 ? line : line.slice(0, sp);
     const rest = sp === -1 ? '' : line.slice(sp + 1).trim();

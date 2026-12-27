@@ -256,7 +256,7 @@ function checkHandler(app: AppGraph, n: Node, spec: HandlerSpec, err: (c: string
   for (const m of src.matchAll(/import\s+(?:[^'"]*from\s+)?['"]([^'"]+)['"]/g)) {
     const spec_ = m[1];
     if (spec_ === 'node:sqlite' || spec_.startsWith('@era/') || spec_.includes('/graph/') || spec_.includes('/store'))
-      err('E_HANDLER_IMPORT', n.gid, `handler imports framework internal "${spec_}"; use ctx.db/ctx.http instead`, { counterexample: spec_, repair: 'declare effects and use the handler ctx' });
+      err('E_HANDLER_IMPORT', n.gid, `handler imports framework internal "${spec_}"; use the handler ctx (ctx.db/ctx.user/ctx.now/ctx.callAction) instead`, { counterexample: spec_, repair: 'declare effects and use the handler ctx' });
   }
   for (const e of spec.effects ?? []) if (!['db.read', 'db.write', 'http', 'clock'].includes(e)) err('E_HANDLER_EFFECT', n.gid, `bad effect "${e}"`, { counterexample: e });
 }

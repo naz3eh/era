@@ -360,6 +360,21 @@ function runCompute(engine: Engine, action: Node, spec: ComputeSpec, input: Reco
 }
 
 // ---- handlers (pure TS escape hatch) ----
+// Handler output must survive JSON.stringify: sqlite helpers can yield
+// bigint (lastInsertRowid, huge ints) which would 500 the response.
+function jsonSafe(v: unknown): unknown {
+  if (typeof v === 'bigint') return v >= Number.MIN_SAFE_INTEGER && v <= Number.MAX_SAFE_INTEGER ? Number(v) : v.toString();
+  if (Array.isArray(v)) return v.map(jsonSafe);
+  if (v && typeof v === 'object') {
+    const proto = Object.getPrototypeOf(v);
+    if (proto !== Object.prototype && proto !== null) return v; // Date etc: JSON.stringify handles natively
+    const o: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) o[k] = jsonSafe(x);
+    return o;
+  }
+  return v;
+}
+
 async function runHandler(engine: Engine, action: Node, spec: ActionSpec, input: Record<string, unknown>, ctx: CallCtx): Promise<CallResult> {
   let href: Node | null = null;
   try { href = resolveRef(engine.app, action.domain, spec.handler!); } catch { href = null; }
@@ -375,10 +390,18 @@ async function runHandler(engine: Engine, action: Node, spec: ActionSpec, input:
     app: engine.app,
     db: engine.raw,
     callAction: (gid: string, inp: Record<string, unknown>) => callAction(engine, gid, inp, ctx),
+    // typed-error shorthand: return ctx.fail(401, 'E_LOGIN_DENIED', 'bad credentials')
+    fail: (status: number, error: string, message?: string) => ({ status, body: { error, message } }),
   };
-  const out = await fn(input, hctx);
-  if (out && typeof out === 'object' && 'status' in (out as object)) return out as CallResult;
-  return { status: 200, body: out ?? { ok: true } };
+  let out: unknown;
+  try {
+    out = await fn(input, hctx);
+  } catch (e) {
+    return { status: 500, body: { error: 'E_HANDLER', message: `${hspec.entry ?? 'handle'} threw: ${(e as Error).message}` } };
+  }
+  const safe = jsonSafe(out);
+  if (safe && typeof safe === 'object' && typeof (safe as { status?: unknown }).status === 'number') return safe as CallResult;
+  return { status: 200, body: (safe ?? { ok: true }) as Record<string, unknown> };
 }
 
 // ---- top-level action dispatch ----

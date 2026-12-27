@@ -21,6 +21,18 @@ export class GraphError extends Error {
   }
 }
 
+// Names are unique per domain across kinds so "<domain>.<name>" refs stay
+// unambiguous. The packet names both kinds and gives the one-turn repair.
+function dupNameError(domain: string, name: string, existing: string, incoming: string, gid: string): GraphError {
+  const pair = [existing, incoming].sort().join('+');
+  const repair = pair === 'action+handler'
+    ? `rename the ${incoming} node to ${name}Impl and update refs to it (action handler= fields point at handler nodes)`
+    : `rename the ${incoming} node to a distinct name and update refs to it`;
+  return new GraphError('E_DUP_NAME',
+    `${gid}: "${name}" collides with the existing ${existing} node in ${domain}; a ${incoming} node cannot reuse it — names are unique per domain across kinds`,
+    { gid, repair });
+}
+
 function isObj(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -59,6 +71,11 @@ export function loadApp(root: string): AppGraph {
         if (raw.kind !== undefined && raw.kind !== k)
           throw new GraphError('E_KIND_MISMATCH', `${f}: kind "${raw.kind}" != dir "${k}"`);
         const node: Node = { gid: gidOf(d.name, name), domain: d.name, kind: k, name, rev: raw.rev ?? 1, spec: raw.spec };
+        const prior = app.nodes.get(node.gid);
+        if (prior)
+          throw new GraphError('E_DUP_NAME',
+            `${node.gid}: "${name}" exists as both ${prior.kind} and ${k} in ${d.name} (domains/${d.name}/${prior.kind}/${name}.json vs domains/${d.name}/${k}/${name}.json); names are unique per domain across kinds — rename one file`,
+            { gid: node.gid, repair: `rename one node file to a distinct name and update refs` });
         app.nodes.set(node.gid, node);
       }
     }
@@ -103,7 +120,7 @@ export function mutate(root: string, app: AppGraph, ops: { op: 'add' | 'update' 
     } else {
       const gidClash = next.nodes.get(gid);
       if (gidClash && gidClash.kind !== o.kind)
-        throw new GraphError('E_DUP_NAME', `${gid}: name "${o.name}" already used by ${gidClash.kind} in ${o.domain}; names must be unique per domain across kinds`, { gid });
+        throw dupNameError(o.domain, o.name, gidClash.kind, o.kind, gid);
       const prose = o.spec ? findProseKeys(o.spec) : [];
       if (prose.length) throw new GraphError('E_COMMENT_PROSE', `${gid}: unenforced comment prose fields rejected: ${prose.join(', ')}`, { gid, repair: 'move intent into accept/policy nodes' });
       const node: Node = { gid, domain: o.domain, kind: o.kind, name: o.name, rev, spec: o.spec as Spec };
@@ -117,7 +134,7 @@ export function mutate(root: string, app: AppGraph, ops: { op: 'add' | 'update' 
     if (!byDom.has(n.domain)) byDom.set(n.domain, new Map());
     const m = byDom.get(n.domain)!;
     if (m.has(n.name) && m.get(n.name) !== n.kind)
-      throw new GraphError('E_DUP_NAME', `${n.domain}: name "${n.name}" used by both ${m.get(n.name)} and ${n.kind}; names must be unique per domain`, { gid: n.gid });
+      throw dupNameError(n.domain, n.name, m.get(n.name)!, n.kind, n.gid);
     m.set(n.name, n.kind);
   }
   for (const o of ops) {

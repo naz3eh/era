@@ -68,7 +68,17 @@ async function main(): Promise<number> {
   era serve [--port N] [--host H]
   era mcp                            stdio MCP server (graph + action tools)
   era loop list | run [--domain D] [--budget N] [--turns N] [--agent-cmd CMD] [--dry-run]
-  era tokens <text|@file>`);
+  era tokens <text|@file>
+
+conventions:
+  node names are unique per domain across kinds — if an action "login"
+  exists, name its handler "loginImpl" (handler=loginImpl), never "login"
+  each action has exactly one mode: op=, handler=, or compute=
+  handlers: ctx.db.get/all/run(sql, params?) is raw SQL over tables
+  named <domain>_<entity>; return {status:<http>, body:<json>} —
+  201 for creates, 400/401/403/404 for typed errors; ctx.fail(status,
+  error, message) is shorthand; plain returns become 200 JSON;
+  bad credentials -> 401`);
       return 0;
 
     case 'init': {
@@ -159,13 +169,15 @@ async function main(): Promise<number> {
     case 'verify': {
       const since = args.since !== undefined ? Number(args.since) : undefined;
       const v = await verifyApp(root, { since });
-      if (args.json) { jout(v); return v.failed ? 1 : 0; }
+      const vacuous = v.accepts === 0;
+      if (args.json) { jout(v); return v.failed || vacuous ? 1 : 0; }
       for (const r of v.receipts) {
         out(`${r.pass ? 'PASS' : 'FAIL'} ${r.accept} (${r.ms.toFixed(1)}ms)`);
         for (const s of r.steps) if (!s.pass) out(`    step ${s.step} ${s.do}: ${s.detail}`);
       }
       out(`${v.passed}/${v.accepts} receipts pass${v.since !== undefined ? ` (since rev ${v.since})` : ''} verify=${v.verifyMs.toFixed(1)}ms`);
-      return v.failed ? 1 : 0;
+      if (vacuous) out('no accept nodes — an app with no accept criteria has proven nothing');
+      return v.failed || vacuous ? 1 : 0;
     }
 
     case 'stats': {
@@ -261,6 +273,7 @@ if (isMain) {
   main().then(code => process.exit(code)).catch(e => {
     if (e instanceof GraphError) {
       process.stderr.write(`${e.code}: ${e.message}\n`);
+      if (e.repair) process.stderr.write(`  fix: ${e.repair}\n`);
       process.exit(1);
     }
     process.stderr.write(`${(e as Error).stack ?? e}\n`);

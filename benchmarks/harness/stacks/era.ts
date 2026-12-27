@@ -93,23 +93,26 @@ Slice grammar (one correct form per construct):
   screen <name> @<route> [+ text "..."] [+ list <aid> [fields a,b]]
                [+ form <name> action=<aid> [fields f:t!,...]] [+ detail <aid>]
   policy <name> on <target> who=<who> ops=<csv> [fields=<csv>]
-  accept <name>: <step> ; <step> ...   (verification criteria)
+  accept <name>: <step> ; <step> ...   (verification criteria; steps may span multiple lines)
   handler <name> file=<path> [entry=<fn>] [inputs=<json>] [effects=<csv>]
   delete <kind> <name>
 
 Field types: str int float bool date text, or <entityName> for refs. who: any|auth|owner|role:<r>.
+Policies OR together: action policy= adds a grant alongside entity | who policies; owner row-filtering applies only when EVERY applicable policy is owner — for owner-scoped lists use policy=owner or rely on the entity's | owner alone (no action policy=).
 Crud ops: list get create update delete. Action refs are domain-qualified: domain.name (e.g. tasks.list).
 Accept steps: call <aid> [k=v] [as <name>] ; => <aid> has k=v ; => <aid> count N ; => <aid> empty ;
   => view <route> contains "x" | form <name> fields a,b | link <href> ; => status <code> ; user <email|$var> ; view <route> contains "x"
-Handlers: export async function handle(input, ctx) — ctx.db/ctx.http/ctx.user/ctx.now; declare effects=db.read,db.write,http,clock.
-Rules: no comment/prose fields anywhere; names unique per domain across kinds; cross-domain refs need the target exported AND the domain in imports=.
+Handlers: export async function handle(input, ctx) — ctx.input/ctx.user/ctx.now/ctx.app/ctx.callAction/ctx.fail/ctx.db; declare effects=db.read,db.write,http,clock.
+ctx.db is raw SQL only — ctx.db.get(sql, params?)/ctx.db.all(sql, params?)/ctx.db.run(sql, params?); tables are named <domain>_<entity> with field names as columns (e.g. ctx.db.get('SELECT id,email FROM users_user WHERE email = ?', [email])). No ORM/query-builder methods exist.
+Handler returns: any plain value -> 200 JSON body; return {status:<code>, body:<json>} for full control — 201 when creating a resource, 400 bad input, 401 bad credentials, 403 forbidden, 404 missing; ctx.fail(status, error, message) is shorthand for {status, body:{error,message}}; an uncaught throw -> 500.
+Rules: no comment/prose fields anywhere; each action uses exactly ONE mode — op=, handler=, or compute= (never combine); names unique per domain across kinds — if action "login" exists, name its handler "loginImpl" and set handler=loginImpl (a handler also named "login" collides: E_DUP_NAME); imports= takes DOMAIN names (not entity names); cross-domain refs need the target exported AND the domain in imports=.
 
 After writing app.era run:  era apply app.era
 then:                      era check
 then:                      era verify
 (the era CLI is on PATH; the app root defaults to the current directory)
 Fix every reported error until check is clean and all accept receipts pass.
-Caller identity for HTTP calls: the "x-user-email" header (or ?as=<email>) resolves to the user entity row; owner-scoped actions require it (403 without).${surface ? `\n\nRequired HTTP surface for this app:\n${surface}` : ''}`;
+Caller identity for HTTP calls: the "x-user-email" header (or ?as=<email>) resolves to the user entity row; owner-scoped actions require it (403 without). Custom auth handlers should return 401 for bad credentials and 400 for missing fields.${surface ? `\n\nRequired HTTP surface for this app:\n${surface}` : ''}`;
   }
 
   async prepare(workspace: string): Promise<PrepResult> {
