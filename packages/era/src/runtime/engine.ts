@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadApp, type AppGraph, type Node } from '../graph/store.ts';
+import { GraphError, loadApp, type AppGraph, type Node } from '../graph/store.ts';
 import { resolveRef } from '../graph/refs.ts';
 import {
   FIELD_TYPES, type ActionSpec, type ComputeSpec, type EntitySpec,
@@ -82,8 +82,12 @@ export function ensureSchema(engine: Engine): void {
     const t = tableName(n.domain, n.name);
     const cols: string[] = ['id INTEGER PRIMARY KEY AUTOINCREMENT'];
     const plans: FieldPlan[] = [];
+    const colNames = new Set<string>(['id']);
     for (const f of spec.fields ?? []) {
       const col = ident(f.name);
+      if (colNames.has(col))
+        throw new GraphError('E_FIELD_DUP', `${n.gid}: field "${f.name}" collides on column "${col}" ("id" is reserved)`, { gid: n.gid, repair: 'run era check — rename the field' });
+      colNames.add(col);
       const { sql, refTable } = sqlTypeFor(f, engine.app, n.domain);
       cols.push(`${col} ${sql}`);
       plans.push({ name: f.name, col, sql, refTable });

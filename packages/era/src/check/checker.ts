@@ -122,10 +122,20 @@ export function checkApp(app: AppGraph, root = app.root, since?: number): { erro
 function checkEntity(app: AppGraph, n: Node, spec: EntitySpec, err: (c: string, nd: string, m: string, x?: Partial<CheckError>) => void) {
   if (!Array.isArray(spec.fields) || !spec.fields.length) { err('E_ENTITY_FIELDS', n.gid, 'entity needs at least one field', { repair: 'add fields' }); return; }
   const seen = new Set<string>();
+  const cols = new Map<string, string>(); // sanitized column -> first field name ('id' is the auto PK)
+  cols.set('id', '(primary key)');
   for (const f of spec.fields) {
     if (!f.name || !/^[\w-]+$/.test(f.name)) err('E_FIELD_NAME', n.gid, `bad field name "${f.name}"`, { counterexample: f });
+    if (f.name === 'id') err('E_FIELD_NAME', n.gid, 'field "id" is reserved — every entity already has an auto id primary key', { counterexample: f.name, repair: 'rename the field (e.g. uid, extId)' });
     if (seen.has(f.name)) err('E_FIELD_DUP', n.gid, `duplicate field "${f.name}"`, { counterexample: f.name });
     seen.add(f.name);
+    if (f.name !== 'id') {
+      const col = String(f.name).replace(/[^A-Za-z0-9_]/g, '_');
+      const prior = cols.get(col);
+      if (prior !== undefined)
+        err('E_FIELD_DUP', n.gid, `field "${f.name}" collides with "${prior}" on column "${col}"`, { counterexample: f.name, repair: 'rename one field — columns must be unique after sanitization' });
+      else cols.set(col, f.name);
+    }
     const t = String(f.type);
     if (PRIMITIVE.has(t)) continue;
     if (t.startsWith('ref:')) {

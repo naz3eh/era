@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { applySource } from '../src/ops.ts';
 import { loadApp, GraphError } from '../src/graph/store.ts';
+import { checkApp } from '../src/check/checker.ts';
 import { openEngine, callAction } from '../src/runtime/engine.ts';
 
 function tmpApp(): string {
@@ -45,6 +46,26 @@ handler loginImpl file=handlers/login.ts entry=handle
     assert.equal(r.errors.length, 0, JSON.stringify(r.errors));
     const app = loadApp(root);
     assert.ok(app.nodes.has('users.login') && app.nodes.has('users.loginImpl'));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('entity field "id" and sanitized column collisions are check errors', () => {
+  const root = tmpApp();
+  try {
+    applySource(root, `
+domain app
+entity e id:str email:str
+entity f foo-bar:str foo_bar:str
+`, { check: false });
+    const { errors } = checkApp(loadApp(root), root);
+    assert.ok(errors.some(e => e.code === 'E_FIELD_NAME' && /reserved/.test(e.message)), JSON.stringify(errors));
+    assert.ok(errors.some(e => e.code === 'E_FIELD_DUP' && /foo_bar/.test(e.message)), JSON.stringify(errors));
+    // engine refuses to build a schema that would crash sqlite
+    assert.throws(() => openEngine(root, { dbPath: ':memory:' }), (e: unknown) => {
+      assert.ok(e instanceof GraphError);
+      assert.equal(e.code, 'E_FIELD_DUP');
+      return true;
+    });
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
