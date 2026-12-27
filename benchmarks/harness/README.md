@@ -64,6 +64,27 @@ Flags: `--stack era|nextjs|artscript|all`, `--task <id>|all`,
 `--agent scripted|claude`, `--port-base N`, `--out FILE`,
 `--max-turns N`.
 
+## Agent isolation
+
+Live runs spawn `claude -p` with `--strict-mcp-config
+--disable-slash-commands --setting-sources project`, so every stack gets
+an identical environment: no ambient MCP servers, user skills, slash
+commands, or user settings. MCP is deliberately unused for all three
+stacks — the era stack is driven through a standalone `era` CLI on PATH
+(a copy of `packages/era` in a temp dir outside the repo, created per run
+by `EraAdapter.agentPathDirs()`), so no prompt, `which era`, or wrapper
+script reveals the repo path or the `reference/`/`acceptance/` trees.
+
+`verifyTokens` counts the full token cost of agent turns that ran
+verification commands (`era verify|check`, `next build`, `npm run build`,
+`art check|build|test`, `curl`, `npm test`, `node --test`, `pytest`,
+`tsc`) — a subset of the session totals, per §6.2.
+
+Servers (`era serve`, `next start`, `node dist/server.js`, `art dev`)
+are spawned `detached` and stopped via process-group SIGTERM→SIGKILL
+(`proc.ts`), and each run's temp workspace is deleted afterwards, so
+repeated `--runs` on one `--port-base` cannot hit `EADDRINUSE`.
+
 ## Environment
 
 | Var | Effect |
@@ -73,6 +94,7 @@ Flags: `--stack era|nextjs|artscript|all`, `--task <id>|all`,
 | `ERA_AGENT_TIMEOUT_MS` | per-run agent timeout (default 20 min) |
 | `ART_SCRIPT_BIN` | override the `art` binary (default: local `npx --no-install art` after `npm install`) |
 | `ART_DATA_DIR` | set by the adapter to `<workspace>/data` for ArtScript SQLite |
+| `ERA_PRICE_INPUT` / `ERA_PRICE_OUTPUT` / `ERA_PRICE_CACHE_READ` / `ERA_PRICE_CACHE_WRITE_5M` / `ERA_PRICE_CACHE_WRITE_1H` | override published per-MTok rates; unknown models yield `costUsd: null` (never silently repriced) |
 
 Notes: Node 22.16+ works (`--experimental-strip-types` for era TS).
 ArtScript declares `engines.node >=24` — it runs on 22 with an

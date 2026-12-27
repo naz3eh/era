@@ -7,7 +7,7 @@
 // Per (task, stack, run): prepare -> agent -> build -> verify -> start ->
 // held-back HTTP acceptance -> metrics row. Deterministic/offline by
 // default (scripted agent); --agent claude runs the live Claude Code CLI.
-import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,10 +51,16 @@ async function runOne(task: Task, stackName: string, runIdx: number, agent: Agen
     notes.push(...prep.notes.map(n => `prepare: ${n}`));
     if (!prep.ok) { notes.push('prepare failed'); return row; }
 
-    const a = await agent.run(task, ws, { stack: stackName, setupDoc: adapter.setupDoc(task), maxTurns: Number(arg('max-turns', '40')) });
+    const a = await agent.run(task, ws, {
+      stack: stackName,
+      setupDoc: adapter.setupDoc(task),
+      maxTurns: Number(arg('max-turns', '40')),
+      pathDirs: adapter.agentPathDirs?.() ?? [],
+    });
     row.agentWallMs = a.agentWallMs; row.turns = a.turns; row.contextCurve = a.contextCurve;
     row.usage = a.usage;
     row.costUsd = a.usage && agent.model ? costUsd(a.usage, agent.model) : null;
+    if (a.usage && agent.model && row.costUsd === null) notes.push(`no published pricing for model ${agent.model}; costUsd left null`);
     notes.push(...a.notes);
     if (!a.ok) { notes.push('agent reported failure'); /* still try build */ }
 
@@ -63,7 +69,10 @@ async function runOne(task: Task, stackName: string, runIdx: number, agent: Agen
     if (!build.ok) notes.push(`build failed: ${build.log.slice(-200)}`);
 
     const ver = await adapter.verify(ws);
-    row.verifyOk = ver.ok; row.verifyWallMs = ver.verifyWallMs ?? ver.wallMs; row.verifyTokens = ver.tokens;
+    row.verifyOk = ver.ok; row.verifyWallMs = ver.verifyWallMs ?? ver.wallMs;
+    // agent-attributed verification tokens take precedence; stack verify is
+    // deterministic and reports no tokens of its own
+    row.verifyTokens = a.verifyTokens ?? ver.tokens;
     notes.push(...ver.notes);
 
     const srv = await adapter.start(ws, port);
@@ -78,10 +87,19 @@ async function runOne(task: Task, stackName: string, runIdx: number, agent: Agen
       const failed = acc.steps.filter(s => !s.ok);
       if (failed.length) notes.push(`acceptance ${acc.steps.filter(s => s.ok).length}/${acc.steps.length} ok; first failure step ${failed[0].i}: ${failed[0].error ?? ''}`);
     } finally {
-      srv.stop?.();
+      await srv.stop?.();
     }
   } catch (e) {
     notes.push(`runner error: ${e instanceof Error ? e.message : String(e)}`);
+  } finally {
+    // always reap the run workspace and any per-run tool dirs — nextjs
+    // workspaces carry node_modules/.next, and leaked temp dirs break
+    // repeated --runs on the same port-base. ERA_BENCH_KEEP_WS=1 preserves
+    // the workspace for debugging failed runs.
+    if (!process.env.ERA_BENCH_KEEP_WS) {
+      try { rmSync(ws, { recursive: true, force: true }); } catch { /* best effort */ }
+    } else notes.push(`workspace kept: ${ws}`);
+    adapter.dispose?.();
   }
   return row;
 }

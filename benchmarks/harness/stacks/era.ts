@@ -3,9 +3,11 @@
 // graph), `era check` + `era verify` (proof receipts), `era serve`
 // (SSR + JSON + MCP). All real, zero-dependency, measured locally.
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, cpSync, rmSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stopChild } from '../proc.ts';
 import type { StackAdapter, PrepResult, BuildResult, VerifyResult, ServerHandle } from './types.ts';
 import type { Task } from '../tasks.ts';
 
@@ -50,6 +52,32 @@ const SURFACES: Record<string, string> = {
 
 export class EraAdapter implements StackAdapter {
   name = 'era';
+  private toolDir: string | null = null;
+
+  // The agent gets a standalone `era` on PATH: a copy of packages/era in a
+  // temp dir outside the repo plus a shell wrapper. Nothing the agent sees
+  // (prompt, `which era`, the wrapper itself) reveals the repo path, so it
+  // cannot wander into benchmarks/harness/{reference,acceptance}.
+  agentPathDirs(): string[] {
+    if (this.toolDir) return [join(this.toolDir, 'bin')];
+    const dir = mkdtempSync(join(tmpdir(), 'era-agent-'));
+    const pkgDir = join(dir, 'era');
+    cpSync(join(REPO, 'packages', 'era'), pkgDir, {
+      recursive: true,
+      filter: (src) => !src.includes('node_modules') && !src.includes(`${join('packages', 'era')}/.era`),
+    });
+    const binDir = join(dir, 'bin');
+    mkdirSync(binDir, { recursive: true });
+    writeFileSync(join(binDir, 'era'),
+      `#!/bin/sh\nexec "${NODE}" --experimental-strip-types "${pkgDir}/src/cli.ts" "$@"\n`,
+      { mode: 0o755 });
+    this.toolDir = dir;
+    return [binDir];
+  }
+
+  dispose(): void {
+    if (this.toolDir) { rmSync(this.toolDir, { recursive: true, force: true }); this.toolDir = null; }
+  }
 
   setupDoc(task?: Task): string {
     const surface = task ? SURFACES[task.id] : undefined;
@@ -76,9 +104,10 @@ Accept steps: call <aid> [k=v] [as <name>] ; => <aid> has k=v ; => <aid> count N
 Handlers: export async function handle(input, ctx) — ctx.db/ctx.http/ctx.user/ctx.now; declare effects=db.read,db.write,http,clock.
 Rules: no comment/prose fields anywhere; names unique per domain across kinds; cross-domain refs need the target exported AND the domain in imports=.
 
-After writing app.era run:  node --experimental-strip-types ${CLI} apply app.era --root .
-then:                      node --experimental-strip-types ${CLI} check --root .
-then:                      node --experimental-strip-types ${CLI} verify --root .
+After writing app.era run:  era apply app.era
+then:                      era check
+then:                      era verify
+(the era CLI is on PATH; the app root defaults to the current directory)
 Fix every reported error until check is clean and all accept receipts pass.
 Caller identity for HTTP calls: the "x-user-email" header (or ?as=<email>) resolves to the user entity row; owner-scoped actions require it (403 without).${surface ? `\n\nRequired HTTP surface for this app:\n${surface}` : ''}`;
   }
@@ -111,7 +140,7 @@ Caller identity for HTTP calls: the "x-user-email" header (or ?as=<email>) resol
   }
 
   async start(workspace: string, port: number): Promise<ServerHandle> {
-    const child = spawn(NODE, ['--experimental-strip-types', CLI, 'serve', '--root', workspace, '--port', String(port)], { cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(NODE, ['--experimental-strip-types', CLI, 'serve', '--root', workspace, '--port', String(port)], { cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     let out = '';
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { out += d; });
@@ -120,11 +149,11 @@ Caller identity for HTTP calls: the "x-user-email" header (or ?as=<email>) resol
     while (Date.now() < deadline) {
       if (out.includes(`localhost:${port}`) || out.includes('listening')) break;
       await new Promise(r => setTimeout(r, 100));
-      if (child.exitCode !== null) return { ok: false, notes: [`serve exited ${child.exitCode}: ${out.slice(-300)}`] };
+      if (child.exitCode !== null) { void stopChild(child); return { ok: false, notes: [`serve exited ${child.exitCode}: ${out.slice(-300)}`] }; }
     }
     return {
       ok: true, baseUrl: `http://127.0.0.1:${port}`,
-      stop: () => { child.kill('SIGTERM'); },
+      stop: () => stopChild(child),
       notes: [],
     };
   }

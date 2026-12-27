@@ -16,9 +16,9 @@ export class ScriptedAgent implements Agent {
     const t0 = performance.now();
     const src = join(REF, opts.stack, task.id);
     if (!existsSync(src)) {
-      return { ok: false, turns: null, contextCurve: null, usage: null, agentWallMs: performance.now() - t0, notes: [`no reference solution at ${src}`] };
+      return { ok: false, turns: null, contextCurve: null, usage: null, verifyTokens: null, agentWallMs: performance.now() - t0, notes: [`no reference solution at ${src}`] };
     }
     cpSync(src, workspace, { recursive: true });
-    return { ok: true, turns: null, contextCurve: null, usage: null, agentWallMs: performance.now() - t0, notes: ['replayed reference solution (no LLM)'] };
+    return { ok: true, turns: null, contextCurve: null, usage: null, verifyTokens: null, agentWallMs: performance.now() - t0, notes: ['replayed reference solution (no LLM)'] };
   }
 }

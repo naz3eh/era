@@ -7,6 +7,7 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { stopChild } from '../proc.ts';
 import type { StackAdapter, PrepResult, BuildResult, VerifyResult, ServerHandle } from './types.ts';
 import type { Task } from '../tasks.ts';
 
@@ -130,20 +131,20 @@ export class ArtScriptAdapter implements StackAdapter {
     const distServer = join(workspace, 'dist', 'server.js');
     if (existsSync(distServer)) {
       const child = spawn(process.execPath, [distServer], {
-        cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'],
+        cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'], detached: true,
         env: { ...process.env, CI: '1', PORT: String(port), ART_DATA_DIR: join(workspace, 'data') },
       });
       let out = '';
       child.stdout.on('data', d => { out += d; });
       child.stderr.on('data', d => { out += d; });
       const ready = await waitReady(child, port, 30_000);
-      if (ready.ok) return { ok: true, baseUrl: `http://127.0.0.1:${port}`, stop: () => child.kill('SIGTERM'), notes: [] };
-      child.kill('SIGTERM');
+      if (ready.ok) return { ok: true, baseUrl: `http://127.0.0.1:${port}`, stop: () => stopChild(child), notes: [] };
+      void stopChild(child);
       return { ok: false, notes: [`dist/server.js not ready: ${out.slice(-300)}`] };
     }
     const { cmd, baseArgs } = artCmd();
     const args = [...baseArgs, 'dev', '--port', String(port)];
-    const child = spawn(cmd, args, { cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, CI: '1' } });
+    const child = spawn(cmd, args, { cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, CI: '1' } });
     let out = '';
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { out += d; });
@@ -151,15 +152,15 @@ export class ArtScriptAdapter implements StackAdapter {
     while (Date.now() < deadline) {
       if (/listening|localhost|ready|started/i.test(out)) break;
       await new Promise(r => setTimeout(r, 300));
-      if (child.exitCode !== null) return { ok: false, notes: [`art dev exited ${child.exitCode}: ${out.slice(-300)}`] };
+      if (child.exitCode !== null) { void stopChild(child); return { ok: false, notes: [`art dev exited ${child.exitCode}: ${out.slice(-300)}`] }; }
     }
     const probeDeadline = Date.now() + 15_000;
     let ready = false;
     while (Date.now() < probeDeadline && !ready) {
       try { const r = await fetch(`http://127.0.0.1:${port}/api/_health`, { signal: AbortSignal.timeout(2000) }); ready = r.status < 500; } catch { await new Promise(r => setTimeout(r, 300)); }
     }
-    if (!ready) { child.kill('SIGTERM'); return { ok: false, notes: [`art dev not ready on :${port}: ${out.slice(-300)}`] }; }
-    return { ok: true, baseUrl: `http://127.0.0.1:${port}`, stop: () => child.kill('SIGTERM'), notes: [] };
+    if (!ready) { void stopChild(child); return { ok: false, notes: [`art dev not ready on :${port}: ${out.slice(-300)}`] }; }
+    return { ok: true, baseUrl: `http://127.0.0.1:${port}`, stop: () => stopChild(child), notes: [] };
   }
 }
 
