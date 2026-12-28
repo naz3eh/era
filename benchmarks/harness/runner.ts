@@ -17,6 +17,7 @@ import { aggregate, type RunResult } from './metrics.ts';
 import { costUsd, type Usage } from './pricing.ts';
 import { ScriptedAgent } from './agents/scripted.ts';
 import { ClaudeAgent } from './agents/claude.ts';
+import { CodexAgent } from './agents/codex.ts';
 import type { Agent } from './agents/types.ts';
 import { EraAdapter } from './stacks/era.ts';
 import { NextJsAdapter } from './stacks/nextjs.ts';
@@ -116,8 +117,8 @@ async function main() {
   for (const s of stacks) if (!STACKS[s]) { console.error(`unknown stack ${s}`); process.exit(2); }
   const tasks = taskArg === 'all' ? TASKS : TASKS.filter(t => t.id === taskArg);
   if (!tasks.length) { console.error(`unknown task ${taskArg}`); process.exit(2); }
-  const agent: Agent = agentName === 'claude' ? new ClaudeAgent() : new ScriptedAgent();
-  if (agentName === 'claude') console.log(`live agent: claude ${agent.model} (needs authenticated claude CLI)`);
+  const agent: Agent = agentName === 'claude' ? new ClaudeAgent() : agentName === 'codex' ? new CodexAgent() : new ScriptedAgent();
+  if (agentName === 'claude' || agentName === 'codex') console.log(`live agent: ${agentName} ${agent.model} (needs authenticated ${agentName} CLI)`);
 
   const results: RunResult[] = [];
   let port = portBase;

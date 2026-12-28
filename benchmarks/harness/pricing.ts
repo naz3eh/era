@@ -18,6 +18,10 @@ const TABLE: Record<string, ModelPrice> = {
   'claude-sonnet-4-5':  { input: 3,  output: 15, cacheRead: 0.30, cacheWrite5m: 3.75,  cacheWrite1h: 6 },
   'claude-sonnet-4':    { input: 3,  output: 15, cacheRead: 0.30, cacheWrite5m: 3.75,  cacheWrite1h: 6 },
   'claude-haiku-4-5':   { input: 1,  output: 5,  cacheRead: 0.10, cacheWrite5m: 1.25,  cacheWrite1h: 2 },
+  // OpenAI standard tier, short context (<=272k input): cache writes map
+  // 30m -> cacheWrite5m slot, 12h -> cacheWrite1h slot.
+  'gpt-6.3-astra':      { input: 8,  output: 40, cacheRead: 0.40, cacheWrite5m: 10,    cacheWrite1h: 20 },
+  'gpt-6.2-sol':        { input: 2,  output: 10, cacheRead: 0.10, cacheWrite5m: 2.50,  cacheWrite1h: 5 },
 };
 
 // Returns null for unknown models — callers must surface that as "unpriced"
