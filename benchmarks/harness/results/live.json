@@ -1,0 +1,4770 @@
+{
+  "generatedAt": "2026-12-28T12:30:54.308Z",
+  "agent": "claude",
+  "model": "claude-opus-4-5",
+  "runs": 3,
+  "stacks": [
+    "artscript",
+    "era",
+    "nextjs"
+  ],
+  "tasks": [
+    "booking",
+    "crud-auth",
+    "dashboard",
+    "todo"
+  ],
+  "results": [
+    {
+      "task": "booking",
+      "stack": "artscript",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 202,
+        "cachedInput": 855918,
+        "output": 7093,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 29781
+      },
+      "turns": 25,
+      "contextCurve": [
+        20994,
+        21602,
+        22692,
+        23616,
+        30097,
+        32136,
+        32440,
+        34674,
+        36220,
+        36547,
+        36815,
+        37224,
+        37424,
+        37933,
+        38248,
+        38586,
+        38816,
+        39214,
+        39563,
+        40112,
+        40602,
+        42083,
+        42531,
+        42781,
+        42951
+      ],
+      "agentWallMs": 120266.04808400001,
+      "costUsd": 0.904104,
+      "buildOk": true,
+      "buildWallMs": 415.1546250000247,
+      "verifyWallMs": 184.88949999999022,
+      "verifyOk": true,
+      "verifyTokens": 466563,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 38.5
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 9.9
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 4.2
+        },
+        {
+          "i": 11,
+          "ok": false,
+          "ms": 4.5,
+          "error": "body missing \"<form\""
+        }
+      ],
+      "acceptanceWallMs": 64.80191699997522,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=36 parsed=25",
+        "claude-reported cost=$0.9041",
+        "agent: Done. The service-booking app is built with all required features:\n\n**Models & APIs:**\n- `User` with auth (email, password, name) → signup/login at `/api/_auth/*`\n- `Service` (public API) → `GET/POST ",
+        "acceptance 11/12 ok; first failure step 11: body missing \"<form\""
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "artscript",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 194,
+        "cachedInput": 792952,
+        "output": 9391,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 31465
+      },
+      "turns": 24,
+      "contextCurve": [
+        20994,
+        21385,
+        22512,
+        24062,
+        30536,
+        30854,
+        31252,
+        33304,
+        33529,
+        33953,
+        34634,
+        34935,
+        35285,
+        35764,
+        36465,
+        37280,
+        37698,
+        38025,
+        38633,
+        40366,
+        41683,
+        42497,
+        44330,
+        44635
+      ],
+      "agentWallMs": 167259.52704099996,
+      "costUsd": 0.946871,
+      "buildOk": true,
+      "buildWallMs": 406.577249999973,
+      "verifyWallMs": 174.72429200005718,
+      "verifyOk": true,
+      "verifyTokens": 455645,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 37.5
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 9.3
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 5
+        },
+        {
+          "i": 11,
+          "ok": false,
+          "ms": 4.4,
+          "error": "body missing \"<form\""
+        }
+      ],
+      "acceptanceWallMs": 62.26845900004264,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=27 parsed=24",
+        "claude-reported cost=$0.9469",
+        "agent: Done. The service-booking web app is complete with:\n\n**Models & APIs:**\n- `User` with email/password/name + `auth users` for signup/login\n- `Service` (public) - anyone can list/create services\n- `Book",
+        "acceptance 11/12 ok; first failure step 11: body missing \"<form\""
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "artscript",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 130,
+        "cachedInput": 464284,
+        "output": 4552,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 22537
+      },
+      "turns": 16,
+      "contextCurve": [
+        20990,
+        21595,
+        22686,
+        29153,
+        29667,
+        30843,
+        31146,
+        31548,
+        31828,
+        32349,
+        32735,
+        33157,
+        33508,
+        34511,
+        35528,
+        35707
+      ],
+      "agentWallMs": 82682.43033300003,
+      "costUsd": 0.571962,
+      "buildOk": true,
+      "buildWallMs": 403.42741699994076,
+      "verifyWallMs": 172.7139999999199,
+      "verifyOk": true,
+      "verifyTokens": 260094,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 39.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 9.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 6.1
+        },
+        {
+          "i": 11,
+          "ok": false,
+          "ms": 4,
+          "error": "body missing \"<form\""
+        }
+      ],
+      "acceptanceWallMs": 65.54208299994934,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=25 parsed=16",
+        "claude-reported cost=$0.5720",
+        "agent: Done. The service-booking app is complete with:\n\n**Models & APIs:**\n- `User` with email/password/name + `auth users` for signup/login\n- `Service` (public API) - anyone can list and create services\n- `",
+        "acceptance 11/12 ok; first failure step 11: body missing \"<form\""
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "era",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 74,
+        "cachedInput": 214673,
+        "output": 4318,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 14411
+      },
+      "turns": 9,
+      "contextCurve": [
+        21666,
+        23771,
+        25193,
+        25473,
+        25739,
+        26014,
+        26462,
+        27259,
+        27581
+      ],
+      "agentWallMs": 68556.72958300001,
+      "costUsd": 0.3597665,
+      "buildOk": true,
+      "buildWallMs": 131.81737499998417,
+      "verifyWallMs": 121.73425000003772,
+      "verifyOk": false,
+      "verifyTokens": 51491,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 4.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 0.5,
+          "error": "body missing \"cancelled\""
+        },
+        {
+          "i": 10,
+          "ok": false,
+          "ms": 0.2,
+          "error": "body missing \"Haircut\""
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.2
+        }
+      ],
+      "acceptanceWallMs": 11.217208000016399,
+      "notes": [
+        "num_turns mismatch: result=11 parsed=9",
+        "claude-reported cost=$0.3598",
+        "agent: The service-booking app is complete and passes all Era checks. Here's what was built:\n\n**Domains:**\n- `users` - User accounts with signup/login handlers\n- `catalog` - Public services (name, duration, ",
+        "verify: -bench-booking-era-C5jyrF\n(node:55025) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:55025) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "acceptance 10/12 ok; first failure step 9: body missing \"cancelled\""
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "era",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 130,
+        "cachedInput": 456409,
+        "output": 9630,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 20215
+      },
+      "turns": 16,
+      "contextCurve": [
+        21662,
+        26508,
+        28102,
+        28384,
+        28655,
+        28930,
+        29293,
+        29859,
+        30591,
+        31057,
+        31353,
+        31597,
+        31917,
+        32533,
+        32928,
+        33385
+      ],
+      "agentWallMs": 181185.10749999998,
+      "costUsd": 0.6717545,
+      "buildOk": false,
+      "buildWallMs": 128.46404099999927,
+      "verifyWallMs": 136.9996670000255,
+      "verifyOk": false,
+      "verifyTokens": 244443,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 6.4
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 0.7,
+          "error": "body missing \"cancelled\""
+        },
+        {
+          "i": 10,
+          "ok": false,
+          "ms": 0.5,
+          "error": "body missing \"Haircut\""
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.5
+        }
+      ],
+      "acceptanceWallMs": 14.571583000011742,
+      "notes": [
+        "num_turns mismatch: result=18 parsed=16",
+        "claude-reported cost=$0.6718",
+        "agent: All checks pass. Here's a summary of the service-booking app:\n\n**Structure:**\n- `app.era` - Main schema with 3 domains (users, catalog, booking)\n- `handlers/signup.ts` - Creates user with email/passwo",
+        "build failed: e and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:56794) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "check failed: -bench-booking-era-filmjc\n(node:56798) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:56798) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "verify: -bench-booking-era-filmjc\n(node:56806) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:56806) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "acceptance 10/12 ok; first failure step 9: body missing \"cancelled\""
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "era",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 322,
+        "cachedInput": 1520555,
+        "output": 13445,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 44775
+      },
+      "turns": 40,
+      "contextCurve": [
+        21666,
+        26742,
+        27355,
+        27645,
+        27909,
+        28183,
+        28528,
+        29051,
+        29630,
+        29862,
+        31171,
+        31935,
+        32300,
+        32627,
+        32843,
+        33134,
+        33514,
+        33934,
+        34215,
+        34551,
+        34969,
+        35867,
+        36261,
+        36544,
+        36908,
+        37148,
+        37898,
+        43116,
+        47240,
+        47587,
+        55032,
+        55399,
+        55691,
+        55906,
+        56434,
+        56768,
+        56981,
+        57432,
+        57731,
+        57945
+      ],
+      "agentWallMs": 258327.38725000003,
+      "costUsd": 1.5457625,
+      "buildOk": true,
+      "buildWallMs": 187.66783399996348,
+      "verifyWallMs": 156.54120900004636,
+      "verifyOk": false,
+      "verifyTokens": 277106,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 7.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 1.2,
+          "error": "body missing \"cancelled\""
+        },
+        {
+          "i": 10,
+          "ok": false,
+          "ms": 0.5,
+          "error": "body missing \"Haircut\""
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.4
+        }
+      ],
+      "acceptanceWallMs": 18.106083000078797,
+      "notes": [
+        "claude exited 1",
+        "num_turns mismatch: result=41 parsed=40",
+        "claude-reported cost=$1.5458",
+        "agent reported failure",
+        "verify: -bench-booking-era-WIaDYq\n(node:59635) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:59635) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "acceptance 10/12 ok; first failure step 9: body missing \"cancelled\""
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "nextjs",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 290,
+        "cachedInput": 1179814,
+        "output": 10830,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 50119
+      },
+      "turns": 36,
+      "contextCurve": [
+        20774,
+        21356,
+        22231,
+        26112,
+        26422,
+        26663,
+        27255,
+        27758,
+        28065,
+        28533,
+        29011,
+        29665,
+        30250,
+        30720,
+        30929,
+        31357,
+        32170,
+        32879,
+        33625,
+        34314,
+        34750,
+        35707,
+        36388,
+        38126,
+        38500,
+        38846,
+        39648,
+        39967,
+        40508,
+        41253,
+        41836,
+        42532,
+        42975,
+        49334,
+        49637,
+        50127
+      ],
+      "agentWallMs": 215185.691042,
+      "costUsd": 1.363297,
+      "buildOk": true,
+      "buildWallMs": 333.04704100001254,
+      "verifyWallMs": 1405.203582999995,
+      "verifyOk": true,
+      "verifyTokens": 456174,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": false,
+          "ms": 18.4,
+          "error": "status 400 not in 201"
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 5.9
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2.7
+        },
+        {
+          "i": 3,
+          "ok": false,
+          "ms": 4.5,
+          "error": "status 403 not in 201"
+        },
+        {
+          "i": 4,
+          "ok": false,
+          "ms": 2.9,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 5,
+          "ok": false,
+          "ms": 2.4,
+          "error": "jsonHas failed: {\"rows\":[{\"slot\":\"10:00\",\"booked\":1}]} not subset of {\"rows\":[],\"count\":0}"
+        },
+        {
+          "i": 6,
+          "ok": false,
+          "ms": 2.1,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 7,
+          "ok": false,
+          "ms": 3.6,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 8,
+          "ok": false,
+          "ms": 2.9,
+          "error": "jsonHas failed: {\"rows\":[{\"slot\":\"10:00\",\"booked\":1}]} not subset of {\"rows\":[],\"count\":0}"
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 23.1,
+          "error": "body missing \"cancelled\""
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 5.2
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 4.7
+        }
+      ],
+      "acceptanceWallMs": 78.34241700000712,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "num_turns mismatch: result=38 parsed=36",
+        "claude-reported cost=$1.3633",
+        "agent: The service-booking app is complete and running on port 3847. Here's a summary of what was implemented:\n\n**API Routes:**\n- `POST /api/signup` - Create user with email/password\n- `GET/POST /api/service",
+        "acceptance 4/12 ok; first failure step 0: status 400 not in 201"
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "nextjs",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 226,
+        "cachedInput": 907732,
+        "output": 10261,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 28577
+      },
+      "turns": 28,
+      "contextCurve": [
+        20774,
+        21323,
+        22168,
+        22937,
+        26815,
+        27055,
+        27686,
+        28193,
+        28811,
+        31193,
+        32655,
+        33499,
+        34070,
+        35142,
+        35667,
+        36029,
+        36829,
+        37147,
+        37683,
+        38333,
+        38825,
+        39291,
+        39606,
+        39865,
+        40419,
+        41207,
+        41566,
+        41747
+      ],
+      "agentWallMs": 180815.749666,
+      "costUsd": 0.997291,
+      "buildOk": true,
+      "buildWallMs": 525.27462500002,
+      "verifyWallMs": 1391.7607500000158,
+      "verifyOk": true,
+      "verifyTokens": 375119,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": false,
+          "ms": 16.4,
+          "error": "status 400 not in 201"
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 5.9
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 3,
+          "ok": false,
+          "ms": 4.1,
+          "error": "status 403 not in 201"
+        },
+        {
+          "i": 4,
+          "ok": false,
+          "ms": 2,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 5,
+          "ok": false,
+          "ms": 2,
+          "error": "jsonHas failed: {\"rows\":[{\"slot\":\"10:00\",\"booked\":1}]} not subset of {\"rows\":[],\"count\":0}"
+        },
+        {
+          "i": 6,
+          "ok": false,
+          "ms": 2.1,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 7,
+          "ok": false,
+          "ms": 2,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 8,
+          "ok": false,
+          "ms": 2.9,
+          "error": "jsonHas failed: {\"rows\":[{\"slot\":\"10:00\",\"booked\":1}]} not subset of {\"rows\":[],\"count\":0}"
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 23.7,
+          "error": "body missing \"cancelled\""
+        },
+        {
+          "i": 10,
+          "ok": false,
+          "ms": 4.5,
+          "error": "body missing \"Haircut\""
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 3.5
+        }
+      ],
+      "acceptanceWallMs": 71.35999999998603,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "num_turns mismatch: result=34 parsed=28",
+        "claude-reported cost=$0.9973",
+        "agent: The service-booking app is complete. Here's what was implemented:\n\n**API Routes:**\n- `POST /api/signup` - Create user with email+password (returns 201)\n- `GET /api/services` - Public list of services\n",
+        "acceptance 3/12 ok; first failure step 0: status 400 not in 201"
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "nextjs",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 218,
+        "cachedInput": 934103,
+        "output": 10652,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 39348
+      },
+      "turns": 27,
+      "contextCurve": [
+        20772,
+        21883,
+        25766,
+        26052,
+        26623,
+        27123,
+        27400,
+        30064,
+        31661,
+        32415,
+        33132,
+        33563,
+        34662,
+        35338,
+        36979,
+        37375,
+        37848,
+        38652,
+        38958,
+        39510,
+        39971,
+        40889,
+        50185,
+        50554,
+        51744,
+        52032,
+        52518
+      ],
+      "agentWallMs": 203943.54641699995,
+      "costUsd": 1.1279215,
+      "buildOk": true,
+      "buildWallMs": 340.8180420000572,
+      "verifyWallMs": 1404.762584000011,
+      "verifyOk": true,
+      "verifyTokens": 366780,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": false,
+          "ms": 16,
+          "error": "status 400 not in 201"
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 5.2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 3,
+          "ok": false,
+          "ms": 3.7,
+          "error": "status 403 not in 201"
+        },
+        {
+          "i": 4,
+          "ok": false,
+          "ms": 2.8,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 5,
+          "ok": false,
+          "ms": 2.2,
+          "error": "jsonHas failed: {\"rows\":[{\"slot\":\"10:00\",\"booked\":1}]} not subset of {\"rows\":[],\"count\":0}"
+        },
+        {
+          "i": 6,
+          "ok": false,
+          "ms": 2.1,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 7,
+          "ok": false,
+          "ms": 2.4,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 8,
+          "ok": false,
+          "ms": 3.7,
+          "error": "jsonHas failed: {\"rows\":[{\"slot\":\"10:00\",\"booked\":1}]} not subset of {\"rows\":[],\"count\":0}"
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 23.4,
+          "error": "body missing \"cancelled\""
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 5.1
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 4.9
+        }
+      ],
+      "acceptanceWallMs": 74.07904199999757,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "num_turns mismatch: result=35 parsed=27",
+        "claude-reported cost=$1.1279",
+        "agent: The service-booking app is complete and running on port 3456. \n\n**Summary:**\n- **Database**: SQLite with Drizzle ORM (users, services, bookings tables)\n- **API Routes**:\n  - `POST /api/signup` - Creat",
+        "acceptance 4/12 ok; first failure step 0: status 400 not in 201"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "artscript",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 322,
+        "cachedInput": 1609250,
+        "output": 19243,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 44483
+      },
+      "turns": 40,
+      "contextCurve": [
+        20982,
+        21372,
+        22492,
+        23042,
+        23827,
+        30119,
+        31623,
+        31849,
+        32278,
+        32534,
+        33116,
+        34253,
+        35686,
+        36916,
+        37520,
+        38353,
+        38894,
+        39157,
+        39704,
+        41458,
+        42554,
+        43090,
+        44013,
+        44831,
+        45657,
+        46432,
+        48350,
+        49128,
+        49445,
+        50425,
+        50763,
+        51530,
+        52367,
+        54024,
+        54860,
+        55209,
+        55517,
+        56381,
+        56651,
+        57653
+      ],
+      "agentWallMs": 393184.683208,
+      "costUsd": 1.73214,
+      "buildOk": true,
+      "buildWallMs": 389.49091699998826,
+      "verifyWallMs": 168.43479200004367,
+      "verifyOk": true,
+      "verifyTokens": 821657,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 26.5
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 23.1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 35.8
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 32.6
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 4.9
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 4.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 4.5
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.9
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 7.4
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 4.3
+        }
+      ],
+      "acceptanceWallMs": 151.609375,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "claude exited 1",
+        "num_turns mismatch: result=41 parsed=40",
+        "claude-reported cost=$1.7321",
+        "agent reported failure"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "artscript",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 186,
+        "cachedInput": 750668,
+        "output": 11355,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 31646
+      },
+      "turns": 23,
+      "contextCurve": [
+        20984,
+        21626,
+        22768,
+        29296,
+        29679,
+        29981,
+        31205,
+        31507,
+        31901,
+        32120,
+        32550,
+        33233,
+        33743,
+        34696,
+        35613,
+        36496,
+        37222,
+        37768,
+        42735,
+        43859,
+        44092,
+        44610,
+        44816
+      ],
+      "agentWallMs": 216080.58529199997,
+      "costUsd": 0.976599,
+      "buildOk": true,
+      "buildWallMs": 385.01570900005754,
+      "verifyWallMs": 166.6276670000516,
+      "verifyOk": true,
+      "verifyTokens": 431965,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 40.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 24.5
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 21.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 19.6
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 6.9
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 3.9
+        }
+      ],
+      "acceptanceWallMs": 124.24183399998583,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=25 parsed=23",
+        "claude-reported cost=$0.9766",
+        "agent: Done. The community posts app is built with:\n\n**Models & APIs:**\n- `Account` model with id, email, password, name, role, owner\n- `Post` model with id, title, body, status (default \"published\"), owner\n"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "artscript",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 146,
+        "cachedInput": 530902,
+        "output": 5347,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 22822
+      },
+      "turns": 18,
+      "contextCurve": [
+        20986,
+        21377,
+        22508,
+        29000,
+        29330,
+        30442,
+        30645,
+        31175,
+        31481,
+        31883,
+        32396,
+        32970,
+        33806,
+        34370,
+        34646,
+        35200,
+        35663,
+        35992
+      ],
+      "agentWallMs": 101261.25254200003,
+      "costUsd": 0.628076,
+      "buildOk": true,
+      "buildWallMs": 385.1657910000067,
+      "verifyWallMs": 168.1262090000091,
+      "verifyOk": true,
+      "verifyTokens": 327854,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 39.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 25
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 21.2
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 19.5
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 7.2
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 5.3
+        }
+      ],
+      "acceptanceWallMs": 125.09170800005086,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=30 parsed=18",
+        "claude-reported cost=$0.6281",
+        "agent: Done. The community posts app is built with all required functionality:\n\n**Models & APIs:**\n- `Account` with id, email, password, name, role\n- `Post` with id, title (min=1), body, status (default \"pub"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "era",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 106,
+        "cachedInput": 386626,
+        "output": 11728,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 21768
+      },
+      "turns": 13,
+      "contextCurve": [
+        21597,
+        28599,
+        30628,
+        30929,
+        31193,
+        31469,
+        31907,
+        32516,
+        33171,
+        33425,
+        33672,
+        34456,
+        34938
+      ],
+      "agentWallMs": 185711.64612499997,
+      "costUsd": 0.704723,
+      "buildOk": false,
+      "buildWallMs": 138.05587500007823,
+      "verifyWallMs": 128.96091699996032,
+      "verifyOk": false,
+      "verifyTokens": 194958,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 5.6
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0.3
+        }
+      ],
+      "acceptanceWallMs": 17.2316250000149,
+      "notes": [
+        "num_turns mismatch: result=15 parsed=13",
+        "claude-reported cost=$0.7047",
+        "agent: All checks and verification pass. The Era community posts app is complete.\n\n**Summary:**\n- **Users domain**: `user` entity with email/pass/role; `signup` and `login` actions with custom handlers\n- **P",
+        "build failed: e and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:61672) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "check failed: ench-crud-auth-era-AMMJt1\n(node:61673) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:61673) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "verify: ench-crud-auth-era-AMMJt1\n(node:61675) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:61675) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "era",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 74,
+        "cachedInput": 203861,
+        "output": 3396,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 13226
+      },
+      "turns": 9,
+      "contextCurve": [
+        21597,
+        23058,
+        23273,
+        23988,
+        24266,
+        24536,
+        24807,
+        25240,
+        26396
+      ],
+      "agentWallMs": 59613.684791000094,
+      "costUsd": 0.3194605,
+      "buildOk": false,
+      "buildWallMs": 149.0225830001291,
+      "verifyWallMs": 139.68170899990946,
+      "verifyOk": false,
+      "verifyTokens": 49078,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 5.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0.3
+        }
+      ],
+      "acceptanceWallMs": 16.815707999980077,
+      "notes": [
+        "claude-reported cost=$0.3195",
+        "agent: The Era app is complete and all checks pass. Here's what was built:\n\n**Domains:**\n- `users` - User accounts with email, password, and role\n- `posts` - Community posts with title, body, owner, and stat",
+        "build failed: e and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:62153) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "check failed: ench-crud-auth-era-ybzOn2\n(node:62156) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:62156) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "verify: ench-crud-auth-era-ybzOn2\n(node:62158) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:62158) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "era",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 74,
+        "cachedInput": 225612,
+        "output": 6111,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 15630
+      },
+      "turns": 9,
+      "contextCurve": [
+        21599,
+        24641,
+        26956,
+        27241,
+        27507,
+        27880,
+        28145,
+        28547,
+        28800
+      ],
+      "agentWallMs": 94096.21579200006,
+      "costUsd": 0.422251,
+      "buildOk": false,
+      "buildWallMs": 133.60399999981746,
+      "verifyWallMs": 125.42987499991432,
+      "verifyOk": false,
+      "verifyTokens": 83270,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": false,
+          "ms": 3.3,
+          "error": "status 404 not in 201"
+        },
+        {
+          "i": 1,
+          "ok": false,
+          "ms": 0.8,
+          "error": "status 404 not in 201"
+        },
+        {
+          "i": 2,
+          "ok": false,
+          "ms": 0.6,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 3,
+          "ok": false,
+          "ms": 0.3,
+          "error": "status 404 not in 401"
+        },
+        {
+          "i": 4,
+          "ok": false,
+          "ms": 0.3,
+          "error": "status 404 not in [200,201]"
+        },
+        {
+          "i": 5,
+          "ok": false,
+          "ms": 0.2,
+          "error": "status 404 not in [200,201]"
+        },
+        {
+          "i": 6,
+          "ok": false,
+          "ms": 0.2,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 7,
+          "ok": false,
+          "ms": 0.4,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 8,
+          "ok": false,
+          "ms": 0.6,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 0.4,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 10,
+          "ok": false,
+          "ms": 0.3,
+          "error": "status 404 not in [401,403]"
+        },
+        {
+          "i": 11,
+          "ok": false,
+          "ms": 0.4,
+          "error": "status 404 not in [401,403]"
+        },
+        {
+          "i": 12,
+          "ok": false,
+          "ms": 0.2,
+          "error": "status 404 not in [200,204]"
+        },
+        {
+          "i": 13,
+          "ok": false,
+          "ms": 0.3,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 14,
+          "ok": false,
+          "ms": 0.3,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 15,
+          "ok": false,
+          "ms": 0.2,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 16,
+          "ok": false,
+          "ms": 0.3,
+          "error": "status 404 not in 200"
+        }
+      ],
+      "acceptanceWallMs": 9.095708000008017,
+      "notes": [
+        "num_turns mismatch: result=12 parsed=9",
+        "claude-reported cost=$0.4223",
+        "agent: Done. The Era community posts app is complete:\n\n- **app.era**: Users domain (signup/login) + Posts domain (feed/list/create/update/delete) with proper policies\n- **handlers/signup.ts**: Creates users ",
+        "build failed: \"feed\" collides with the existing action node in posts; a screen node cannot reuse it — names are unique per domain across kinds\n  fix: rename the screen node to a distinct name and update refs to it\n",
+        "check failed: ench-crud-auth-era-QR8IHd\n(node:62644) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:62644) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "verify: ench-crud-auth-era-QR8IHd\n(node:62645) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:62645) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "acceptance 0/17 ok; first failure step 0: status 404 not in 201"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "nextjs",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 298,
+        "cachedInput": 1211430,
+        "output": 11323,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 31373
+      },
+      "turns": 37,
+      "contextCurve": [
+        20743,
+        21284,
+        22149,
+        26032,
+        26435,
+        26921,
+        27381,
+        27611,
+        28183,
+        28649,
+        29344,
+        29672,
+        30381,
+        30957,
+        31165,
+        31577,
+        32061,
+        33249,
+        33624,
+        34178,
+        34910,
+        35743,
+        36171,
+        36690,
+        37205,
+        37704,
+        38062,
+        38863,
+        39262,
+        39817,
+        40769,
+        41058,
+        41722,
+        42407,
+        42960,
+        43619,
+        44543
+      ],
+      "agentWallMs": 235443.29879200002,
+      "costUsd": 1.20401,
+      "buildOk": true,
+      "buildWallMs": 333.27062499997555,
+      "verifyWallMs": 1437.9335410000058,
+      "verifyOk": true,
+      "verifyTokens": 491996,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 19.5
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.8
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 4.3
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 3.7
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 4.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 4.5
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.9
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 5.2
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.9
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 33.7
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 4.4
+        }
+      ],
+      "acceptanceWallMs": 98.19462500000373,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "claude-reported cost=$1.2040",
+        "agent: The full-stack community posts app is complete.\n\n**Summary:**\n- **Database:** SQLite with Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`)\n  - `users` table: id, email, password, role\n  - `posts` t"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "nextjs",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 306,
+        "cachedInput": 1219982,
+        "output": 8915,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 28963
+      },
+      "turns": 38,
+      "contextCurve": [
+        20743,
+        21162,
+        22010,
+        22777,
+        26662,
+        26901,
+        27396,
+        27848,
+        28165,
+        28634,
+        29097,
+        29767,
+        30102,
+        30802,
+        31359,
+        31559,
+        32007,
+        32494,
+        33678,
+        34048,
+        34411,
+        34955,
+        35667,
+        35989,
+        36207,
+        36508,
+        36733,
+        36919,
+        37126,
+        37343,
+        37549,
+        37763,
+        37958,
+        40856,
+        41051,
+        41320,
+        41552,
+        42133
+      ],
+      "agentWallMs": 167612.467875,
+      "costUsd": 1.124026,
+      "buildOk": true,
+      "buildWallMs": 441.4147499999963,
+      "verifyWallMs": 1410.2296250000363,
+      "verifyOk": true,
+      "verifyTokens": 560502,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 17.1
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.7
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 3.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 3.4
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 4.2
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 5.4
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1.9
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 22.2
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 4.1
+        }
+      ],
+      "acceptanceWallMs": 77.35712499998044,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "claude-reported cost=$1.1240",
+        "agent: Build successful. The community posts app is complete with all required features:\n\n**API Routes:**\n- `POST /api/signup` - Create user with email, pass, optional role (defaults to \"user\")\n- `POST /api/"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "nextjs",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 282,
+        "cachedInput": 1166345,
+        "output": 10127,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 31224
+      },
+      "turns": 35,
+      "contextCurve": [
+        20743,
+        21311,
+        22159,
+        22933,
+        26810,
+        27037,
+        27524,
+        27979,
+        28406,
+        31312,
+        31547,
+        32546,
+        33632,
+        34039,
+        34376,
+        34715,
+        35532,
+        35856,
+        36397,
+        37029,
+        37577,
+        37945,
+        38147,
+        38348,
+        38570,
+        38831,
+        39052,
+        39410,
+        39741,
+        39952,
+        40223,
+        40932,
+        41339,
+        41507,
+        44394
+      ],
+      "agentWallMs": 202739.86979099998,
+      "costUsd": 1.1499975,
+      "buildOk": true,
+      "buildWallMs": 332.2794579999754,
+      "verifyWallMs": 1410.7156670000404,
+      "verifyOk": true,
+      "verifyTokens": 533066,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 16.5
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.8
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 4
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 3.3
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 4
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 4.8
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1.9
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 25.1
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 4.3
+        }
+      ],
+      "acceptanceWallMs": 81.41487500001676,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "num_turns mismatch: result=41 parsed=35",
+        "claude-reported cost=$1.1500",
+        "agent: The full-stack community posts app is complete and running on port 3457.\n\n**What was built:**\n- **Database**: SQLite with Drizzle ORM (users + posts tables)\n- **API Routes**:\n  - `POST /api/signup` - "
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "artscript",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 266,
+        "cachedInput": 1198071,
+        "output": 10381,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 37725
+      },
+      "turns": 33,
+      "contextCurve": [
+        20827,
+        21274,
+        22401,
+        28897,
+        29150,
+        29432,
+        29736,
+        30971,
+        31240,
+        31846,
+        32062,
+        32482,
+        32879,
+        33373,
+        34152,
+        34858,
+        39559,
+        39956,
+        40312,
+        41537,
+        42132,
+        42634,
+        42947,
+        43393,
+        44433,
+        45487,
+        46168,
+        46544,
+        47727,
+        48123,
+        48946,
+        49689,
+        50895
+      ],
+      "agentWallMs": 209202.19483300002,
+      "costUsd": 1.2371405,
+      "buildOk": true,
+      "buildWallMs": 384.00304200002574,
+      "verifyWallMs": 165.95845800000825,
+      "verifyOk": true,
+      "verifyTokens": 590000,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 8.9
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 12.7
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 33.95745800001896,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=37 parsed=33",
+        "claude-reported cost=$1.2371",
+        "agent: Done. The sales analytics dashboard is complete with:\n\n- **Model**: `Sale` with id, item (required), qty, amount, region\n- **API**: Public REST at `/api/sales` (list, create, update, delete)\n- **Serve"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "artscript",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 234,
+        "cachedInput": 955483,
+        "output": 7606,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 30938
+      },
+      "turns": 29,
+      "contextCurve": [
+        20825,
+        21215,
+        21507,
+        21890,
+        22681,
+        29187,
+        29505,
+        30626,
+        30992,
+        32753,
+        33101,
+        33315,
+        33743,
+        34023,
+        34640,
+        36206,
+        36538,
+        36841,
+        37145,
+        37691,
+        38489,
+        39367,
+        40417,
+        40849,
+        41414,
+        42000,
+        42671,
+        42916,
+        44108
+      ],
+      "agentWallMs": 161679.36716599998,
+      "costUsd": 0.9784415,
+      "buildOk": true,
+      "buildWallMs": 385.63737499999115,
+      "verifyWallMs": 166.1471250000177,
+      "verifyOk": true,
+      "verifyTokens": 441355,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 6.2
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 14.2
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 29.741374999983236,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "claude-reported cost=$0.9784",
+        "agent: Done. The sales analytics dashboard is complete:\n\n**Model & API:**\n- `Sale` model with id, item (min=1), qty, amount, region\n- Public `api sales: Sale` for CRUD operations\n\n**Server Functions:**\n- `to"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "artscript",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 314,
+        "cachedInput": 1453030,
+        "output": 12949,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 41330
+      },
+      "turns": 39,
+      "contextCurve": [
+        20825,
+        21211,
+        22337,
+        28850,
+        29103,
+        29385,
+        29690,
+        31097,
+        31365,
+        31798,
+        32012,
+        32438,
+        33112,
+        33775,
+        34019,
+        34586,
+        35430,
+        35967,
+        36538,
+        36961,
+        37750,
+        38234,
+        39088,
+        40753,
+        41376,
+        41793,
+        43077,
+        43669,
+        44381,
+        44798,
+        45598,
+        47429,
+        49421,
+        50726,
+        51611,
+        52655,
+        52998,
+        54318,
+        54500
+      ],
+      "agentWallMs": 255273.10025000002,
+      "costUsd": 1.46511,
+      "buildOk": true,
+      "buildWallMs": 388.38575000001583,
+      "verifyWallMs": 165.56508299999405,
+      "verifyOk": true,
+      "verifyTokens": 697503,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 5.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 15.1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 29.549332999973558,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=40 parsed=39",
+        "claude-reported cost=$1.4651",
+        "agent: Done. The sales analytics dashboard is complete with:\n\n**Model & API:**\n- `Sale` model with id, item (min=1), qty, amount, region\n- Public `sales` API at `/api/sales` with full CRUD\n\n**Server function"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "era",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 186,
+        "cachedInput": 683050,
+        "output": 8477,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 23205
+      },
+      "turns": 23,
+      "contextCurve": [
+        21522,
+        25704,
+        25981,
+        26247,
+        26525,
+        26875,
+        27210,
+        27471,
+        27875,
+        28655,
+        32148,
+        32401,
+        32752,
+        32989,
+        33320,
+        33606,
+        34001,
+        34353,
+        34619,
+        34975,
+        35277,
+        35560,
+        36375
+      ],
+      "agentWallMs": 174173.02479199995,
+      "costUsd": 0.78643,
+      "buildOk": true,
+      "buildWallMs": 206.16720899997745,
+      "verifyWallMs": 184.68416699999943,
+      "verifyOk": false,
+      "verifyTokens": 271353,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 8.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 2.7
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 23.973708000034094,
+      "notes": [
+        "claude-reported cost=$0.7864",
+        "agent: Sales analytics dashboard built successfully. The app.era file implements:\n\n**Entity**: `sale` with required fields `item:str`, `qty:int`, `amount:float`, `region:str` — public access.\n\n**API Endpoint",
+        "verify: ench-dashboard-era-J0YqZ7\n(node:59954) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:59954) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "era",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 170,
+        "cachedInput": 673034,
+        "output": 10146,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 30175
+      },
+      "turns": 21,
+      "contextCurve": [
+        21520,
+        26462,
+        26739,
+        27003,
+        27288,
+        27636,
+        28366,
+        28807,
+        29029,
+        32540,
+        33481,
+        34339,
+        36415,
+        37875,
+        38316,
+        38702,
+        39133,
+        41587,
+        41988,
+        42808,
+        43345
+      ],
+      "agentWallMs": 226521.46341700002,
+      "costUsd": 0.892767,
+      "buildOk": true,
+      "buildWallMs": 133.2626660000533,
+      "verifyWallMs": 128.2021249998361,
+      "verifyOk": false,
+      "verifyTokens": 332725,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 4.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 10.604874999960884,
+      "notes": [
+        "claude-reported cost=$0.8928",
+        "agent: Both `era check` and `era verify` pass with no errors. The sales analytics dashboard is complete.\n\n**Summary of `app.era`:**\n- **Entity:** `sale` with fields: item (str!), qty (int!), amount (float!),",
+        "verify: ench-dashboard-era-p4TuTP\n(node:60673) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:60673) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "era",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 322,
+        "cachedInput": 1637512,
+        "output": 11136,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 57337
+      },
+      "turns": 40,
+      "contextCurve": [
+        21522,
+        22529,
+        22788,
+        23048,
+        23316,
+        23652,
+        24257,
+        25069,
+        25339,
+        25973,
+        26430,
+        26723,
+        27155,
+        27868,
+        28290,
+        28810,
+        29517,
+        31692,
+        32292,
+        32877,
+        33123,
+        38242,
+        40576,
+        41114,
+        50903,
+        54982,
+        55332,
+        55839,
+        56426,
+        63880,
+        64455,
+        64890,
+        65301,
+        66241,
+        67570,
+        68340,
+        68999,
+        69407,
+        69897,
+        70507
+      ],
+      "agentWallMs": 258345.7652090001,
+      "costUsd": 1.672136,
+      "buildOk": true,
+      "buildWallMs": 202.37341700005345,
+      "verifyWallMs": 195.7244579999242,
+      "verifyOk": false,
+      "verifyTokens": 318655,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 7.8
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 2.8
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 21.98208300000988,
+      "notes": [
+        "claude exited 1",
+        "num_turns mismatch: result=41 parsed=40",
+        "claude-reported cost=$1.6721",
+        "agent reported failure",
+        "verify: ench-dashboard-era-8xUhCZ\n(node:61452) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:61452) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "nextjs",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 186,
+        "cachedInput": 737906,
+        "output": 8188,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 29484
+      },
+      "turns": 23,
+      "contextCurve": [
+        20648,
+        21258,
+        22124,
+        25988,
+        26302,
+        26826,
+        29270,
+        30580,
+        32085,
+        33132,
+        33504,
+        33941,
+        34737,
+        35145,
+        35646,
+        38983,
+        39484,
+        39885,
+        40351,
+        40681,
+        41908,
+        42444,
+        42654
+      ],
+      "agentWallMs": 158649.9545,
+      "costUsd": 0.869423,
+      "buildOk": true,
+      "buildWallMs": 453.39124999998603,
+      "verifyWallMs": 1337.293250000017,
+      "verifyOk": true,
+      "verifyTokens": 258403,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 14.4
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 5.2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2.9
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 3.6
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 3
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 3.3
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 5.4
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 43.00591700000223,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "num_turns mismatch: result=29 parsed=23",
+        "claude-reported cost=$0.8694",
+        "agent: Sales analytics dashboard is complete. Here's what was built:\n\n**Database (Drizzle + SQLite)**\n- `src/db/schema.ts` - Sales table: id, item, qty, amount, region, createdAt\n- `src/db/index.ts` - Databa"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "nextjs",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 322,
+        "cachedInput": 1373202,
+        "output": 11095,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 33961
+      },
+      "turns": 40,
+      "contextCurve": [
+        20650,
+        21184,
+        22088,
+        22862,
+        26755,
+        27064,
+        27262,
+        27761,
+        28152,
+        28532,
+        29025,
+        29448,
+        29926,
+        30301,
+        31615,
+        33292,
+        34354,
+        34703,
+        35416,
+        35770,
+        36282,
+        37082,
+        37429,
+        37682,
+        38046,
+        38658,
+        39061,
+        39441,
+        39866,
+        40346,
+        42320,
+        42728,
+        43066,
+        43868,
+        44226,
+        45216,
+        45874,
+        46303,
+        46700,
+        47131
+      ],
+      "agentWallMs": 213873.76379199998,
+      "costUsd": 1.305196,
+      "buildOk": true,
+      "buildWallMs": 336.3383749999921,
+      "verifyWallMs": 1848.9981249999837,
+      "verifyOk": true,
+      "verifyTokens": 379894,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 43.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 11.7
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 3.1
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 8,
+          "ok": false,
+          "ms": 10.8,
+          "error": "body missing \"Sales dashboard\""
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 0,
+          "error": "body missing \"revenue\""
+        }
+      ],
+      "acceptanceWallMs": 79.35845800000243,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "claude exited 1",
+        "num_turns mismatch: result=41 parsed=40",
+        "claude-reported cost=$1.3052",
+        "agent reported failure",
+        "acceptance 8/10 ok; first failure step 8: body missing \"Sales dashboard\""
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "nextjs",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 210,
+        "cachedInput": 875300,
+        "output": 9450,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 35197
+      },
+      "turns": 26,
+      "contextCurve": [
+        20652,
+        21310,
+        22184,
+        26068,
+        26387,
+        26927,
+        29244,
+        30558,
+        31969,
+        33029,
+        33395,
+        34015,
+        34924,
+        35246,
+        35747,
+        39271,
+        39807,
+        40391,
+        40660,
+        41296,
+        41798,
+        42723,
+        43002,
+        43689,
+        48048,
+        48367
+      ],
+      "agentWallMs": 178887.24029199994,
+      "costUsd": 1.02692,
+      "buildOk": true,
+      "buildWallMs": 518.5330420000246,
+      "verifyWallMs": 1358.308874999988,
+      "verifyOk": true,
+      "verifyTokens": 385855,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 13.8
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 4
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 3.4
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 5.8
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 37.585250000003725,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "num_turns mismatch: result=37 parsed=26",
+        "claude-reported cost=$1.0269",
+        "agent: Sales analytics dashboard is complete. Summary:\n\n**Database** (`src/db/`):\n- Schema with sales table: id, item, qty, amount, region, createdAt\n- SQLite via better-sqlite3, table auto-created on startu"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "artscript",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 194,
+        "cachedInput": 698618,
+        "output": 4696,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 22001
+      },
+      "turns": 24,
+      "contextCurve": [
+        20796,
+        21132,
+        21425,
+        21810,
+        22585,
+        29066,
+        29324,
+        29609,
+        29905,
+        30750,
+        30957,
+        31373,
+        32044,
+        32340,
+        32583,
+        32825,
+        32996,
+        33253,
+        33495,
+        33876,
+        34069,
+        34498,
+        34931,
+        35171
+      ],
+      "agentWallMs": 96332.816083,
+      "costUsd": 0.687689,
+      "buildOk": true,
+      "buildWallMs": 420.38495899998816,
+      "verifyWallMs": 193.35512500000186,
+      "verifyOk": true,
+      "verifyTokens": 361659,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 32.1
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 26.2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 23.1
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 22.2
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 8.5
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 123.20904200000223,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=27 parsed=24",
+        "claude-reported cost=$0.6877",
+        "agent: Task manager built and verified. The app at `src/app.art` implements:\n\n- **Models**: `User` (id, email, password, name) and `Task` (id, title, done, owner)\n- **APIs**: `api users` with `auth`, `api ta"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "artscript",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 154,
+        "cachedInput": 555600,
+        "output": 4307,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 22003
+      },
+      "turns": 19,
+      "contextCurve": [
+        20794,
+        21206,
+        22335,
+        23315,
+        29788,
+        30304,
+        30605,
+        31206,
+        31422,
+        31851,
+        32512,
+        32816,
+        33050,
+        33507,
+        33904,
+        34373,
+        34698,
+        34898,
+        35173
+      ],
+      "agentWallMs": 81493.642958,
+      "costUsd": 0.606275,
+      "buildOk": true,
+      "buildWallMs": 616.676999999996,
+      "verifyWallMs": 338.2670830000134,
+      "verifyOk": true,
+      "verifyTokens": 264993,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 41
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 56.4
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 26.1
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 24
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 12.7
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 175.01829199999338,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=26 parsed=19",
+        "claude-reported cost=$0.6063",
+        "agent: Done. The task manager is complete at `/private/var/folders/76/_bl17myj2ddbx02z7_rpz0140000gn/T/era-bench-todo-artscript-kcNn8s/src/app.art`.\n\n**Features implemented:**\n- User accounts with signup/log"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "artscript",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 122,
+        "cachedInput": 412462,
+        "output": 4373,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 21297
+      },
+      "turns": 15,
+      "contextCurve": [
+        20792,
+        21314,
+        21604,
+        22690,
+        29183,
+        29483,
+        29887,
+        30624,
+        30829,
+        31229,
+        31888,
+        32527,
+        33281,
+        34083,
+        34467
+      ],
+      "agentWallMs": 82919.08762500001,
+      "costUsd": 0.529136,
+      "buildOk": true,
+      "buildWallMs": 637.4486250000191,
+      "verifyWallMs": 392.6675830000313,
+      "verifyOk": true,
+      "verifyTokens": 190387,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 49.1
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 33.1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 34.2
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 43.1
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 14.1
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 190.5854999999865,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "num_turns mismatch: result=17 parsed=15",
+        "claude-reported cost=$0.5291",
+        "agent: Done. The task manager is complete at `/private/var/folders/76/_bl17myj2ddbx02z7_rpz0140000gn/T/era-bench-todo-artscript-Y1W03M/src/app.art`.\n\n**Features implemented:**\n- User accounts with signup/log"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "era",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 138,
+        "cachedInput": 418912,
+        "output": 4564,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 36012
+      },
+      "turns": 17,
+      "contextCurve": [
+        21525,
+        22487,
+        22699,
+        23366,
+        23641,
+        23907,
+        24175,
+        24615,
+        25171,
+        25502,
+        25819,
+        26028,
+        26397,
+        33897,
+        34470,
+        35343,
+        36020
+      ],
+      "agentWallMs": 103966.683083,
+      "costUsd": 0.684366,
+      "buildOk": false,
+      "buildWallMs": 133.219041999997,
+      "verifyWallMs": 135.57566699999734,
+      "verifyOk": false,
+      "verifyTokens": 149146,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 19.8
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 2.5
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 34.73741600000358,
+      "notes": [
+        "claude-reported cost=$0.6844",
+        "agent: The Era app is complete. Both `era check` and `era verify` passed successfully. The app includes:\n\n**app.era:**\n- `users` domain with user entity (email, pass) and signup/login actions\n- `tasks` domai",
+        "build failed: e and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:53284) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "check failed: era-bench-todo-era-Zn2Beo\n(node:53285) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:53285) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "verify: era-bench-todo-era-Zn2Beo\n(node:53287) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:53287) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "era",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 66,
+        "cachedInput": 177892,
+        "output": 3008,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 12391
+      },
+      "turns": 8,
+      "contextCurve": [
+        21523,
+        22868,
+        23516,
+        23803,
+        24069,
+        24337,
+        24672,
+        25561
+      ],
+      "agentWallMs": 54506.40700000001,
+      "costUsd": 0.288386,
+      "buildOk": true,
+      "buildWallMs": 146.77754200002528,
+      "verifyWallMs": 119.94491599997855,
+      "verifyOk": false,
+      "verifyTokens": 48145,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 5.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 13.679415999999037,
+      "notes": [
+        "num_turns mismatch: result=10 parsed=8",
+        "claude-reported cost=$0.2884",
+        "agent: The Era task manager app is complete and verified. Here's what was built:\n\n**app.era** contains:\n- **users domain**: `user` entity with email/pass, `signup` and `login` actions with custom handlers\n- ",
+        "verify: era-bench-todo-era-gWXuEI\n(node:53899) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:53899) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "era",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 66,
+        "cachedInput": 175696,
+        "output": 2481,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 11488
+      },
+      "turns": 8,
+      "contextCurve": [
+        21523,
+        22654,
+        22852,
+        23487,
+        23758,
+        24024,
+        24294,
+        24658
+      ],
+      "agentWallMs": 48993.08099999998,
+      "costUsd": 0.265083,
+      "buildOk": false,
+      "buildWallMs": 132.29958300001454,
+      "verifyWallMs": 113.00112500000978,
+      "verifyOk": false,
+      "verifyTokens": 48056,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": false,
+          "ms": 4.8,
+          "error": "status 500 not in 201"
+        },
+        {
+          "i": 1,
+          "ok": false,
+          "ms": 1.4,
+          "error": "status 500 not in 201"
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.2
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 13.787292000022717,
+      "notes": [
+        "claude-reported cost=$0.2651",
+        "agent: All checks and verifications passed. The Era task manager app is complete with:\n\n- **Users domain**: User entity with email/password, signup handler (creates user, returns 201), login handler (validat",
+        "build failed: e and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:54210) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "check failed: era-bench-todo-era-zRHBMl\n(node:54211) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:54211) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "verify: era-bench-todo-era-zRHBMl\n(node:54212) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:54212) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
+        "acceptance 15/17 ok; first failure step 0: status 500 not in 201"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "nextjs",
+      "run": 1,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 138,
+        "cachedInput": 507734,
+        "output": 7373,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 23215
+      },
+      "turns": 17,
+      "contextCurve": [
+        20655,
+        21721,
+        25599,
+        26140,
+        30039,
+        30803,
+        31284,
+        32339,
+        32755,
+        33298,
+        34098,
+        34425,
+        34799,
+        35149,
+        35519,
+        36079,
+        36385
+      ],
+      "agentWallMs": 135280.548167,
+      "costUsd": 0.671032,
+      "buildOk": true,
+      "buildWallMs": 375.9601669999829,
+      "verifyWallMs": 1589.71875,
+      "verifyOk": true,
+      "verifyTokens": 233983,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": false,
+          "ms": 20.2,
+          "error": "status 400 not in 201"
+        },
+        {
+          "i": 1,
+          "ok": false,
+          "ms": 3.9,
+          "error": "status 400 not in 201"
+        },
+        {
+          "i": 2,
+          "ok": false,
+          "ms": 3.9,
+          "error": "status 400 not in 200"
+        },
+        {
+          "i": 3,
+          "ok": false,
+          "ms": 2.9,
+          "error": "status 400 not in 401"
+        },
+        {
+          "i": 4,
+          "ok": false,
+          "ms": 5.5,
+          "error": "status 403 not in 201"
+        },
+        {
+          "i": 5,
+          "ok": false,
+          "ms": 2.6,
+          "error": "status 403 not in 201"
+        },
+        {
+          "i": 6,
+          "ok": false,
+          "ms": 2.4,
+          "error": "status 403 not in 201"
+        },
+        {
+          "i": 7,
+          "ok": false,
+          "ms": 3.5,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 8,
+          "ok": false,
+          "ms": 4.6,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 2.2,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 10,
+          "ok": false,
+          "ms": 2.6,
+          "error": "status 403 not in [200,204]"
+        },
+        {
+          "i": 11,
+          "ok": false,
+          "ms": 1.4,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 12,
+          "ok": false,
+          "ms": 1.8,
+          "error": "status 403 not in 200"
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 36.3
+        },
+        {
+          "i": 15,
+          "ok": false,
+          "ms": 0,
+          "error": "body missing \"Buy milk\""
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 95.18358300000546,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "num_turns mismatch: result=29 parsed=17",
+        "claude-reported cost=$0.6710",
+        "agent: The full-stack task manager is complete. Here's what was built:\n\n**Database** (`src/db/`):\n- `schema.ts` - Users and tasks tables with Drizzle ORM\n- `index.ts` - SQLite connection with auto-migration\n",
+        "acceptance 3/17 ok; first failure step 0: status 400 not in 201"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "nextjs",
+      "run": 2,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 266,
+        "cachedInput": 1017921,
+        "output": 8690,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 26300
+      },
+      "turns": 33,
+      "contextCurve": [
+        20659,
+        21204,
+        21476,
+        21759,
+        22057,
+        23115,
+        24002,
+        27902,
+        28326,
+        28570,
+        29151,
+        29587,
+        30043,
+        30510,
+        31171,
+        31810,
+        32364,
+        32977,
+        33819,
+        34322,
+        35378,
+        35731,
+        36058,
+        36595,
+        37303,
+        37622,
+        37929,
+        38122,
+        38451,
+        38781,
+        39017,
+        39206,
+        39470
+      ],
+      "agentWallMs": 156283.00208400004,
+      "costUsd": 0.9905405,
+      "buildOk": true,
+      "buildWallMs": 402.9977090000175,
+      "verifyWallMs": 2183.280625000014,
+      "verifyOk": true,
+      "verifyTokens": 333304,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 18.4
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.7
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 3.3
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 5.8
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 3.9
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 3
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 4.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 5.6
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 2.5
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 3.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 2.8
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 37.5
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 100.8116250000312,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "claude-reported cost=$0.9905",
+        "agent: All done. The full-stack task manager is complete with:\n\n**API Routes:**\n- `POST /api/signup` - Create user with email+password\n- `POST /api/login` - Verify credentials, returns user or 401\n- `GET /ap"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "nextjs",
+      "run": 3,
+      "agent": "claude",
+      "model": "claude-opus-4-5",
+      "usage": {
+        "uncachedInput": 202,
+        "cachedInput": 760902,
+        "output": 8502,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 31273
+      },
+      "turns": 25,
+      "contextCurve": [
+        20657,
+        21154,
+        21463,
+        22493,
+        22845,
+        26711,
+        26951,
+        27645,
+        28075,
+        28495,
+        31108,
+        31974,
+        32811,
+        33750,
+        34174,
+        35225,
+        35583,
+        36119,
+        36473,
+        36766,
+        37326,
+        37720,
+        38229,
+        44187,
+        44443
+      ],
+      "agentWallMs": 151124.804167,
+      "costUsd": 0.906741,
+      "buildOk": true,
+      "buildWallMs": 324.462583000015,
+      "verifyWallMs": 1443.6779170000227,
+      "verifyOk": true,
+      "verifyTokens": 288259,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 17.1
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.7
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 3.2
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 4.2
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.5
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 4.4
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 33.7
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 83.00699999998324,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "num_turns mismatch: result=35 parsed=25",
+        "claude-reported cost=$0.9067",
+        "agent: The full-stack task manager app is complete. Here's a summary:\n\n**Database** (`src/db/`):\n- `schema.ts` - Drizzle schema with `users` and `tasks` tables\n- `index.ts` - SQLite connection with auto tabl"
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "stack": "artscript",
+      "runs": 12,
+      "passRate": 0.9791666666666666,
+      "tasksPassed": 9,
+      "totalCostUsd": 11.263544,
+      "meanTurns": 25.416666666666668,
+      "meanAgentWallMs": 163969.56128458332,
+      "meanVerifyWallMs": 204.78974308334486,
+      "meanAcceptanceWallMs": 97.96803133333015
+    },
+    {
+      "stack": "era",
+      "runs": 12,
+      "passRate": 0.8651960784313726,
+      "tasksPassed": 7,
+      "totalCostUsd": 8.612886,
+      "meanTurns": 17.75,
+      "meanAgentWallMs": 142833.0996285,
+      "meanVerifyWallMs": 140.54000708330327,
+      "meanAcceptanceWallMs": 17.150225416678342
+    },
+    {
+      "stack": "nextjs",
+      "runs": 12,
+      "passRate": 0.74109477124183,
+      "tasksPassed": 7,
+      "totalCostUsd": 12.7363955,
+      "meanTurns": 30.416666666666668,
+      "meanAgentWallMs": 183319.99471541666,
+      "meanVerifyWallMs": 1518.4902743333441,
+      "meanAcceptanceWallMs": 76.64165975000166
+    }
+  ]
+}
