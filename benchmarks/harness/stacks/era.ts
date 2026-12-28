@@ -98,8 +98,10 @@ Slice grammar (one correct form per construct):
   delete <kind> <name>
 
 Field types: str int float bool date text, or <entityName> for refs. who: any|auth|owner|role:<r>.
-Policies OR together: action policy= adds a grant alongside entity | who policies; owner row-filtering applies only when EVERY applicable policy is owner — for owner-scoped lists use policy=owner or rely on the entity's | owner alone (no action policy=).
+Policy precedence: inline policy= (or a policy node targeting the action) is COMPLETE for that action — entity policies don't apply to it; without one, entity policies are the default. entity | who sugar grants that who ALL ops including delete — for per-op rules write explicit policy nodes instead, e.g. policy post_rw on post who=owner ops=read,create,update,list plus policy post_admin on post who=role:admin ops=delete. For owner-scoped list filtering rely on the entity's owner policy alone (no inline policy=).
 Crud ops: list get create update delete. Action refs are domain-qualified: domain.name (e.g. tasks.list).
+Compute actions (declarative analytics, no handler): compute={"source":"<entity or action name>","filter":{"f":"v"},"groupBy":"<field>","aggregate":[{"fn":"count|sum|avg|min|max","field":"<f>","as":"<name>"}],"limit":N} — reads source rows, equality-filters (HTTP query params merge in as extra equality filters automatically, e.g. ?date=...), groups, aggregates, limits. Use compute for totals/grouped counts/recent-lists instead of writing a handler.
+Response envelopes: op=list and compute actions return {"rows":[...],"count":n}; op=get/create/update return the row object; op=delete returns {"deleted":1}.
 Accept steps: call <aid> [k=v] [as <name>] ; => <aid> has k=v ; => <aid> count N ; => <aid> empty ;
   => view <route> contains "x" | form <name> fields a,b | link <href> ; => status <code> ; user <email|$var> ; view <route> contains "x"
 Handlers: export async function handle(input, ctx) — ctx.input/ctx.user/ctx.now/ctx.app/ctx.callAction/ctx.fail/ctx.db; declare effects=db.read,db.write,http,clock.
@@ -109,9 +111,10 @@ Rules: no comment/prose fields anywhere; each action uses exactly ONE mode — o
 
 After writing app.era run:  era apply app.era
 then:                      era check
-then:                      era verify
+then:                      era fix --apply   (auto-repairs E_NOT_EXPORTED/E_NOT_IMPORTED/E_FIELD_TYPE with zero edits)
+then:                      era check ; era verify
 (the era CLI is on PATH; the app root defaults to the current directory)
-Fix every reported error until check is clean and all accept receipts pass.
+Fix every remaining reported error until check is clean and all accept receipts pass.
 Caller identity for HTTP calls: the "x-user-email" header (or ?as=<email>) resolves to the user entity row; owner-scoped actions require it (403 without). Custom auth handlers should return 401 for bad credentials and 400 for missing fields.${surface ? `\n\nRequired HTTP surface for this app:\n${surface}` : ''}`;
   }
 

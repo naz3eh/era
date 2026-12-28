@@ -7,7 +7,7 @@ import { countTokens } from '../tokens.ts';
 import { loadApp, mutate, type AppGraph } from '../graph/store.ts';
 import { checkApp, type CheckError } from './checker.ts';
 import { resolveRef } from '../graph/refs.ts';
-import type { EntitySpec } from '../graph/types.ts';
+import type { ActionSpec, EntitySpec } from '../graph/types.ts';
 
 export interface FixResult {
   applied: { code: string; node: string; action: string }[];
@@ -54,6 +54,21 @@ function tryRepair(root: string, app: AppGraph, e: CheckError): { action: string
       const fields = spec.fields.map(f => String(f.type) === ce || String(f.type) === bare ? { ...f, type: `ref:${target.gid}` } : f);
       mutate(root, app, [{ op: 'update', kind: 'entity', domain: node.domain, name: node.name, spec: { ...spec, fields } }]);
       return { action: `rewrote field type to ref:${target.gid}` };
+    }
+    case 'E_ACTION_MODE': {
+      // multiple modes declared: compute is the most specific declarative
+      // mode, then handler, then crud op — drop the weaker modes. Matches
+      // runtime dispatch precedence in engine.callAction.
+      if (!node || node.kind !== 'action') return null;
+      const spec = node.spec as ActionSpec;
+      const declared = [spec.compute, spec.handler, spec.op].filter(x => x !== undefined && x !== null).length;
+      if (declared <= 1) return null;
+      const next = { ...spec };
+      const kept = spec.compute ? 'compute' : 'handler';
+      if (spec.compute) { delete next.op; delete next.handler; }
+      else { delete next.op; }
+      mutate(root, app, [{ op: 'update', kind: 'action', domain: node.domain, name: node.name, spec: next }]);
+      return { action: `dropped extra mode(s), kept ${kept}` };
     }
     default:
       return null;

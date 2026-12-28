@@ -74,11 +74,17 @@ conventions:
   node names are unique per domain across kinds — if an action "login"
   exists, name its handler "loginImpl" (handler=loginImpl), never "login"
   each action has exactly one mode: op=, handler=, or compute=
+  compute={"source":"<ent|action>","filter":{"f":"v"},"groupBy":"<f>",
+    "aggregate":[{"fn":"count|sum|avg|min|max","field":"<f>","as":"<n>"}],
+    "limit":N} — declarative analytics; query params auto-filter
+  envelopes: list/compute -> {"rows":[...],"count":n}; get/create/update
+    -> row; delete -> {"deleted":1}
   handlers: ctx.db.get/all/run(sql, params?) is raw SQL over tables
   named <domain>_<entity>; return {status:<http>, body:<json>} —
   201 for creates, 400/401/403/404 for typed errors; ctx.fail(status,
   error, message) is shorthand; plain returns become 200 JSON;
-  bad credentials -> 401`);
+  bad credentials -> 401
+  era fix --apply auto-repairs E_NOT_EXPORTED/E_NOT_IMPORTED/E_FIELD_TYPE`);
       return 0;
 
     case 'init': {
@@ -142,6 +148,10 @@ conventions:
         for (const e of errors) out(`${e.code} ${e.node}: ${e.message}`);
       }
       out(errors.length ? `FAIL ${errors.length} error(s) in ${checked} node(s)` : `ok ${checked} node(s) checked`);
+      if (errors.length) {
+        const repairable = errors.filter(e => ['E_NOT_EXPORTED', 'E_NOT_IMPORTED', 'E_FIELD_TYPE', 'E_ACTION_MODE'].includes(e.code)).length;
+        if (repairable) out(`${repairable} auto-repairable — run era fix --apply`);
+      }
       if (args.json) jout({ errors, checked });
       return errors.length ? 1 : 0;
     }

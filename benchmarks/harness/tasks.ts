@@ -27,11 +27,12 @@ export interface Task {
 // operation to that stack's idiomatic HTTP surface.
 const BEHAVIOR = `
 Behavioral contract (identical on every stack; the held-back suite verifies behavior, not wire format):
-- Accounts: signup with email+password returns the created user; login verifies credentials and returns the user; bad credentials are rejected.
+- Accounts: signup with email+password returns the created user; login verifies credentials and returns the user; bad credentials are rejected. Signup requires no fields beyond those listed and has no password-strength rules — any non-empty password is accepted.
 - Caller identity: the suite authenticates as a specific account and expects that account's private data only. Each stack's setup notes describe how sessions/identity work there.
 - Collections: list returns the caller-visible rows; create returns the created row; update returns the updated row; delete removes the row and reports the deletion.
 - Rejections: anonymous or unauthorized calls to protected operations must be rejected (any 4xx).
-- Pages: the listed routes must be server-rendered HTML containing the specified text; interactive behavior beyond rendering is not tested.`;
+- Pages: the listed routes must be server-rendered HTML containing the specified text; interactive behavior beyond rendering is not tested.
+- Data: the store starts completely empty — do not pre-seed demo or example rows anywhere; the suite creates every row itself.`;
 
 export const TASKS: Task[] = [
   {
@@ -61,7 +62,7 @@ Implement this in the stack configured in this workspace.`,
 
 Features:
 - User accounts: signup with email+password; login verifies credentials.
-- Services catalog: public (no auth). Fields: name (required), duration minutes (int, default 30), price (float, default 0).
+- Services catalog: fully public — anonymous callers can list AND create services, no auth needed. Fields: name (required), duration minutes (int, default 30), price (float, default 0).
 - Bookings: owner-scoped per user. Fields: service (reference to a service), customer name, date (string YYYY-MM-DD), slot (string like "10:00"), status (default "confirmed"), owner (set automatically).
 - Required operations:
   - signup {email, pass} -> created user
@@ -70,7 +71,7 @@ Features:
   - bookings.list -> caller's bookings only; anonymous rejected
   - bookings.create {service, customer, date, slot} -> created booking owned by caller
   - bookings.cancel {id, status} -> updates the booking (used with status="cancelled")
-  - slots.query {date} -> availability rows grouped by slot with a "booked" count, e.g. rows like {"slot":"10:00","booked":1}
+  - slots.query {date} -> availability rows grouped by slot with a "booked" count, e.g. rows like {"slot":"10:00","booked":1}; the booked count includes every booking at that slot regardless of status (cancelled bookings still count)
 - UI: /services lists services (public); /bookings shows the caller's bookings including status; /book renders a booking form (service, customer, date, slot).
 ${BEHAVIOR}
 Implement this in the stack configured in this workspace.`,
@@ -91,7 +92,7 @@ Features:
   - sales.list -> all sales
   - sales.create {item, qty, amount, region} -> created sale
   - totals.query, byRegion.query {region?}, recent.query -> the analytics above
-- UI: / renders an HTML dashboard containing the text "Sales dashboard" and showing totals, per-region revenue/orders, and recent sales.
+- UI: / renders an HTML dashboard containing the text "Sales dashboard" and showing totals, per-region revenue/orders, and recent sales — the page must include the literal labels "revenue" and "orders".
 ${BEHAVIOR}
 Implement this in the stack configured in this workspace.`,
     acceptance: 'acceptance/dashboard.json',

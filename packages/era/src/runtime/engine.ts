@@ -126,6 +126,12 @@ const CRUD_OP_MAP: Record<string, string> = { list: 'list', get: 'read', create:
 
 interface PolicyHit { who: string; scope: 'action' | 'entity' }
 
+// Action-scoped policies (inline policy= or policy nodes targeting the
+// action) are COMPLETE for that action: when present, entity-targeted
+// policies do not apply to it. Otherwise entity policies are the default.
+// OR-ing action and entity scopes was a privilege-escalation trap:
+// `action delete policy=role:admin` on `entity post | owner` let owners
+// delete through the entity grant.
 function policiesFor(engine: Engine, action: Node, entity: Node | null): { hits: PolicyHit[]; crud: string } {
   const hits: PolicyHit[] = [];
   const spec = action.spec as ActionSpec;
@@ -143,7 +149,8 @@ function policiesFor(engine: Engine, action: Node, entity: Node | null): { hits:
     if (entity && tgt.gid === entity.gid && (ps.ops ?? []).includes(crud as never))
       hits.push({ who: ps.who, scope: 'entity' });
   }
-  return { hits, crud };
+  const actionScoped = hits.filter(h => h.scope === 'action');
+  return { hits: actionScoped.length ? actionScoped : hits, crud };
 }
 
 // who semantics:
@@ -422,9 +429,12 @@ export async function callAction(engine: Engine, gidOrName: string, input: Recor
   const ent = spec.entity ? entityNode(engine, engine.app, node.domain, spec) : null;
   const authz = authorize(engine, node, ent, ctx, clean);
   if (authz.deny) return authz.deny;
-  if (spec.op) return crud(engine, node, spec, clean, ctx);
+  // mode precedence matches `era fix` auto-repair: compute is the most
+  // specific declaration, then handler, then crud op — so a multi-mode
+  // action still executes the behavior the author most likely meant.
   if (spec.compute) return runCompute(engine, node, spec.compute, clean, ctx, vars);
   if (spec.handler) return runHandler(engine, node, spec, clean, ctx);
+  if (spec.op) return crud(engine, node, spec, clean, ctx);
   return { status: 500, body: { error: 'E_ACTION_MODE', message: `${node.gid}: no op/handler/compute` } };
 }
 
