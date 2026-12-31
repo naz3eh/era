@@ -427,6 +427,7 @@ Comparing mean cost over only the Codex runs with cost data, Era was 40.7% below
 ### 7.5 Caveats
 
 - **Small sample.** Three runs per app, stack, and agent is too few to treat small differences as real.
+- **Tuned on the same tasks.** An earlier 36-run round on these four apps was used to clarify the task prompts and fix gaps in Era before the runs reported here, so these results do not show how Era performs on tasks it was not tuned on.
 - **ArtScript passed more Claude runs than Era,** 9 to 7. Era tied with Next.js.
 - **Era's own verification did not pass in the Claude runs.** The harness ran `era verify` after each agent finished, and it did not pass in any of the 12 runs, including the 7 that passed acceptance. The 141ms figure measures how long the command took, not how long a passing check takes.
 - **Codex has no verify-token or context-curve data.** Its CLI does not report usage per turn, so the verify-token comparison rests on Claude alone.
@@ -436,7 +437,7 @@ Comparing mean cost over only the Codex runs with cost data, Era was 40.7% below
 
 ## 8. Roadmap and open design questions
 
-Building stays on hold until final sign-off on this specification and the language's final name. Once approved, execution follows a strict three-phase sequence designed to test the core economic hypothesis in seven days before investing in full factory automation or production adapters.
+Era follows a three-phase plan that tests the core economic hypothesis before investing in full factory automation or production adapters. Phase 1 has produced the v0.1 implementation and the first benchmark results in Section 7. The day-by-day list below is the original Phase 1 plan. Phases 2 and 3 are not part of v0.1.
 
 ### 8.1 Phased build plan
 
@@ -452,12 +453,11 @@ Building stays on hold until final sign-off on this specification and the langua
 
 ### 8.2 Open design questions
 
-Four questions remain open prior to kicking off Phase 1:
+Three questions remain open after v0.1:
 
-1. **Final language name.** "Era" is a working placeholder; a final short, CLI-friendly name that aligns with the agent-first language narrative is still under selection.
-2. **Authoring syntax lock.** Whether the Day-1 bake-off confirms compact slice operations or favors readable JSON Patch (or a restricted TypeScript DSL) once pass-rate variance is measured.
-3. **Human visibility boundary.** Beyond `/_era/garden` and generated readable projections of the graph, how much visual specification tooling humans need when agents author almost all edits.
-4. **Cross-module transaction semantics.** How multi-module writes compose cleanly without violating strict module boundary encapsulation when Phase 3 introduces PostgreSQL.
+1. **Authoring syntax lock.** Compact slice operations won the Day-1 bake-off on token count, using 549 tokens against 1,881 for JSON Patch across 10 scripted edits. How the two compare on pass rate when live agents write the edits is still unmeasured.
+2. **Human visibility boundary.** Beyond `/_era/garden` and generated readable projections of the graph, how much visual specification tooling humans need when agents author almost all edits.
+3. **Cross-module transaction semantics.** How multi-module writes compose cleanly without violating strict module boundary encapsulation when Phase 3 introduces PostgreSQL.
 
 ---
 
