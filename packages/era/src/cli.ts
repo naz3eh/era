@@ -84,7 +84,7 @@ conventions:
   201 for creates, 400/401/403/404 for typed errors; ctx.fail(status,
   error, message) is shorthand; plain returns become 200 JSON;
   bad credentials -> 401
-  era fix --apply auto-repairs E_NOT_EXPORTED/E_NOT_IMPORTED/E_FIELD_TYPE/
+  era fix --apply auto-repairs E_NOT_EXPORTED/E_NOT_IMPORTED/
     E_ACTION_MODE and E_DUP_NAME, in the graph and in the applied source`);
       return 0;
 
