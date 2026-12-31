@@ -54,8 +54,10 @@ async function runAccept(engine: Engine, node: Node): Promise<AcceptReceipt> {
   const ctx: CallCtx = {};
   let lastStatus = 0;
   let lastBody: unknown = null;
+  const all = spec.steps ?? [];
+  const isStatus = (s?: AcceptStep) => s?.do === 'expect' && 'status' in s && s.status !== undefined;
 
-  for (const [i, s] of (spec.steps ?? []).entries()) {
+  for (const [i, s] of all.entries()) {
     const base = { step: i, do: s.do };
     try {
       if (s.do === 'user') {
@@ -69,7 +71,18 @@ async function runAccept(engine: Engine, node: Node): Promise<AcceptReceipt> {
         const r = await callAction(engine, s.action, substObj(s.with, vars) ?? {}, ctx, vars);
         lastStatus = r.status; lastBody = r.body;
         if (s.as) vars[s.as] = r.body;
-        steps.push({ ...base, pass: r.status < 400, detail: `status=${r.status}` });
+        // a status step right after the call owns the verdict, so an expected
+        // rejection (`call x => status 401`) can pass
+        steps.push({ ...base, pass: r.status < 400 || isStatus(all[i + 1]), detail: `status=${r.status}` });
+        continue;
+      }
+      // Before the action branch: graphs written by older versions carry the
+      // preceding call's action on status steps. A status step asserts on the
+      // last response and never invokes the action again.
+      if (s.do === 'expect' && isStatus(s)) {
+        const want = (s as { status: number }).status;
+        const pass = lastStatus === want;
+        steps.push({ ...base, pass, detail: `status=${lastStatus} want=${want}` });
         continue;
       }
       if (s.do === 'expect' && 'action' in s && s.action) {
@@ -105,12 +118,6 @@ async function runAccept(engine: Engine, node: Node): Promise<AcceptReceipt> {
           }
         }
         steps.push({ ...base, pass: ok, detail: ok ? `view ${s.view} ok` : fails.join('; ') });
-        continue;
-      }
-      if (s.do === 'expect' && 'status' in s) {
-        const want = (s as { status: number }).status;
-        const pass = lastStatus === want;
-        steps.push({ ...base, pass, detail: `status=${lastStatus} want=${want}` });
         continue;
       }
       steps.push({ ...base, pass: false, detail: 'unrecognized step' });

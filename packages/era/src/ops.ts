@@ -21,7 +21,7 @@
 //   => view <route> contains "<text>"
 //   => view <route> form <name> fields a,b
 //   => view <route> link <href>
-//   => status <code>
+//   => status <code>                  (asserts the last response's status)
 //   view <route> contains "<text>"    (standalone, no call needed)
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -84,7 +84,6 @@ function parseAcceptSteps(body: string): AcceptStep[] {
   const steps: AcceptStep[] = [];
   // split on '=>' boundaries and ';'
   const segs = body.split(/=>|;/).map(s => s.trim()).filter(Boolean);
-  let pendingCall: { action: string; with?: Record<string, unknown>; as?: string } | null = null;
   for (const seg of segs) {
     if (seg.startsWith('user ')) {
       steps.push({ do: 'user', user: coerce(seg.slice(5).trim()) as string | number });
@@ -100,8 +99,8 @@ function parseAcceptSteps(body: string): AcceptStep[] {
       const kv = parseKV(tail);
       if (kv.as) as = kv.as;
       const withRest = { ...kv }; delete withRest.as;
-      pendingCall = { action: m![1], with: Object.keys(withRest).length ? Object.fromEntries(Object.entries(withRest).map(([k, v]) => [k, coerce(v)])) : undefined, as };
-      steps.push({ do: 'call', action: pendingCall.action, with: pendingCall.with, as: pendingCall.as });
+      const args = Object.keys(withRest).length ? Object.fromEntries(Object.entries(withRest).map(([k, v]) => [k, coerce(v)])) : undefined;
+      steps.push({ do: 'call', action: m![1], with: args, as });
       continue;
     }
     if (seg.startsWith('view ')) {
@@ -148,7 +147,7 @@ function parseAcceptSteps(body: string): AcceptStep[] {
       continue;
     }
     const sm = seg.match(/^status\s+(\d+)/);
-    if (sm) { steps.push({ do: 'expect', status: Number(sm[1]), action: pendingCall?.action }); continue; }
+    if (sm) { steps.push({ do: 'expect', status: Number(sm[1]) }); continue; }
     if (seg.startsWith('view ')) { /* handled above */ }
     throw new GraphError('E_SLICE_STEP', `bad accept step "${seg}"`);
   }
