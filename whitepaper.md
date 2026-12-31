@@ -2,8 +2,8 @@
 
 **Author:** Nazeeh Vahora (@naz3eh)
 **Date:** December 2026
-**Version:** Architecture White Paper v0.1 (Pre-Build)
-**Status:** Architecture specification and falsifiable benchmark design. No runtime benchmarks have been executed yet; all performance figures for Era are pre-build targets and hypotheses to be tested in Week 1.
+**Version:** Architecture White Paper v0.1
+**Status:** Architecture specification and falsifiable benchmark design. A v0.1 implementation exists, and Section 7 reports its first live benchmark runs. Performance figures for Era elsewhere in this paper are pre-build targets and hypotheses.
 
 ---
 
@@ -11,7 +11,7 @@
 
 Conventional web frameworks assume a human reads source files, remembers implicit conventions, and edits separate database, API, and UI layers. Coding-agent logs show why bolting skills or `AGENTS.md` files onto those stacks fails: input tokens outnumber output tokens by roughly 800 to 1, reading and search take 46.5% of tokens, context grows 5.3x across turns, and pass rates drop 27 to 30 percentage points as rules accumulate.
 
-This paper specifies Era, an agent-first language and full-stack web framework designed for AI coding agents as the primary developers. Era stores an application as a sharded, versioned domain graph with one file per node. Agents query O(1) manifests and `--budget N` context packs, apply typed operations, receive `--since <rev>` deltas, delegate routine fixes to `fix --apply`, and verify changes with browser-free accessibility-tree proof receipts and shadow-gated loops. All performance targets (at least 50% fewer tokens than Next.js 16 with Drizzle, at least 25% lower cost than ArtScript, and flat cost from 10 to 1,000 screens) are unmeasured pre-build hypotheses for Week 1.
+This paper specifies Era, an agent-first language and full-stack web framework designed for AI coding agents as the primary developers. Era stores an application as a sharded, versioned domain graph with one file per node. Agents query O(1) manifests and `--budget N` context packs, apply typed operations, receive `--since <rev>` deltas, delegate routine fixes to `fix --apply`, and verify changes with browser-free accessibility-tree proof receipts and shadow-gated loops. All performance targets (at least 50% fewer tokens than Next.js 16 with Drizzle, at least 25% lower cost than ArtScript, and flat cost from 10 to 1,000 screens) were set as pre-build hypotheses. Section 7 reports the first measured cost results: v0.1 met the ArtScript target with one of two agents and missed the Next.js target with both.
 
 ---
 
@@ -368,11 +368,77 @@ If Era misses these bars in Week 1, the raw logs and failure analysis will be pu
 
 ---
 
-## 7. Roadmap and open design questions
+## 7. Early measured results (v0.1)
+
+This section reports the first live runs of the Section 6 benchmark against the v0.1 implementation. Era cost less than both baselines with both agents. It met the ArtScript cost target with one agent and missed the Next.js target with both.
+
+### 7.1 Setup
+
+Each agent built four full-stack apps (`todo`, `booking`, `dashboard`, and `crud-auth`) on Era, Next.js 16 + Drizzle, and ArtScript, with three runs per app on each stack. That is 36 runs per agent. The two agents were Claude Opus 4.5 through Claude Code and GPT-6.3-Astra through Codex.
+
+The task prompts are stack-neutral and identical across stacks. Each stack also gets its own setup notes covering its conventions and required routes. A run passes only if every step of a held-back HTTP acceptance test passes, and the agent never sees that test. Cost is computed from recorded token usage at published model prices.
+
+The raw results are on GitHub: [live-codex.json](https://github.com/naz3eh/era/blob/f8b7c6a/benchmarks/harness/results/live-codex.json) and [live.json](https://github.com/naz3eh/era/blob/f8b7c6a/benchmarks/harness/results/live.json) (Claude).
+
+### 7.2 Results by stack
+
+**GPT-6.3-Astra (Codex)**
+
+| Stack | Runs passed | Total cost | Runs with cost data | Mean cost per run with data | Mean agent time | Median agent time | Mean verify time |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Era | 12/12 | $4.52 | 11 | $0.41 | 229s | 115s | 165ms |
+| Next.js | 11/12 | $6.93 | 10 | $0.69 | 369s | 255s | 1,705ms |
+| ArtScript | 11/12 | $7.95 | 10 | $0.79 | 369s | 246s | 196ms |
+
+Five Codex runs ended without reporting token usage, so the cost totals leave them out. Three of them, one per stack, hit the agent timeout, although the apps they left behind passed acceptance. The other two are the only Codex failures: Next.js and ArtScript `dashboard` run 3 both stopped when the Codex account reached its usage limit. The gap between 12/12 and 11/12 therefore reflects an account limit, not a failure of either stack. The timeouts also inflate the mean times, which is why the table includes medians.
+
+**Claude Opus 4.5 (Claude Code)**
+
+| Stack | Runs passed | Total cost | Mean agent time | Mean verify tokens per run | Mean verify time |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Era | 7/12 | $8.61 | 143s | 172k | 141ms |
+| Next.js | 7/12 | $12.74 | 183s | 389k | 1,518ms |
+| ArtScript | 9/12 | $11.26 | 164s | 442k | 205ms |
+
+Verify tokens are all the tokens used in agent turns that ran a check, build, test, or HTTP probe command. Verify time is one run of the stack's own command after the agent finishes: `era verify`, `next build`, or `art check`. These commands do different amounts of work.
+
+### 7.3 Runs passed by task
+
+| Task | Codex: Era | Codex: Next.js | Codex: ArtScript | Claude: Era | Claude: Next.js | Claude: ArtScript |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| todo | 3/3 | 3/3 | 3/3 | 2/3 | 2/3 | 3/3 |
+| booking | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 | 0/3 |
+| dashboard | 3/3 | 2/3 | 2/3 | 3/3 | 2/3 | 3/3 |
+| crud-auth | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 |
+
+### 7.4 Results against the Section 6 targets
+
+Section 6.4 set two cost targets: at least 50% below Next.js, stated there as total tokens alongside lower USD cost, and at least 25% below ArtScript in USD cost. Both require an equal or higher pass rate.
+
+| Target | Agent | Total cost vs. baseline | Runs passed (Era vs. baseline) | Outcome |
+| :--- | :--- | :--- | :--- | :--- |
+| 50% below Next.js | Codex | 34.8% lower | 12 vs. 11 | Missed |
+| 50% below Next.js | Claude | 32.4% lower | 7 vs. 7 | Missed |
+| 25% below ArtScript | Codex | 43.2% lower | 12 vs. 11 | Met |
+| 25% below ArtScript | Claude | 23.5% lower | 7 vs. 9 | Missed |
+
+Comparing mean cost over only the Codex runs with cost data, Era was 40.7% below Next.js and 48.3% below ArtScript, which leaves both Codex outcomes unchanged. Measured in tokens, the Next.js target was also missed: Era used 42.2% fewer total tokens with Claude and 17.6% fewer tokens per run with data on Codex.
+
+### 7.5 Caveats
+
+- **Small sample.** Three runs per app, stack, and agent is too few to treat small differences as real.
+- **ArtScript passed more Claude runs than Era,** 9 to 7. Era tied with Next.js.
+- **Era's own verification did not pass in the Claude runs.** The harness ran `era verify` after each agent finished, and it did not pass in any of the 12 runs, including the 7 that passed acceptance. The 141ms figure measures how long the command took, not how long a passing check takes.
+- **Codex has no verify-token or context-curve data.** Its CLI does not report usage per turn, so the verify-token comparison rests on Claude alone.
+- **Agents used Era only through its CLI.** These runs do not test the MCP interface.
+
+---
+
+## 8. Roadmap and open design questions
 
 Building stays on hold until final sign-off on this specification and the language's final name. Once approved, execution follows a strict three-phase sequence designed to test the core economic hypothesis in seven days before investing in full factory automation or production adapters.
 
-### 7.1 Phased build plan
+### 8.1 Phased build plan
 
 - **Phase 1: Lean Week-1 MVP and public benchmark (Days 1 to 7).**
   - *Day 1:* Define the sharded domain-graph IR (one file per node, with unenforced comment prose rejected at the schema level), explicit module contracts, and L0/L1/L2 manifest. Run the Day-1 syntax bake-off comparing compact slice operations against readable JSON Patch on token count, first-pass accuracy, and zero-nuance construct clarity.
@@ -384,7 +450,7 @@ Building stays on hold until final sign-off on this specification and the langua
 - **Phase 2: Safe software factory and Gardener UI (post-benchmark).** Add shadow-mode trust gates (10 runs at >=90% pass rate), risk-based human gates, schema-based property fuzzing, the `era pyramid` prose-rule audit with promoted deterministic checks for repeated failures, automated dead-node and duplicate-action hygiene loops, per-worktree parallel agent SQLite isolation, the read-mostly `/_era/garden` dashboard with an auto-generated user-POV feature map and auto-drawn screen/flow statecharts, and `fix --apply` sweeps of legacy violations once a promoted check is approved.
 - **Phase 3: Production scale and runtime portability.** Add real authentication (sessions, sign-in providers, and role-based policies declared in the graph), richer client-side interactive components still verified through the accessibility tree, a PostgreSQL adapter with one-command deployments, structured runtime observability triggers (action errors, failed invariants, and slow actions feeding reproduction loops), and an optional Go runtime port compiling the same canonical graph for higher runtime throughput and a stricter backend compiler.
 
-### 7.2 Open design questions
+### 8.2 Open design questions
 
 Four questions remain open prior to kicking off Phase 1:
 

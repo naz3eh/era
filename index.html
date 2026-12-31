@@ -110,7 +110,8 @@ details.toc-mobile a.active{color:var(--fg);font-weight:600}
  article pre code{white-space:pre-wrap}
  article blockquote{break-inside:avoid;page-break-inside:avoid}
  article h1,article h2,article h3{break-inside:avoid;break-after:avoid;page-break-inside:avoid;page-break-after:avoid}
- .table-wrap{overflow:visible}
+ .table-wrap{overflow:visible;break-inside:avoid;page-break-inside:avoid}
+ article p:has(+ .table-wrap),article p:has(+ ol),article p:has(+ ul){break-after:avoid;page-break-after:avoid}
  thead{display:table-header-group}
  tr{break-inside:avoid;page-break-inside:avoid}
 }
@@ -168,9 +169,15 @@ details.toc-mobile a.active{color:var(--fg);font-weight:600}
 <a class="toc-l3" href="#62-cache-aware-cost-accounting">6.2 Cache-aware cost accounting</a>
 <a class="toc-l3" href="#63-scale-benchmark-10-100-1000-screens">6.3 Scale benchmark (10 / 100 / 1,000 screens)</a>
 <a class="toc-l3" href="#64-explicit-hypotheses-and-falsification-criteria">6.4 Explicit hypotheses and falsification criteria</a>
-<a class="toc-l2" href="#7-roadmap-and-open-design-questions">7. Roadmap and open design questions</a>
-<a class="toc-l3" href="#71-phased-build-plan">7.1 Phased build plan</a>
-<a class="toc-l3" href="#72-open-design-questions">7.2 Open design questions</a>
+<a class="toc-l2" href="#7-early-measured-results-v01">7. Early measured results (v0.1)</a>
+<a class="toc-l3" href="#71-setup">7.1 Setup</a>
+<a class="toc-l3" href="#72-results-by-stack">7.2 Results by stack</a>
+<a class="toc-l3" href="#73-runs-passed-by-task">7.3 Runs passed by task</a>
+<a class="toc-l3" href="#74-results-against-the-section-6-targets">7.4 Results against the Section 6 targets</a>
+<a class="toc-l3" href="#75-caveats">7.5 Caveats</a>
+<a class="toc-l2" href="#8-roadmap-and-open-design-questions">8. Roadmap and open design questions</a>
+<a class="toc-l3" href="#81-phased-build-plan">8.1 Phased build plan</a>
+<a class="toc-l3" href="#82-open-design-questions">8.2 Open design questions</a>
 <a class="toc-l2" href="#references">References</a>
   </nav>
   <div>
@@ -215,18 +222,24 @@ details.toc-mobile a.active{color:var(--fg);font-weight:600}
 <a class="toc-l3" href="#62-cache-aware-cost-accounting">6.2 Cache-aware cost accounting</a>
 <a class="toc-l3" href="#63-scale-benchmark-10-100-1000-screens">6.3 Scale benchmark (10 / 100 / 1,000 screens)</a>
 <a class="toc-l3" href="#64-explicit-hypotheses-and-falsification-criteria">6.4 Explicit hypotheses and falsification criteria</a>
-<a class="toc-l2" href="#7-roadmap-and-open-design-questions">7. Roadmap and open design questions</a>
-<a class="toc-l3" href="#71-phased-build-plan">7.1 Phased build plan</a>
-<a class="toc-l3" href="#72-open-design-questions">7.2 Open design questions</a>
+<a class="toc-l2" href="#7-early-measured-results-v01">7. Early measured results (v0.1)</a>
+<a class="toc-l3" href="#71-setup">7.1 Setup</a>
+<a class="toc-l3" href="#72-results-by-stack">7.2 Results by stack</a>
+<a class="toc-l3" href="#73-runs-passed-by-task">7.3 Runs passed by task</a>
+<a class="toc-l3" href="#74-results-against-the-section-6-targets">7.4 Results against the Section 6 targets</a>
+<a class="toc-l3" href="#75-caveats">7.5 Caveats</a>
+<a class="toc-l2" href="#8-roadmap-and-open-design-questions">8. Roadmap and open design questions</a>
+<a class="toc-l3" href="#81-phased-build-plan">8.1 Phased build plan</a>
+<a class="toc-l3" href="#82-open-design-questions">8.2 Open design questions</a>
 <a class="toc-l2" href="#references">References</a>
     </details>
     <article>
 <h1 id="era-an-agent-first-language-and-full-stack-web-framework">Era: An agent-first language and full-stack web framework</h1>
-<p class="meta"><strong>Author:</strong> Nazeeh Vahora (@naz3eh)<br><strong>Date:</strong> December 2026<br><strong>Version:</strong> Architecture White Paper v0.1 (Pre-Build)<br><strong>Status:</strong> Architecture specification and falsifiable benchmark design. No runtime benchmarks have been executed yet; all performance figures for Era are pre-build targets and hypotheses to be tested in Week 1.</p>
+<p class="meta"><strong>Author:</strong> Nazeeh Vahora (@naz3eh)<br><strong>Date:</strong> December 2026<br><strong>Version:</strong> Architecture White Paper v0.1<br><strong>Status:</strong> Architecture specification and falsifiable benchmark design. A v0.1 implementation exists, and Section 7 reports its first live benchmark runs. Performance figures for Era elsewhere in this paper are pre-build targets and hypotheses.</p>
 <hr />
 <h2 id="abstract">Abstract</h2>
 <p>Conventional web frameworks assume a human reads source files, remembers implicit conventions, and edits separate database, API, and UI layers. Coding-agent logs show why bolting skills or <code>AGENTS.md</code> files onto those stacks fails: input tokens outnumber output tokens by roughly 800 to 1, reading and search take 46.5% of tokens, context grows 5.3x across turns, and pass rates drop 27 to 30 percentage points as rules accumulate.</p>
-<p>This paper specifies Era, an agent-first language and full-stack web framework designed for AI coding agents as the primary developers. Era stores an application as a sharded, versioned domain graph with one file per node. Agents query O(1) manifests and <code>--budget N</code> context packs, apply typed operations, receive <code>--since &lt;rev&gt;</code> deltas, delegate routine fixes to <code>fix --apply</code>, and verify changes with browser-free accessibility-tree proof receipts and shadow-gated loops. All performance targets (at least 50% fewer tokens than Next.js 16 with Drizzle, at least 25% lower cost than ArtScript, and flat cost from 10 to 1,000 screens) are unmeasured pre-build hypotheses for Week 1.</p>
+<p>This paper specifies Era, an agent-first language and full-stack web framework designed for AI coding agents as the primary developers. Era stores an application as a sharded, versioned domain graph with one file per node. Agents query O(1) manifests and <code>--budget N</code> context packs, apply typed operations, receive <code>--since &lt;rev&gt;</code> deltas, delegate routine fixes to <code>fix --apply</code>, and verify changes with browser-free accessibility-tree proof receipts and shadow-gated loops. All performance targets (at least 50% fewer tokens than Next.js 16 with Drizzle, at least 25% lower cost than ArtScript, and flat cost from 10 to 1,000 screens) were set as pre-build hypotheses. Section 7 reports the first measured cost results: v0.1 met the ArtScript target with one of two agents and missed the Next.js target with both.</p>
 <hr />
 <h2 id="1-why-human-first-stacks-fail-coding-agents">1. Why human-first stacks fail coding agents</h2>
 <p>Human-oriented web frameworks optimize for human file navigation, expressive abstractions, and ecosystem breadth. Coding agents experience those same properties as structural failure modes. Empirical studies from 2026 isolate five recurring defects when agents build and maintain applications on human-first stacks.</p>
@@ -662,9 +675,209 @@ $ era context tasks.create --budget 1200 --since rev:1201
 </table></div>
 <p>If Era misses these bars in Week 1, the raw logs and failure analysis will be published alongside the code rather than hidden.</p>
 <hr />
-<h2 id="7-roadmap-and-open-design-questions">7. Roadmap and open design questions</h2>
+<h2 id="7-early-measured-results-v01">7. Early measured results (v0.1)</h2>
+<p>This section reports the first live runs of the Section 6 benchmark against the v0.1 implementation. Era cost less than both baselines with both agents. It met the ArtScript cost target with one agent and missed the Next.js target with both.</p>
+<h3 id="71-setup">7.1 Setup</h3>
+<p>Each agent built four full-stack apps (<code>todo</code>, <code>booking</code>, <code>dashboard</code>, and <code>crud-auth</code>) on Era, Next.js 16 + Drizzle, and ArtScript, with three runs per app on each stack. That is 36 runs per agent. The two agents were Claude Opus 4.5 through Claude Code and GPT-6.3-Astra through Codex.</p>
+<p>The task prompts are stack-neutral and identical across stacks. Each stack also gets its own setup notes covering its conventions and required routes. A run passes only if every step of a held-back HTTP acceptance test passes, and the agent never sees that test. Cost is computed from recorded token usage at published model prices.</p>
+<p>The raw results are on GitHub: <a href="https://github.com/naz3eh/era/blob/f8b7c6a/benchmarks/harness/results/live-codex.json" rel="noopener">live-codex.json</a> and <a href="https://github.com/naz3eh/era/blob/f8b7c6a/benchmarks/harness/results/live.json" rel="noopener">live.json</a> (Claude).</p>
+<h3 id="72-results-by-stack">7.2 Results by stack</h3>
+<p><strong>GPT-6.3-Astra (Codex)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Stack</th>
+<th style="text-align: right;">Runs passed</th>
+<th style="text-align: right;">Total cost</th>
+<th style="text-align: right;">Runs with cost data</th>
+<th style="text-align: right;">Mean cost per run with data</th>
+<th style="text-align: right;">Mean agent time</th>
+<th style="text-align: right;">Median agent time</th>
+<th style="text-align: right;">Mean verify time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Era</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">$4.52</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">$0.41</td>
+<td style="text-align: right;">229s</td>
+<td style="text-align: right;">115s</td>
+<td style="text-align: right;">165ms</td>
+</tr>
+<tr>
+<td style="text-align: left;">Next.js</td>
+<td style="text-align: right;">11/12</td>
+<td style="text-align: right;">$6.93</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">$0.69</td>
+<td style="text-align: right;">369s</td>
+<td style="text-align: right;">255s</td>
+<td style="text-align: right;">1,705ms</td>
+</tr>
+<tr>
+<td style="text-align: left;">ArtScript</td>
+<td style="text-align: right;">11/12</td>
+<td style="text-align: right;">$7.95</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">$0.79</td>
+<td style="text-align: right;">369s</td>
+<td style="text-align: right;">246s</td>
+<td style="text-align: right;">196ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Five Codex runs ended without reporting token usage, so the cost totals leave them out. Three of them, one per stack, hit the agent timeout, although the apps they left behind passed acceptance. The other two are the only Codex failures: Next.js and ArtScript <code>dashboard</code> run 3 both stopped when the Codex account reached its usage limit. The gap between 12/12 and 11/12 therefore reflects an account limit, not a failure of either stack. The timeouts also inflate the mean times, which is why the table includes medians.</p>
+<p><strong>Claude Opus 4.5 (Claude Code)</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Stack</th>
+<th style="text-align: right;">Runs passed</th>
+<th style="text-align: right;">Total cost</th>
+<th style="text-align: right;">Mean agent time</th>
+<th style="text-align: right;">Mean verify tokens per run</th>
+<th style="text-align: right;">Mean verify time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Era</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">$8.61</td>
+<td style="text-align: right;">143s</td>
+<td style="text-align: right;">172k</td>
+<td style="text-align: right;">141ms</td>
+</tr>
+<tr>
+<td style="text-align: left;">Next.js</td>
+<td style="text-align: right;">7/12</td>
+<td style="text-align: right;">$12.74</td>
+<td style="text-align: right;">183s</td>
+<td style="text-align: right;">389k</td>
+<td style="text-align: right;">1,518ms</td>
+</tr>
+<tr>
+<td style="text-align: left;">ArtScript</td>
+<td style="text-align: right;">9/12</td>
+<td style="text-align: right;">$11.26</td>
+<td style="text-align: right;">164s</td>
+<td style="text-align: right;">442k</td>
+<td style="text-align: right;">205ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Verify tokens are all the tokens used in agent turns that ran a check, build, test, or HTTP probe command. Verify time is one run of the stack's own command after the agent finishes: <code>era verify</code>, <code>next build</code>, or <code>art check</code>. These commands do different amounts of work.</p>
+<h3 id="73-runs-passed-by-task">7.3 Runs passed by task</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Task</th>
+<th style="text-align: right;">Codex: Era</th>
+<th style="text-align: right;">Codex: Next.js</th>
+<th style="text-align: right;">Codex: ArtScript</th>
+<th style="text-align: right;">Claude: Era</th>
+<th style="text-align: right;">Claude: Next.js</th>
+<th style="text-align: right;">Claude: ArtScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">todo</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: left;">booking</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">0/3</td>
+<td style="text-align: right;">0/3</td>
+</tr>
+<tr>
+<td style="text-align: left;">dashboard</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: left;">crud-auth</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="74-results-against-the-section-6-targets">7.4 Results against the Section 6 targets</h3>
+<p>Section 6.4 set two cost targets: at least 50% below Next.js, stated there as total tokens alongside lower USD cost, and at least 25% below ArtScript in USD cost. Both require an equal or higher pass rate.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Target</th>
+<th style="text-align: left;">Agent</th>
+<th style="text-align: left;">Total cost vs. baseline</th>
+<th style="text-align: left;">Runs passed (Era vs. baseline)</th>
+<th style="text-align: left;">Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">50% below Next.js</td>
+<td style="text-align: left;">Codex</td>
+<td style="text-align: left;">34.8% lower</td>
+<td style="text-align: left;">12 vs. 11</td>
+<td style="text-align: left;">Missed</td>
+</tr>
+<tr>
+<td style="text-align: left;">50% below Next.js</td>
+<td style="text-align: left;">Claude</td>
+<td style="text-align: left;">32.4% lower</td>
+<td style="text-align: left;">7 vs. 7</td>
+<td style="text-align: left;">Missed</td>
+</tr>
+<tr>
+<td style="text-align: left;">25% below ArtScript</td>
+<td style="text-align: left;">Codex</td>
+<td style="text-align: left;">43.2% lower</td>
+<td style="text-align: left;">12 vs. 11</td>
+<td style="text-align: left;">Met</td>
+</tr>
+<tr>
+<td style="text-align: left;">25% below ArtScript</td>
+<td style="text-align: left;">Claude</td>
+<td style="text-align: left;">23.5% lower</td>
+<td style="text-align: left;">7 vs. 9</td>
+<td style="text-align: left;">Missed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Comparing mean cost over only the Codex runs with cost data, Era was 40.7% below Next.js and 48.3% below ArtScript, which leaves both Codex outcomes unchanged. Measured in tokens, the Next.js target was also missed: Era used 42.2% fewer total tokens with Claude and 17.6% fewer tokens per run with data on Codex.</p>
+<h3 id="75-caveats">7.5 Caveats</h3>
+<ul>
+<li><strong>Small sample.</strong> Three runs per app, stack, and agent is too few to treat small differences as real.</li>
+<li><strong>ArtScript passed more Claude runs than Era,</strong> 9 to 7. Era tied with Next.js.</li>
+<li><strong>Era's own verification did not pass in the Claude runs.</strong> The harness ran <code>era verify</code> after each agent finished, and it did not pass in any of the 12 runs, including the 7 that passed acceptance. The 141ms figure measures how long the command took, not how long a passing check takes.</li>
+<li><strong>Codex has no verify-token or context-curve data.</strong> Its CLI does not report usage per turn, so the verify-token comparison rests on Claude alone.</li>
+<li><strong>Agents used Era only through its CLI.</strong> These runs do not test the MCP interface.</li>
+</ul>
+<hr />
+<h2 id="8-roadmap-and-open-design-questions">8. Roadmap and open design questions</h2>
 <p>Building stays on hold until final sign-off on this specification and the language's final name. Once approved, execution follows a strict three-phase sequence designed to test the core economic hypothesis in seven days before investing in full factory automation or production adapters.</p>
-<h3 id="71-phased-build-plan">7.1 Phased build plan</h3>
+<h3 id="81-phased-build-plan">8.1 Phased build plan</h3>
 <ul>
 <li><strong>Phase 1: Lean Week-1 MVP and public benchmark (Days 1 to 7).</strong></li>
 <li><em>Day 1:</em> Define the sharded domain-graph IR (one file per node, with unenforced comment prose rejected at the schema level), explicit module contracts, and L0/L1/L2 manifest. Run the Day-1 syntax bake-off comparing compact slice operations against readable JSON Patch on token count, first-pass accuracy, and zero-nuance construct clarity.</li>
@@ -676,7 +889,7 @@ $ era context tasks.create --budget 1200 --since rev:1201
 <li><strong>Phase 2: Safe software factory and Gardener UI (post-benchmark).</strong> Add shadow-mode trust gates (10 runs at &gt;=90% pass rate), risk-based human gates, schema-based property fuzzing, the <code>era pyramid</code> prose-rule audit with promoted deterministic checks for repeated failures, automated dead-node and duplicate-action hygiene loops, per-worktree parallel agent SQLite isolation, the read-mostly <code>/_era/garden</code> dashboard with an auto-generated user-POV feature map and auto-drawn screen/flow statecharts, and <code>fix --apply</code> sweeps of legacy violations once a promoted check is approved.</li>
 <li><strong>Phase 3: Production scale and runtime portability.</strong> Add real authentication (sessions, sign-in providers, and role-based policies declared in the graph), richer client-side interactive components still verified through the accessibility tree, a PostgreSQL adapter with one-command deployments, structured runtime observability triggers (action errors, failed invariants, and slow actions feeding reproduction loops), and an optional Go runtime port compiling the same canonical graph for higher runtime throughput and a stricter backend compiler.</li>
 </ul>
-<h3 id="72-open-design-questions">7.2 Open design questions</h3>
+<h3 id="82-open-design-questions">8.2 Open design questions</h3>
 <p>Four questions remain open prior to kicking off Phase 1:</p>
 <ol>
 <li><strong>Final language name.</strong> "Era" is a working placeholder; a final short, CLI-friendly name that aligns with the agent-first language narrative is still under selection.</li>
