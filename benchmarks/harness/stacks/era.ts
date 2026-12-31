@@ -19,11 +19,14 @@ function era(args: string[], cwd: string, timeoutMs = 120_000): { code: number; 
   try {
     const out = execFileSync(NODE, ['--experimental-strip-types', CLI, ...args, '--root', cwd], {
       cwd, encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, NODE_NO_WARNINGS: '1' },
     });
     return { code: 0, out };
   } catch (e) {
     const err = e as { status?: number; stdout?: string; stderr?: string; message?: string };
-    return { code: err.status ?? 1, out: `${err.stdout ?? ''}${err.stderr ?? ''}${err.message ?? ''}` };
+    // err.message repeats the command and stderr; appending it pushed the
+    // receipts out of the truncated notes, so use it only when output is empty
+    return { code: err.status ?? 1, out: `${err.stdout ?? ''}${err.stderr ?? ''}` || (err.message ?? '') };
   }
 }
 
@@ -135,13 +138,13 @@ Caller identity for HTTP calls: the "x-user-email" header (or ?as=<email>) resol
     const notes: string[] = [];
     const chk = era(['check'], workspace);
     const checkOk = chk.code === 0 && /ok\s+\d+ node/.test(chk.out);
-    if (!checkOk) notes.push(`check failed: ${chk.out.slice(-300)}`);
+    if (!checkOk) notes.push(`check failed: ${chk.out.slice(-1000)}`);
     const t1 = performance.now();
     const ver = era(['verify'], workspace);
     const verifyWallMs = performance.now() - t1;
     const m = ver.out.match(/(\d+)\/(\d+) receipts pass/);
     const pass = !!m && m[1] === m[2] && ver.code === 0 && !/FAIL/.test(ver.out);
-    if (!pass) notes.push(`verify: ${ver.out.slice(-300)}`);
+    if (!pass) notes.push(`verify: ${ver.out.slice(-1000)}`);
     return { ok: checkOk && pass, wallMs: performance.now() - t0, verifyWallMs, tokens: null, notes };
   }
 
