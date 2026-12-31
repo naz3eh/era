@@ -11,7 +11,7 @@
     "era": "./src/cli.ts"
   },
   "scripts": {
-    "test": "node --experimental-strip-types --test test/",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
     "era": "node --experimental-strip-types src/cli.ts"
   }
 }
