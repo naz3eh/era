@@ -390,7 +390,7 @@ The raw results are on GitHub: [live-codex.json](https://github.com/naz3eh/era/b
 | Next.js | 11/12 | $6.93 | 10 | $0.69 | 369s | 255s | 1,705ms |
 | ArtScript | 11/12 | $7.95 | 10 | $0.79 | 369s | 246s | 196ms |
 
-Five Codex runs ended without reporting token usage, so the cost totals leave them out. Three of them, one per stack, hit the agent timeout, although the apps they left behind passed acceptance. The other two are the only Codex failures: Next.js and ArtScript `dashboard` run 3 both stopped when the Codex account reached its usage limit. The gap between 12/12 and 11/12 therefore reflects an account limit, not a failure of either stack. The timeouts also inflate the mean times, which is why the table includes medians.
+Five Codex runs ended without reporting token usage, so the cost totals leave them out. Three of them, one per stack, hit the agent timeout, although the apps they left behind passed acceptance. The other two are the only Codex failures: Next.js and ArtScript `dashboard` run 3 both stopped when the Codex account reached its usage limit, 10 seconds into the ArtScript run and 51 seconds into the Next.js run. The unfinished apps then failed every acceptance step. The gap between 12/12 and 11/12 therefore reflects an account limit, not a failure of either stack. The timeouts also inflate the mean times, which is why the table includes medians.
 
 **Claude Opus 4.5 (Claude Code)**
 
@@ -429,7 +429,7 @@ Comparing mean cost over only the Codex runs with cost data, Era was 40.7% below
 - **Small sample.** Three runs per app, stack, and agent is too few to treat small differences as real.
 - **Tuned on the same tasks.** An earlier 36-run round on these four apps was used to clarify the task prompts and fix gaps in Era before the runs reported here, so these results do not show how Era performs on tasks it was not tuned on.
 - **ArtScript passed more Claude runs than Era,** 9 to 7. Era tied with Next.js.
-- **Era's own verification did not pass in the Claude runs.** The harness ran `era verify` after each agent finished, and it did not pass in any of the 12 runs, including the 7 that passed acceptance. The 141ms figure measures how long the command took, not how long a passing check takes.
+- **`era verify` did not pass in any of the 12 Claude runs,** including the 7 that passed acceptance. The harness cut off the command output and deleted the workspaces, so most of the causes cannot be recovered. One is known: in `crud-auth` run 3, Era rejected `app.era` for using one name twice, which left no app to verify. While investigating, we found and fixed a bug in `era verify`. Acceptance criteria that expected a rejection, such as a 401 for a bad password, always failed, and expected status codes were never compared. That bug may explain some of the other failures, but we cannot confirm it, and the runs were not repeated after the fix. The 141ms figure measures how long the command took, not how long a passing check takes.
 - **Codex has no verify-token or context-curve data.** Its CLI does not report usage per turn, so the verify-token comparison rests on Claude alone.
 - **Agents used Era only through its CLI.** These runs do not test the MCP interface.
 

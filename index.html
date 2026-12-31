@@ -106,12 +106,14 @@ details.toc-mobile a.active{color:var(--fg);font-weight:600}
  body{font-size:10.5pt;line-height:1.45}
  article p{orphans:3;widows:3}
  article a{color:var(--fg);text-decoration:underline}
- article pre{white-space:pre-wrap;word-break:break-word;overflow:visible;break-inside:avoid;page-break-inside:avoid}
+ article pre{font-size:8.25pt;line-height:1.35;white-space:pre-wrap;word-break:break-word;overflow:visible;break-inside:avoid;page-break-inside:avoid}
  article pre code{white-space:pre-wrap}
  article blockquote{break-inside:avoid;page-break-inside:avoid}
  article h1,article h2,article h3{break-inside:avoid;break-after:avoid;page-break-inside:avoid;page-break-after:avoid}
  .table-wrap{overflow:visible;break-inside:avoid;page-break-inside:avoid}
  article p:has(+ .table-wrap),article p:has(+ ol),article p:has(+ ul){break-after:avoid;page-break-after:avoid}
+ article table{font-size:8.5pt;line-height:1.35}
+ article th,article td{padding:5px 9px}
  thead{display:table-header-group}
  tr{break-inside:avoid;page-break-inside:avoid}
 }
@@ -729,7 +731,7 @@ $ era context tasks.create --budget 1200 --since rev:1201
 </tr>
 </tbody>
 </table></div>
-<p>Five Codex runs ended without reporting token usage, so the cost totals leave them out. Three of them, one per stack, hit the agent timeout, although the apps they left behind passed acceptance. The other two are the only Codex failures: Next.js and ArtScript <code>dashboard</code> run 3 both stopped when the Codex account reached its usage limit. The gap between 12/12 and 11/12 therefore reflects an account limit, not a failure of either stack. The timeouts also inflate the mean times, which is why the table includes medians.</p>
+<p>Five Codex runs ended without reporting token usage, so the cost totals leave them out. Three of them, one per stack, hit the agent timeout, although the apps they left behind passed acceptance. The other two are the only Codex failures: Next.js and ArtScript <code>dashboard</code> run 3 both stopped when the Codex account reached its usage limit, 10 seconds into the ArtScript run and 51 seconds into the Next.js run. The unfinished apps then failed every acceptance step. The gap between 12/12 and 11/12 therefore reflects an account limit, not a failure of either stack. The timeouts also inflate the mean times, which is why the table includes medians.</p>
 <p><strong>Claude Opus 4.5 (Claude Code)</strong></p>
 <div class="table-wrap"><table>
 <thead>
@@ -871,7 +873,7 @@ $ era context tasks.create --budget 1200 --since rev:1201
 <li><strong>Small sample.</strong> Three runs per app, stack, and agent is too few to treat small differences as real.</li>
 <li><strong>Tuned on the same tasks.</strong> An earlier 36-run round on these four apps was used to clarify the task prompts and fix gaps in Era before the runs reported here, so these results do not show how Era performs on tasks it was not tuned on.</li>
 <li><strong>ArtScript passed more Claude runs than Era,</strong> 9 to 7. Era tied with Next.js.</li>
-<li><strong>Era's own verification did not pass in the Claude runs.</strong> The harness ran <code>era verify</code> after each agent finished, and it did not pass in any of the 12 runs, including the 7 that passed acceptance. The 141ms figure measures how long the command took, not how long a passing check takes.</li>
+<li><strong><code>era verify</code> did not pass in any of the 12 Claude runs,</strong> including the 7 that passed acceptance. The harness cut off the command output and deleted the workspaces, so most of the causes cannot be recovered. One is known: in <code>crud-auth</code> run 3, Era rejected <code>app.era</code> for using one name twice, which left no app to verify. While investigating, we found and fixed a bug in <code>era verify</code>. Acceptance criteria that expected a rejection, such as a 401 for a bad password, always failed, and expected status codes were never compared. That bug may explain some of the other failures, but we cannot confirm it, and the runs were not repeated after the fix. The 141ms figure measures how long the command took, not how long a passing check takes.</li>
 <li><strong>Codex has no verify-token or context-curve data.</strong> Its CLI does not report usage per turn, so the verify-token comparison rests on Claude alone.</li>
 <li><strong>Agents used Era only through its CLI.</strong> These runs do not test the MCP interface.</li>
 </ul>
