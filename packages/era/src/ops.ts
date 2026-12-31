@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { KINDS, type AcceptStep, type Kind, type Spec } from './graph/types.ts';
 import { GraphError, loadApp, mutate, type AppGraph } from './graph/store.ts';
 import { checkApp } from './check/checker.ts';
+import { recordSource } from './sources.ts';
 
 export interface Op { op: 'add' | 'update' | 'delete'; kind: Kind; domain: string; name: string; spec?: Spec }
 export interface ApplyResult { app: AppGraph; ops: number; errors: { code: string; message: string }[] }
@@ -353,9 +354,19 @@ export function applyOps(root: string, ops: Op[], opts: { check?: boolean } = {}
   return { app, ops: ops.length, errors };
 }
 
-export function applySource(root: string, src: string, opts: { format?: 'slice' | 'jsonpatch'; domain?: string; check?: boolean } = {}): ApplyResult {
+export function parseSource(src: string, app: AppGraph, opts: { format?: 'slice' | 'jsonpatch'; domain?: string } = {}): Op[] {
   const format = opts.format ?? (src.trimStart().startsWith('[') ? 'jsonpatch' : 'slice');
-  const app = loadApp(root);
-  const ops = format === 'jsonpatch' ? patchToOps(parsePatch(src), app) : parseSlice(src, { domain: opts.domain });
-  return applyOps(root, ops, opts);
+  return format === 'jsonpatch' ? patchToOps(parsePatch(src), app) : parseSlice(src, { domain: opts.domain });
+}
+
+// `file` names where src came from, so fix --apply can write repairs back.
+export function applySource(root: string, src: string, opts: { format?: 'slice' | 'jsonpatch'; domain?: string; check?: boolean; file?: string } = {}): ApplyResult {
+  let ok = false;
+  try {
+    const r = applyOps(root, parseSource(src, loadApp(root), opts), opts);
+    ok = true;
+    return r;
+  } finally {
+    if (opts.file) recordSource(root, opts.file, src, ok, opts);
+  }
 }

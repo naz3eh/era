@@ -84,7 +84,8 @@ conventions:
   201 for creates, 400/401/403/404 for typed errors; ctx.fail(status,
   error, message) is shorthand; plain returns become 200 JSON;
   bad credentials -> 401
-  era fix --apply auto-repairs E_NOT_EXPORTED/E_NOT_IMPORTED/E_FIELD_TYPE`);
+  era fix --apply auto-repairs E_NOT_EXPORTED/E_NOT_IMPORTED/E_FIELD_TYPE/
+    E_ACTION_MODE and E_DUP_NAME, in the graph and in the applied source`);
       return 0;
 
     case 'init': {
@@ -129,11 +130,18 @@ conventions:
     case 'apply': {
       const file = String(args._[1] ?? '');
       const src = file === '-' ? readFileSync(0, 'utf8') : readFileSync(resolve(file), 'utf8');
-      const r = applySource(root, src, {
-        format: args.format as 'slice' | 'jsonpatch' | undefined,
-        domain: args.domain as string | undefined,
-        check: args['no-check'] !== true,
-      });
+      let r;
+      try {
+        r = applySource(root, src, {
+          format: args.format as 'slice' | 'jsonpatch' | undefined,
+          domain: args.domain as string | undefined,
+          check: args['no-check'] !== true,
+          file: file === '-' ? undefined : resolve(file),
+        });
+      } catch (e) {
+        if (e instanceof GraphError && e.code === 'E_DUP_NAME' && file !== '-') e.repair += ', or run era fix --apply';
+        throw e;
+      }
       out(`applied ${r.ops} ops -> rev ${r.app.rev}`);
       for (const e of r.errors) out(`  ${e.code}: ${e.message}`);
       return r.errors.length ? 1 : 0;
@@ -166,7 +174,9 @@ conventions:
       if (args.apply) {
         const r = fixApply(root);
         for (const a of r.applied) out(`fixed ${a.code} ${a.node}: ${a.action}`);
+        for (const f of r.sources) out(`updated ${f}`);
         for (const p of r.packets) out(`remaining ${p}`);
+        for (const w of r.warnings) out(`warning ${w}`);
         out(r.remaining.length ? `FAIL ${r.remaining.length} unfixable` : `ok all repaired (${r.applied.length} fix(es))`);
         return r.remaining.length ? 1 : 0;
       }

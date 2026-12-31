@@ -3,10 +3,11 @@
 // graph), `era check` + `era verify` (proof receipts), `era serve`
 // (SSR + JSON + MCP). All real, zero-dependency, measured locally.
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync, cpSync, rmSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, cpSync, readdirSync, rmSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isApplied } from '../../../packages/era/src/sources.ts';
 import { stopChild } from '../proc.ts';
 import type { StackAdapter, PrepResult, BuildResult, VerifyResult, ServerHandle } from './types.ts';
 import type { Task } from '../tasks.ts';
@@ -28,6 +29,14 @@ function era(args: string[], cwd: string, timeoutMs = 120_000): { code: number; 
     // receipts out of the truncated notes, so use it only when output is empty
     return { code: err.status ?? 1, out: `${err.stdout ?? ''}${err.stderr ?? ''}` || (err.message ?? '') };
   }
+}
+
+function hasNodes(workspace: string): boolean {
+  const dir = join(workspace, 'domains');
+  return existsSync(dir) && readdirSync(dir, { recursive: true }).some(f => {
+    const p = String(f);
+    return p.endsWith('.json') && !p.endsWith('domain.json');
+  });
 }
 
 // Required action/screen routes per task — the held-back suite binds
@@ -129,8 +138,22 @@ Caller identity for HTTP calls: the "x-user-email" header (or ?as=<email>) resol
   async build(workspace: string): Promise<BuildResult> {
     const t0 = performance.now();
     if (!existsSync(join(workspace, 'app.era'))) return { ok: false, wallMs: 0, log: 'no app.era written' };
-    const r = era(['apply', 'app.era'], workspace);
-    return { ok: r.code === 0, wallMs: performance.now() - t0, log: r.out.slice(-2000) };
+    const done = (r: { code: number; out: string }): BuildResult => ({ ok: r.code === 0, wallMs: performance.now() - t0, log: r.out.slice(-2000) });
+    // The agent has normally applied app.era and may have repaired the graph
+    // since. Never replace a graph that checks clean with one that doesn't.
+    if (!hasNodes(workspace)) return done(era(['apply', 'app.era'], workspace));
+    const before = era(['check'], workspace);
+    if (isApplied(workspace, 'app.era')) return done(before);
+    const saved = mkdtempSync(join(tmpdir(), 'era-build-'));
+    try {
+      const state = ['domains', '.era'].filter(d => existsSync(join(workspace, d)));
+      for (const d of state) cpSync(join(workspace, d), join(saved, d), { recursive: true });
+      const applied = era(['apply', 'app.era'], workspace);
+      if (applied.code === 0 || before.code !== 0) return done(applied);
+      for (const d of ['domains', '.era']) rmSync(join(workspace, d), { recursive: true, force: true });
+      for (const d of state) cpSync(join(saved, d), join(workspace, d), { recursive: true });
+      return done({ code: 0, out: `${before.out}kept the agent's graph; its app.era is stale: ${applied.out}` });
+    } finally { rmSync(saved, { recursive: true, force: true }); }
   }
 
   async verify(workspace: string): Promise<VerifyResult> {

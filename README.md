@@ -52,7 +52,7 @@ Each command works on the app in the current directory, or on the one you pass w
 | `era context tasks.create --budget 1200` | Shows a node and its direct dependencies within a token budget |
 | `era apply app.era` | Applies a file of edits to the app graph |
 | `era check` | Checks the graph for errors |
-| `era fix --apply` | Repairs routine errors, such as a missing export |
+| `era fix --apply` | Repairs routine errors, such as a missing export or a reused name, in the graph and in the files you applied |
 | `era verify` | Runs the app's acceptance criteria without a browser |
 | `era serve --port 3000` | Serves the app's pages, JSON actions, and MCP endpoint |
 | `era stats` | Summarizes logged commands and their token counts |

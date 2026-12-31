@@ -26,7 +26,7 @@ export class GraphError extends Error {
 function dupNameError(domain: string, name: string, existing: string, incoming: string, gid: string): GraphError {
   const pair = [existing, incoming].sort().join('+');
   const repair = pair === 'action+handler'
-    ? `rename the ${incoming} node to ${name}Impl and update refs to it (action handler= fields point at handler nodes)`
+    ? `rename the handler node to ${name}Impl and update refs to it (action handler= fields point at handler nodes)`
     : `rename the ${incoming} node to a distinct name and update refs to it`;
   return new GraphError('E_DUP_NAME',
     `${gid}: "${name}" collides with the existing ${existing} node in ${domain}; a ${incoming} node cannot reuse it — names are unique per domain across kinds`,
