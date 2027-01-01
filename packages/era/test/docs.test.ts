@@ -7,6 +7,8 @@ import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applySource } from '../src/ops.ts';
+import { verifyApp } from '../src/verify.ts';
 import { COMMANDS } from '../src/commands.ts';
 import { REPO, staleFiles } from '../../../scripts/docs/build.ts';
 import { outputMatches, runPage } from '../../../scripts/docs/examples.ts';
@@ -71,4 +73,29 @@ test('the era command works through a symlink, as npm installs it', () => {
     const out = execFileSync(process.execPath, [join(dir, 'era'), 'tokens', 'hello world'], { encoding: 'utf8', env: { ...process.env, NODE_NO_WARNINGS: '1' } });
     assert.equal(out, '4\n');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('white paper: the section 3.1 sample applies, checks clean and verifies', async () => {
+  const md = read('whitepaper.md');
+  const sample = md.match(/^### 3\.1 [^]*?```text\n([^]*?)```/m)![1];
+  const html = read('index.html').replaceAll('&gt;', '>').replaceAll('&quot;', '"');
+  assert.ok(html.includes(sample.trim()), 'index.html has the same sample');
+  const root = mkdtempSync(join(tmpdir(), 'era-paper-'));
+  try {
+    assert.deepEqual(applySource(root, sample).errors, []);
+    const v = await verifyApp(root);
+    assert.deepEqual([v.passed, v.failed], [1, 0]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('white paper: every part of sections 3 to 5 has a status line, in both formats', () => {
+  const md = read('whitepaper.md');
+  const html = read('index.html');
+  const parts = [...md.matchAll(/^#{2,3} ([345](?:\.\d)?)\.? .*\n\n(.*)/gm)];
+  assert.equal(parts.length, 23);
+  for (const [, num, line] of parts) {
+    const label = line.match(/^\*\*v0\.1 status: (Built|Partial|Planned)\.\*\* \S/)?.[1];
+    assert.ok(label, `section ${num}`);
+    assert.match(html, new RegExp(`<h[23][^>]*>${num.replace('.', '\\.')}\\.? .*\\n<p class="status"><strong>v0\\.1 status: ${label}\\.`), `section ${num} in index.html`);
+  }
 });

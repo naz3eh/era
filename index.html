@@ -58,6 +58,7 @@ article h3{font-size:1.25rem;margin:1.8em 0 .5em}
 article p{margin:0 0 1.05em}
 article a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
 article hr{display:none;border:0;border-top:1px solid var(--line);margin:2em 0}
+article .status{padding:.5em .9em;background:var(--code-bg);border-left:3px solid var(--line);border-radius:5px;font-size:.94em}
 article blockquote{margin:1.4em 0;padding:.4em 1.2em;border-left:3px solid var(--accent);color:var(--muted);font-style:italic}
 article code{overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.86em;background:var(--code-bg);padding:.12em .38em;border-radius:5px}
 article pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:1.2em 0}
@@ -108,10 +109,11 @@ details.toc-mobile a.active{color:var(--fg);font-weight:600}
  article a{color:var(--fg);text-decoration:underline}
  article pre{font-size:8.25pt;line-height:1.35;white-space:pre-wrap;word-break:break-word;overflow:visible;break-inside:avoid;page-break-inside:avoid}
  article pre code{white-space:pre-wrap}
+ article .status{padding:.3em .7em;margin:.5em 0;font-size:.95em;break-inside:avoid;break-after:avoid;page-break-inside:avoid;page-break-after:avoid}
  article blockquote{break-inside:avoid;page-break-inside:avoid}
  article h1,article h2,article h3{break-inside:avoid;break-after:avoid;page-break-inside:avoid;page-break-after:avoid}
  .table-wrap{overflow:visible;break-inside:avoid;page-break-inside:avoid}
- article p:has(+ .table-wrap),article p:has(+ ol),article p:has(+ ul){break-after:avoid;page-break-after:avoid}
+ article p:has(+ pre),article p:has(+ blockquote),article p:has(+ .table-wrap),article p:has(+ ol),article p:has(+ ul){break-after:avoid;page-break-after:avoid}
  article table{font-size:8.5pt;line-height:1.35}
  article th,article td{padding:5px 9px}
  thead{display:table-header-group}
@@ -238,7 +240,7 @@ details.toc-mobile a.active{color:var(--fg);font-weight:600}
     </details>
     <article>
 <h1 id="era-an-agent-first-language-and-full-stack-web-framework">Era: An agent-first language and full-stack web framework</h1>
-<p class="meta"><strong>Author:</strong> Nazeeh Vahora (@naz3eh)<br><strong>Date:</strong> December 2026<br><strong>Version:</strong> Architecture White Paper v0.1<br><strong>Status:</strong> Architecture specification and falsifiable benchmark design. A v0.1 implementation exists, and Section 7 reports its first live benchmark runs. Performance figures for Era elsewhere in this paper are pre-build targets and hypotheses.</p>
+<p class="meta"><strong>Author:</strong> Nazeeh Vahora (@naz3eh)<br><strong>Date:</strong> December 2026<br><strong>Version:</strong> Architecture White Paper v0.1<br><strong>Status:</strong> Architecture specification and falsifiable benchmark design. A v0.1 implementation exists, and Section 7 reports its first live benchmark runs. Performance figures for Era elsewhere in this paper are pre-build targets and hypotheses. Sections 3 to 5 describe the full design, and a status line at the top of each part says whether v0.1 has it: Built, Partial, or Planned.</p>
 <hr />
 <h2 id="abstract">Abstract</h2>
 <p>Conventional web frameworks assume a human reads source files, remembers implicit conventions, and edits separate database, API, and UI layers. Coding-agent logs show why bolting skills or <code>AGENTS.md</code> files onto those stacks fails: input tokens outnumber output tokens by roughly 800 to 1, reading and search take 46.5% of tokens, context grows 5.3x across turns, and pass rates drop 27 to 30 percentage points as rules accumulate.</p>
@@ -471,6 +473,7 @@ details.toc-mobile a.active{color:var(--fg);font-weight:600}
 <p>Static token counts favor compact slice operations by roughly 3x over pretty JSON and 7x over the Next.js sketch. However, static token size does not guarantee session savings if a compact grammar causes syntax retries. Because of the minification penalty documented in arXiv 2606.01326, Era treats the wire syntax as an empirical question to settle on Day 1 rather than a dogma.</p>
 <hr />
 <h2 id="3-core-architecture-an-agent-first-language-and-runtime">3. Core architecture: an agent-first language and runtime</h2>
+<p class="status"><strong>v0.1 status: Partial.</strong> v0.1 has the graph, context commands, checker, repairs, simulator, and HTTP and MCP serving, but not the loop safety gates, and it runs the graph directly instead of compiling it.</p>
 <p>Era treats the framework as the agent's working memory, token governor, static checker, repair engine, and verification runtime. Instead of letting an agent grep a repository, edit raw text files, parse prose stack traces, and guess whether a screen works, Era exposes a typed graph interface over both a CLI and a stdio MCP server.</p>
 <pre><code>Coding agent(s) (Claude Code, Codex, Devin, any MCP client)
        |
@@ -507,16 +510,23 @@ Incremental checker &amp; blast-radius engine
                                +---[pass]--&gt; Review card &amp; Gardener view
 </code></pre>
 <h3 id="31-sharded-domain-graph-and-day-1-syntax-bake-off">3.1 Sharded domain graph and Day-1 syntax bake-off</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> The graph, both edit formats, and the ban on comment prose work, but the bake-off compared only token counts and valid edits, not live agent accuracy or cost.</p>
 <p>The canonical source of truth in Era is a typed, versioned domain graph stored on disk as normalized JSON IR, partitioned into bounded modules with one small file per node. Every entity, access policy, action, screen, acceptance criterion, and loop is a first-class graph node with a stable identifier and explicit dependency edges.</p>
-<p>To separate storage durability from agent token efficiency, Era distinguishes the canonical JSON storage IR from the agent-facing authoring syntax. A full-stack feature in the candidate compact slice-operation syntax looks like this:</p>
-<pre><code class="language-text">task title:str done:bool owner:user | own
-tasks: list tasks.mine + form newTask @/tasks
-ok add-task: /tasks, title=&quot;Buy milk&quot;, submit =&gt; tasks has &quot;Buy milk&quot;
+<p>To separate storage durability from agent token efficiency, Era distinguishes the canonical JSON storage IR from the agent-facing authoring syntax. A full-stack feature in the compact slice-operation syntax looks like this:</p>
+<pre><code class="language-text">domain tasks
+entity user email:str!
+entity task title:str! done:bool=false owner:user | owner
+action signup op=create entity=user route=/api/signup policy=any
+action mine op=list entity=task route=/api/tasks
+action create op=create entity=task route=/api/tasks
+screen home @/tasks + list mine fields=title,done + form newTask action=create fields=title:str!
+ok add-task: call signup email=&quot;a@x.com&quot; as u ; user $u ; call create title=&quot;Buy milk&quot; =&gt; mine has title=&quot;Buy milk&quot; ; view /tasks contains &quot;Buy milk&quot;
 </code></pre>
-<p>In 44 <code>o200k</code> tokens, those three lines declare the database entity, owner-only read and write access policy, server route, list query, creation form, and end-to-end acceptance test. Common CRUD operations use declared implementations generated directly from the graph with zero hand-written handler boilerplate.</p>
+<p>In 128 <code>o200k</code> tokens, those eight lines declare the user and task entities, an owner-only read and write access policy, the server routes, the list query, the creation form, and an end-to-end acceptance test. The 44-token candidate form measured in Section 2.2 was a sketch from before the build. It left out the user entity, sign-up, and each action and route, which the real syntax spells out. Common CRUD operations use declared implementations generated directly from the graph with zero hand-written handler boilerplate.</p>
 <p>Because arXiv 2606.01326 showed that over-compressed syntax can reduce resolution accuracy, Week 1 Day 1 runs a controlled syntax bake-off before locking the authoring interface. The bake-off pits the compact slice-operation syntax against readable JSON Patch operations on identical full-stack edit tasks, measuring both total session tokens and first-pass accuracy. Era locks whichever representation achieves lower total cost per passing task.</p>
 <p>Two v1 design rules keep the graph honest. First, the schema rejects unenforced comment prose: free-text intent cannot be machine-checked, spends tokens on every read, and gives agents an escape hatch for rationalizing shortcuts, so intent must be expressed through checked acceptance criteria instead. Second, the bake-off also scores zero-nuance constructs alongside token count and first-pass accuracy: every construct in the chosen syntax must have exactly one unambiguous correct use, because constructs with several valid readings invite divergent agent interpretations.</p>
 <h3 id="32-tiered-o1-manifest-dependency-context-packs-and-hard-token-budgets">3.2 Tiered O(1) manifest, dependency context packs, and hard token budgets</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> The three views exist as <code>era map</code>, <code>era domain</code>, and <code>era context</code>, but they show one-line summaries instead of full specifications, only <code>era context</code> takes <code>--budget</code>, and <code>era stats</code> does not record input, cached, or output tokens.</p>
 <p>Agents in Era do not browse source files or run repository-wide grep. Instead, the framework serves structured views derived directly from the dependency graph:</p>
 <ul>
 <li><strong>L0 Root Map (~200 to 400 tokens):</strong> Lists module names, one-line purposes, exported symbols, cross-module import edges, and current revision numbers.</li>
@@ -525,30 +535,39 @@ ok add-task: /tasks, title=&quot;Buy milk&quot;, submit =&gt; tasks has &quot;Bu
 </ul>
 <p>Every CLI and MCP command enforces a hard <code>--budget N</code> token cap. When a response exceeds <code>N</code> tokens, the framework drops lowest-priority fields first, guarantees that the required identifiers and errors remain intact, and returns a continuation cursor for the omitted tail. A built-in cost ledger (<code>era stats</code>) records input, cached, and output tokens per command, task, and loop run.</p>
 <h3 id="33-append-only-revision-deltas-since-rev">3.3 Append-only revision deltas (<code>--since &lt;rev&gt;</code>)</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> Every edit raises the revision number, and <code>--since</code> narrows <code>era context</code>, <code>era check</code>, and <code>era verify</code>, but it takes a plain number such as <code>1201</code>, and edits cannot use it.</p>
 <p>Multi-turn coding sessions suffer from compounding context growth (5.3x in arXiv 2611.20873). Every mutation in Era increments a monotonic graph revision number. When an agent queries state or submits an edit with <code>--since &lt;rev&gt;</code>, the framework returns only the semantic nodes and receipts that changed after <code>&lt;rev&gt;</code>. Replies stay small and append-only, which preserves prefix stability for LLM prompt caches while curbing context growth across turns.</p>
 <h3 id="34-compact-failure-packets-and-framework-applied-repairs-fix-apply">3.4 Compact failure packets and framework-applied repairs (<code>fix --apply</code>)</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> Failure packets work and <code>era fix --apply</code> repairs four kinds of error, but the suggested repair is a text hint instead of a typed operation, and the <code>E_CLIENT_HOOK</code> packet below is an illustration, not a real v0.1 error.</p>
 <p>When a check fails, Era never dumps raw compiler prose or stack traces. It returns a structured failure packet capped below 150 tokens containing four fields: a stable error code, the offending node ID, a minimal counterexample, and a typed repair operation. For example, a 96-token Next.js client-hook error compresses into a 28-token packet:</p>
 <pre><code class="language-text">E_CLIENT_HOOK tasks.form: useState in server node; fix: move interactive part to client node | op: split tasks.form client
 </code></pre>
 <p>Because repair operations are typed graph mutations rather than prose hints, routine mechanical repairs can be executed directly by the framework via <code>era fix --apply</code>. In v0.1 these are missing exports, missing imports, actions that declare more than one mode, and most cases of one name used for two kinds of node. Missing auth policy defaults, schema-to-form field mismatches, and unused node cleanup are planned. The framework applies the repair and re-runs the checker in a single step, spending zero agent output tokens and avoiding an entire repair turn. Each repair is also written back to the source files the graph was built from, such as <code>app.era</code>, so applying them again does not bring the error back. An edit that reuses a name across kinds is rejected before any node is written.</p>
 <p>Every diagnostic message and every <code>fix --apply</code> repair must target the root cause rather than patch around the symptom. The rule binds the declarative graph and the verified TypeScript escape hatch alike: a repair that quiets a failing check without correcting the node that produced it is rejected.</p>
 <h3 id="35-browser-free-server-rendered-html-and-headless-accessibility-tree-proof-receipts">3.5 Browser-free server-rendered HTML and headless accessibility-tree proof receipts</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> <code>era verify</code> runs API and page checks in memory with a fixed clock and no browser, but the database starts empty, forms are checked for their fields and never submitted, and nothing forces a run before <code>era build</code>.</p>
 <p>Verification in Era is mandatory, deterministic, and full-stack. Rather than compiling v1 screens to a heavy client-side single-page application that demands a headless browser and screenshots, v1 compiles screens to server-rendered HTML with standard HTML forms.</p>
 <p>The built-in headless simulator boots the compiled application in-process against a seeded in-memory SQLite database with a frozen clock. It executes both API assertions and UI flows (opening routes, filling form fields, submitting forms, and inspecting the resulting accessibility tree) directly against the server-rendered output. Each acceptance criterion returns a compact proof receipt (pass/fail status, assertion ID, and a minimal diff on failure) with zero screenshot tokens and zero browser-timing flakes. Real-browser verification remains an optional deeper check, not the inner-loop bottleneck.</p>
 <h3 id="36-verified-pure-typescript-escape-hatch-and-zero-dependency-runtime">3.6 Verified pure-TypeScript escape hatch and zero-dependency runtime</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> TypeScript handlers run on Node 22.18+ with no dependencies and cannot import framework internals, but their declared inputs, outputs, and effects are not checked against the code.</p>
 <p>Declarative graphs hit a ceiling when applications need custom business logic, external API calls, or complex calculations. Era handles custom logic through small, pure TypeScript handler functions referenced by graph nodes. Each handler declares its typed inputs, outputs, and allowed effects (such as database reads, writes, or outbound HTTP) and cannot import framework internals. The checker verifies that the handler matches its graph contract before compilation.</p>
 <p>The v1 runtime targets Node 22.18+ using native <code>.ts</code> execution and the built-in <code>node:sqlite</code> module, with zero external npm dependencies in the core runtime. Zero dependencies eliminate package-version drift against LLM training data and remove build-step latency from the edit-check-verify loop.</p>
 <h3 id="37-dual-http-and-mcp-serving">3.7 Dual HTTP and MCP serving</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> <code>era serve</code> offers every action as an MCP tool and every action with a route over HTTP, under the same policies, but it does not validate MCP calls against the published schemas.</p>
 <p>Applications built with Era serve both human users and end-user AI agents from a single definition. When <code>era serve</code> boots a compiled application, every declared action is exposed both as a typed HTTP endpoint (backing the server-rendered UI and standard API clients) and as a schema-validated MCP tool. End-user agents interact with the running app through the same auth policies and invariants that govern human HTTP requests, with no duplicate wrapper layer.</p>
 <hr />
 <h2 id="4-scaling-to-massive-agent-written-codebases">4. Scaling to massive agent-written codebases</h2>
+<p class="status"><strong>v0.1 status: Partial.</strong> v0.1 has modules, one file per node, tiered views, blast-radius queries, and scoped checks, but no build cache, agent coordination, or cleanup checks.</p>
 <p>Because coding agents generate entities, actions, and screens far faster than human engineering teams, an agent-built application can reach hundreds of entities and thousands of screens in weeks. Both conventional file trees and naive single-file specifications collapse at that scale: flat manifests overflow context windows, global spec files cause merge conflicts between parallel agents, full test suites slow to a crawl, and dead code accumulates unchecked.</p>
 <p>Era treats massive-codebase manageability as a core architectural invariant. The goal is O(1) agent cost per change: the tokens and wall time required to modify a feature should depend on the size of the feature's dependency closure, not on the total size of the application.</p>
 <h3 id="41-bounded-modules-with-enforced-public-contracts">4.1 Bounded modules with enforced public contracts</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> Using another module's node without an export and an import is a check error, but modules can depend on each other in a cycle.</p>
 <p>The application graph is partitioned into explicit bounded modules (for example, <code>auth</code>, <code>billing</code>, <code>tasks</code>). Each module declares its public exports (entities, actions, events, and types) and its explicit imports from other modules. Reaching into another module's private internal nodes is a compile-time error, and the module dependency graph is checked to stay acyclic.</p>
 <h3 id="42-one-small-file-per-node-for-clean-git-merges">4.2 One small file per node for clean git merges</h3>
+<p class="status"><strong>v0.1 status: Built.</strong> Each node is its own JSON file, and two branches that add different actions to one module merge cleanly, although the <code>app.era</code> source that agents edit is a single file by default.</p>
 <p>Rather than storing the entire application in one monolithic <code>era.json</code> file, Era serializes the graph as one small canonical file per node under its owning module directory. Storing one node per file produces three practical benefits at scale: git diffs read as changes to named semantic nodes rather than noisy line offsets, standard git merges stay clean without custom merge drivers, and two agents editing different actions in the same module rarely touch the same file.</p>
 <h3 id="43-tiered-o1-progressive-manifest">4.3 Tiered O(1) progressive manifest</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> All three views work, but the root map is not constant in size: it measured 72, 171, and 666 tokens at 2, 5, and 20 modules in the scale benchmark.</p>
 <p>Context loading never scales linearly with repository size. An agent starting a task reads only the L0 Root Map (~200 to 400 tokens, even in a 500-entity or 10,000-node app), expands the L1 manifest of the single module it needs (~300 to 600 tokens), and requests a budgeted L2 dependency context pack for the target node:</p>
 <pre><code class="language-text"># L0 Root Map (stays ~250 tokens even in a 500-entity app)
 domains:
@@ -560,15 +579,20 @@ domains:
 $ era context tasks.create --budget 1200 --since rev:1201
 </code></pre>
 <h3 id="44-exact-blast-radius-queries-era-impact">4.4 Exact blast-radius queries (<code>era impact</code>)</h3>
+<p class="status"><strong>v0.1 status: Built.</strong> <code>era impact</code> lists every node that depends on the ones you name, and picks out the affected screens and acceptance criteria.</p>
 <p>Before changing a shared entity field, access policy, or exported action signature, an agent runs <code>era impact &lt;node&gt;</code>. Because every reference is a typed edge in the graph, the framework returns the exact downstream subgraph of affected modules, actions, screens, and acceptance criteria. Agents know the exact blast radius of a breaking change before making it, eliminating brittle repo-wide text searches.</p>
 <h3 id="45-incremental-subgraph-check-compile-and-verify">4.5 Incremental subgraph check, compile, and verify</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> <code>era check --since</code> and <code>era verify --since</code> cover only the affected nodes, but nodes are not content-addressed, results are not cached, and there is no compile step.</p>
 <p>Every node in Era is content-addressed by its normalized definition and its dependency hashes. When a change touches a node, type-checking, code generation, and headless proof-receipt verification execute only on the affected subgraph. Untouched modules are served from cache at zero wall-time cost and zero token cost.</p>
 <h3 id="46-per-worktree-isolation-and-parallel-agents">4.6 Per-worktree isolation and parallel agents</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> Each worktree has its own local database and <code>era verify</code> runs in memory, but agents cannot claim modules and stale writes are not rejected.</p>
 <p>Multiple coding agents can work concurrently on the same Era repository without colliding on global state. Each agent claims a module scope, submits revision-checked operations that reject stale writes if the target node moved, and runs verification against an isolated per-worktree SQLite database (building on the isolation pattern popularized by Wasp and OpenTide's task forks).</p>
 <h3 id="47-automated-growth-hygiene-and-dead-node-loops">4.7 Automated growth hygiene and dead-node loops</h3>
+<p class="status"><strong>v0.1 status: Planned.</strong> v0.1 has no hygiene checks.</p>
 <p>Agents frequently add new code without removing superseded paths. Era includes built-in structural hygiene checks that flag unreachable nodes, unused entity fields, duplicate actions sharing identical inputs, outputs, and effects, oversized modules exceeding a configurable node limit, and rules still enforced only in prose. Each hygiene finding carries a typed repair operation (merge, delete, or split) so a scheduled cleanup loop can keep large agent-written repositories compact over time.</p>
 <hr />
 <h2 id="5-native-software-factory-loops">5. Native software-factory loops</h2>
+<p class="status"><strong>v0.1 status: Partial.</strong> v0.1 has a basic loop that a person starts, with budgets, stop conditions, and rollback, but no triggers, trust gates, or human review.</p>
 <p>External automation tools such as Warp Factories, Claude Code routines, and Devin run coding loops outside the application, treating the repository as an opaque folder of files. Era makes the software-factory loop a first-class node declared inside the application graph, governed by the same checker, budgets, and proof receipts as application code.</p>
 <p>This design follows Lauren Tan (poteto)'s December 11, 2026 engineering stream with Matt Palmer ("Software factories, the future of engineering, and mindset"). Tan defines a factory plainly at 0:48:22:</p>
 <blockquote>
@@ -576,6 +600,7 @@ $ era context tasks.create --budget 1200 --since rev:1201
 </blockquote>
 <p>Her core warning is that quality must precede throughput. Wiring an automated trigger onto a low-trust loop produces "a thousand pull requests that are all crap" and burns tokens without shipping reliable software. The path to reliable automation is moving engineering rules out of prose (<code>AGENTS.md</code>, skills, human review comments) up into deterministic checks enforced by the codebase itself.</p>
 <h3 id="51-declared-loops">5.1 Declared loops</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> A loop node stores a module, budgets, stop conditions, and an agent command, and <code>era loop</code> has only <code>list</code> and <code>run</code>, which checks and verifies each turn without fuzzing.</p>
 <p>A loop node inside the Era graph declares its module scope, trigger, context pack, pluggable coding agent, verification ladder, merge gate, token and turn budgets, stop conditions, and rollback behavior:</p>
 <pre><code class="language-text">loop fix-tasks
   domain  tasks
@@ -591,19 +616,24 @@ $ era context tasks.create --budget 1200 --since rev:1201
 </code></pre>
 <p>The CLI drives loops with <code>era loop run</code>, <code>era loop replay</code>, and <code>era loop stats</code>. The verification ladder always executes cheap deterministic checks first (graph check, then incremental compile, then subgraph proof receipts, then schema-based property fuzzing) so expensive checks run only on candidates that pass cheaper gates.</p>
 <h3 id="52-shadow-mode-and-the-10-run-90-trust-gate">5.2 Shadow mode and the 10-run / 90% trust gate</h3>
+<p class="status"><strong>v0.1 status: Planned.</strong> v0.1 has no shadow mode, and <code>era loop run</code> edits the graph directly.</p>
 <p>Every newly declared loop starts in shadow mode. In shadow mode, the loop runs on triggers, generates patches, executes the full verification ladder, and logs an evidence bundle, yet applies nothing to the repository. Running <code>era loop enable</code> is rejected by the framework until the loop meets its configured trust bar: by default, at least 10 shadow runs with a 90% or higher pass rate. Automation must earn write access through measured reliability.</p>
 <h3 id="53-risk-based-human-gates">5.3 Risk-based human gates</h3>
+<p class="status"><strong>v0.1 status: Planned.</strong> v0.1 has no approval gates or review inbox.</p>
 <p>Not every change carries the same blast radius. Era attaches risk-based gates to loop outputs:</p>
 <ul>
 <li><strong>Auto-apply tier:</strong> Low-risk specification and pure handler fixes that pass all checks, proof receipts, and property tests apply automatically without blocking on a human.</li>
 <li><strong>Human-approval tier:</strong> Changes touching authentication policies, database entity schemas, or exported cross-module contracts always pause in a review inbox with an evidence bundle (semantic diff, proof receipts, fuzzing summary, and token cost).</li>
 </ul>
 <h3 id="54-stop-on-repeat-and-checkpoint-rollback">5.4 Stop-on-repeat and checkpoint rollback</h3>
+<p class="status"><strong>v0.1 status: Partial.</strong> Turn limits, token budgets, stop-on-repeat, and rollback work, but agent output that Era cannot parse ends the run without a rollback.</p>
 <p>Autonomous loops waste the most money when an agent gets stuck oscillating on the same error. Era enforces hard turn caps, hard token budgets, and a stop-on-repeat rule: if a loop hits the identical failure packet code and node twice (<code>same failure x2</code>), the runner halts immediately, rolls the graph back to the last passing checkpoint revision, and emits a compact review card explaining the blocker.</p>
 <h3 id="55-rule-enforcement-audit-era-pyramid">5.5 Rule enforcement audit (<code>era pyramid</code>)</h3>
+<p class="status"><strong>v0.1 status: Planned.</strong> v0.1 has no <code>era pyramid</code> command and does not track how rules are enforced.</p>
 <p>To operationalize Tan's rule-enforcement pyramid, Era tracks engineering rules in the graph alongside the layer that enforces each rule: prose, agent verification, deterministic check, or codebase design. Running <code>era pyramid</code> lists every rule still enforced only by prose, calculates the recurring token cost of injecting that prose into agent prompts, and suggests the deterministic check or schema constraint that can replace it.</p>
 <p>The audit also pushes repeated failures up the enforcement ladder. When a loop stops on the same failure packet twice under the stop-on-repeat rule or a human rejects the same change pattern twice in the gate inbox, Era drafts a deterministic check for that failure and queues it for human approval; once approved, it sweeps existing violations with <code>fix --apply</code>. Legacy anti-patterns get repaired once instead of being copied forward by future agents.</p>
 <h3 id="56-read-mostly-gardener-view-_eragarden">5.6 Read-mostly Gardener view (<code>/_era/garden</code>)</h3>
+<p class="status"><strong>v0.1 status: Planned.</strong> v0.1 does not serve <code>/_era/garden</code>.</p>
 <p>Humans remain on the loop without reading raw generated source files. Era serves a built-in read-mostly dashboard at <code>/_era/garden</code> displaying the L0 module map, check and proof-receipt health, the <code>era pyramid</code> prose-rule audit, active and shadow loop statistics, the token cost ledger, and the human gate inbox. Two projections are generated automatically from the graph with no extra authoring: a user-POV feature map derived from screens, routes, and acceptance criteria that lets agents resolve vague requests to exact node IDs, and auto-drawn screen and flow statecharts that give humans a faster review surface. The dashboard permits only governance writes: approving or rejecting gated changes and toggling loops.</p>
 <hr />
 <h2 id="6-public-benchmark-and-falsification-criteria">6. Public benchmark and falsification criteria</h2>
