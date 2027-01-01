@@ -132,7 +132,7 @@ FAIL tasks.wrong (0.1ms)
 <h2 id="what-a-receipt-does-not-prove">What a receipt does not prove</h2>
 <ul>
 <li>It only covers what you wrote. An app with no criteria fails <code>era verify</code>, because nothing was proven.</li>
-<li><code>view</code> steps check that a form exists. They do not fill it in or submit it, so they would not catch the <a href="../limitations.html#data">checkbox problem</a>.</li>
+<li><code>view</code> steps check that a form exists. They do not fill it in or submit it.</li>
 <li>Handlers run for real. If one calls another service, so does <code>era verify</code>.</li>
 <li>Nothing forces you to run it. <code>era build</code> only runs <code>era check</code>.</li>
 </ul>

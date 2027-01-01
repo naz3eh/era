@@ -48,9 +48,9 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <a class="toc-l2" href="handlers.html">Write a custom handler</a>
 <a class="toc-l2" href="compute.html">Use compute actions</a>
 <a class="toc-l2" href="policies.html" aria-current="page">Set role and owner policies</a>
-<a class="toc-l3" href="#give-owners-their-own-rows">Give owners their own rows</a>
-<a class="toc-l3" href="#give-admins-their-own-actions">Give admins their own actions</a>
-<a class="toc-l3" href="#do-not-add-a-second-read-policy-to-an-owner-entity">Do not add a second read policy to an owner entity</a>
+<a class="toc-l3" href="#write-the-policies">Write the policies</a>
+<a class="toc-l3" href="#make-one-action-different">Make one action different</a>
+<a class="toc-l3" href="#avoid-policies-that-cancel-out">Avoid policies that cancel out</a>
 <a class="toc-l3" href="#see-also">See also</a>
 <a class="toc-l2" href="http-errors.html">Return HTTP errors</a>
 <a class="toc-l2" href="fix.html">Fix errors with era fix --apply</a>
@@ -84,9 +84,9 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <a class="toc-l2" href="handlers.html">Write a custom handler</a>
 <a class="toc-l2" href="compute.html">Use compute actions</a>
 <a class="toc-l2" href="policies.html" aria-current="page">Set role and owner policies</a>
-<a class="toc-l3" href="#give-owners-their-own-rows">Give owners their own rows</a>
-<a class="toc-l3" href="#give-admins-their-own-actions">Give admins their own actions</a>
-<a class="toc-l3" href="#do-not-add-a-second-read-policy-to-an-owner-entity">Do not add a second read policy to an owner entity</a>
+<a class="toc-l3" href="#write-the-policies">Write the policies</a>
+<a class="toc-l3" href="#make-one-action-different">Make one action different</a>
+<a class="toc-l3" href="#avoid-policies-that-cancel-out">Avoid policies that cancel out</a>
 <a class="toc-l3" href="#see-also">See also</a>
 <a class="toc-l2" href="http-errors.html">Return HTTP errors</a>
 <a class="toc-l2" href="fix.html">Fix errors with era fix --apply</a>
@@ -114,11 +114,12 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <figure class="code"><pre tabindex="0"><code class="language-sh">era init docs-app
 cd docs-app
 </code></pre></figure>
-<h2 id="give-owners-their-own-rows">Give owners their own rows</h2>
+<h2 id="write-the-policies">Write the policies</h2>
 <p>Save this as <code>app.era</code>:</p>
 <figure class="code"><figcaption>app.era</figcaption><pre tabindex="0"><code class="language-era">domain docs
 entity user email:str! role:str=user
 entity doc title:str! owner:user | owner
+policy doc_admin on doc who=role:admin ops=read,list,delete
 
 action signup op=create entity=user route=/api/signup method=POST policy=any
 action list op=list entity=doc route=/api/docs method=GET
@@ -126,54 +127,63 @@ action create op=create entity=doc route=/api/docs method=POST
 action update op=update entity=doc route=/api/docs/update method=POST
 action delete op=delete entity=doc route=/api/docs/delete method=POST
 
-action listAll op=list entity=doc route=/api/admin/docs method=GET policy=role:admin
-action deleteAny op=delete entity=doc route=/api/admin/docs/delete method=POST policy=role:admin
-
 accept members: call signup email=&quot;a@x.com&quot; as a ; call signup email=&quot;b@x.com&quot; as b ;
   user $a ; call create title=&quot;A's plan&quot; as d ;
   user $b ; call create title=&quot;B's plan&quot; ; =&gt; list count 1 ;
   call update id=$d.id title=&quot;Changed&quot; =&gt; status 403 ;
-  call listAll =&gt; status 403
+  call delete id=$d.id =&gt; status 403
 accept members-then-admin: call signup email=&quot;root@x.com&quot; role=&quot;admin&quot; as r ; user $r ;
-  =&gt; listAll count 2 ; call deleteAny id=1 =&gt; status 200 ; =&gt; listAll count 1
+  =&gt; list count 2 ; call delete id=1 =&gt; status 200 ; =&gt; list count 1
 </code></pre></figure>
 <figure class="code"><pre tabindex="0"><code class="language-sh">era apply app.era
+era check
 era verify
 </code></pre></figure>
-<figure class="code"><figcaption>Output</figcaption><pre tabindex="0"><code class="language-text">applied 12 ops -&gt; rev 1
-PASS docs.members (2.2ms)
-PASS docs.members-then-admin (0.5ms)
-2/2 receipts pass verify=37.6ms
+<figure class="code"><figcaption>Output</figcaption><pre tabindex="0"><code class="language-text">applied 11 ops -&gt; rev 1
+ok 11 node(s) checked
+PASS docs.members (0.7ms)
+PASS docs.members-then-admin (0.1ms)
+2/2 receipts pass verify=6.0ms
 </code></pre></figure>
-<p><code>| owner</code> on the entity covers all five actions that have no policy of their own. It needs a field named <code>owner</code>. Era fills it in with the caller when a row is created.</p>
-<h2 id="give-admins-their-own-actions">Give admins their own actions</h2>
-<p><code>listAll</code> and <code>deleteAny</code> have <code>policy=role:admin</code>. <strong>A policy on an action fully replaces the entity's policies for that action.</strong> So admins get in, and owners do not. The caller's role is the <code>role</code> field on the <code>user</code> entity.</p>
-<p>Here anyone can sign up as an admin, because <code>signup</code> accepts any field. In v0.1 nothing else prevents it. See <a href="../limitations.html#security">Limitations</a>.</p>
-<h2 id="do-not-add-a-second-read-policy-to-an-owner-entity">Do not add a second read policy to an owner entity</h2>
-<p>It looks natural to add an admin policy to the entity instead. <strong>In v0.1 that exposes every row to every signed-in user.</strong> This version shows it:</p>
-<figure class="code"><figcaption>leak.era</figcaption><pre tabindex="0"><code class="language-era">domain docs
-policy doc_admin on doc who=role:admin ops=read,list
+<ul>
+<li><code>| owner</code> lets signed-in users create documents, and see and change only their own. It needs a field named <code>owner</code>, which Era fills in with the caller.</li>
+<li><code>doc_admin</code> lets admins read, list and delete every document. It does not list <code>update</code>, so admins can change only documents they own.</li>
+</ul>
+<p>Both groups use the same routes. A caller who is not an admin gets in only as an owner, so Era shows them only their own rows.</p>
+<p>The caller's role is the <code>role</code> field on the <code>user</code> entity. Here anyone can sign up as an admin, because <code>signup</code> accepts any field. In v0.1 nothing else prevents it. See <a href="../limitations.html#security">Limitations</a>.</p>
+<h2 id="make-one-action-different">Make one action different</h2>
+<p>A policy on an action fully replaces the entity's policies for that action. Use it when one action needs its own rule, such as a public feed of every document:</p>
+<figure class="code"><figcaption>feed.era</figcaption><pre tabindex="0"><code class="language-era">domain docs
+action feed op=list entity=doc route=/api/feed method=GET policy=any
+accept public-feed: call feed =&gt; status 200
 </code></pre></figure>
-<figure class="code"><figcaption>Exits with code 1</figcaption><pre tabindex="0"><code class="language-sh">era apply leak.era
+<figure class="code"><pre tabindex="0"><code class="language-sh">era apply feed.era
 era verify
 </code></pre></figure>
-<figure class="code"><figcaption>Output</figcaption><pre tabindex="0"><code class="language-text">applied 1 ops -&gt; rev 2
-FAIL docs.members (1.8ms)
-    step 6 expect: count=2 want=1 body={&quot;rows&quot;:[{&quot;id&quot;:1,&quot;title&quot;:&quot;A's plan&quot;,&quot;owner&quot;:1},{&quot;id&quot;:2,&quot;title&quot;:&quot;B's plan&quot;,&quot;owner&quot;:2}],&quot;count&quot;:2}
-PASS docs.members-then-admin (0.7ms)
-1/2 receipts pass verify=12.8ms
+<figure class="code"><figcaption>Output</figcaption><pre tabindex="0"><code class="language-text">applied 2 ops -&gt; rev 2
+PASS docs.members (0.7ms)
+PASS docs.members-then-admin (0.1ms)
+PASS docs.public-feed (0.4ms)
+3/3 receipts pass verify=6.5ms
 </code></pre></figure>
-<p>The second member now gets both documents instead of one. Era only filters rows by owner when every policy that applies is <code>owner</code>. Remove the policy to go back:</p>
-<figure class="code"><pre tabindex="0"><code class="language-sh">echo 'domain docs
-delete policy doc_admin' | era apply -
-era verify
+<h2 id="avoid-policies-that-cancel-out">Avoid policies that cancel out</h2>
+<p>One matching policy is enough to get in. So adding <code>who=auth</code> to an owner entity would let every signed-in user see every row, and the owner rule would do nothing. Era rejects that:</p>
+<figure class="code"><figcaption>mistake.era</figcaption><pre tabindex="0"><code class="language-era">domain docs
+policy doc_members on doc who=auth ops=list
+</code></pre></figure>
+<figure class="code"><figcaption>Exits with code 1</figcaption><pre tabindex="0"><code class="language-sh">era apply mistake.era
 </code></pre></figure>
 <figure class="code"><figcaption>Output</figcaption><pre tabindex="0"><code class="language-text">applied 1 ops -&gt; rev 3
-PASS docs.members (1.8ms)
-PASS docs.members-then-admin (0.3ms)
-2/2 receipts pass verify=11.8ms
+  E_POLICY_UNSAFE: who=role:admin on docs.doc list has no effect, because docs.doc_members allows who=auth
 </code></pre></figure>
-<p>Update and delete are safe to combine, because Era checks the row's owner for those.</p>
+<p>Remove the policy to go back:</p>
+<figure class="code"><pre tabindex="0"><code class="language-sh">echo 'domain docs
+delete policy doc_members' | era apply -
+era check
+</code></pre></figure>
+<figure class="code"><figcaption>Output</figcaption><pre tabindex="0"><code class="language-text">applied 1 ops -&gt; rev 4
+ok 13 node(s) checked
+</code></pre></figure>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><a href="../reference/policies.html">Policy rules</a></li>

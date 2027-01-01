@@ -158,11 +158,24 @@ curl -s localhost:3000/api/saleSize
 </code></pre></figure>
 <p>A parameter that is not a field of the source matches nothing, so you get no rows.</p>
 <h2 id="mind-who-can-see-the-numbers">Mind who can see the numbers</h2>
-<p>Compute reads every row, whoever owns it, and is public unless you add a policy. Put <code>policy=auth</code> or <code>policy=role:admin</code> on the action when the data is private.</p>
+<p>A compute action is public unless you add a policy, and with an entity as its source it reads every row, whoever owns it. Put <code>policy=role:admin</code> on the action when only admins should see the totals.</p>
+<p>To give each user totals over their own rows, use a list action as the source. It runs as the caller, so its owner filter still applies:</p>
+<figure class="code"><pre tabindex="0"><code class="language-era">domain shop
+entity user email:str!
+entity order item:str! qty:int! owner:user | owner
+action signup op=create entity=user policy=any
+action add op=create entity=order
+action list op=list entity=order
+action myTotals compute={&quot;source&quot;:&quot;list&quot;,&quot;aggregate&quot;:[{&quot;fn&quot;:&quot;sum&quot;,&quot;field&quot;:&quot;qty&quot;,&quot;as&quot;:&quot;units&quot;}]} policy=auth
+accept own-totals: call signup email=&quot;a@x.com&quot; as a ; call signup email=&quot;b@x.com&quot; as b ;
+  user $a ; call add item=&quot;pen&quot; qty=2 ; user $b ; call add item=&quot;pen&quot; qty=5 ;
+  =&gt; myTotals has units=5 ; user $a ; =&gt; myTotals has units=2
+</code></pre></figure>
+<p>With <code>&quot;source&quot;:&quot;order&quot;</code> and no policy, anyone could read those totals. <code>era check</code> reports that as <a href="../reference/errors.html#e_policy_unsafe"><code>E_POLICY_UNSAFE</code></a>.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><a href="../reference/compute.html">Compute reference</a></li>
-<li><a href="../limitations.html#features">Limitations</a>: no sorting, and no action sources.</li>
+<li><a href="../reference/policies.html">Policy rules</a></li>
 </ul>
 <nav class="page-nav" aria-label="Previous and next page"><a href="handlers.html">← Write a custom handler</a><a href="policies.html">Set role and owner policies →</a></nav>
     </article>

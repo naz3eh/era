@@ -32,10 +32,11 @@ Repeat from 3 until `era check` and `era verify` both exit 0.
 - To use another domain's node, that domain must export it and yours must import the domain.
 - Put `policy=` on every handler and compute action. Without one, anyone can call it.
 - A policy on an action replaces the entity's policies for that action.
-- Never put `who=owner` and another policy on the same entity for `read` or `list`. Every signed-in user would then see every row. Add a separate action with `policy=role:admin`.
+- To let admins see every row of an entity with `who=owner`, add `policy <name> on <entity> who=role:admin ops=read,list`. Owners still see only their own.
+- Fix every `E_POLICY_UNSAFE`. It means a rule has no effect, or that private rows may be public.
 - Test refusals too: `call tasks.list => status 403`.
 - Don't deploy v0.1 publicly. The server trusts the email a caller sends.
-- Use the CLI, not `era mcp`, whose graph tools ignore their arguments in v0.1.
+- `era mcp` offers map, domain, context, apply, check, impact and verify as tools, but not fix. `era_apply` does not edit `app.era`, so copy the edit there.
 
 ## Reference
 

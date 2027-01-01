@@ -145,13 +145,14 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <div class="table-wrap"><table>
 <thead><tr><th>Status</th><th>Code</th><th>When</th></tr></thead>
 <tbody>
+<tr><td>400</td><td><code>E_REQUIRED</code></td><td>A create or update leaves a required field blank, or gives it a bad number. <code>fields</code> lists them</td></tr>
 <tr><td>400</td><td><code>E_EMPTY_CREATE</code>, <code>E_EMPTY_UPDATE</code>, <code>E_UPDATE_ID</code>, <code>E_DELETE_ID</code></td><td>The input has no usable fields, or no <code>id</code></td></tr>
 <tr><td>403</td><td><code>E_POLICY_DENY</code></td><td>A policy refused the caller, signed in or not</td></tr>
 <tr><td>404</td><td><code>E_NOT_FOUND</code></td><td>No such route or row. Deleting a missing row instead returns <code>{&quot;deleted&quot;: 0}</code></td></tr>
 <tr><td>500</td><td><code>E_HANDLER</code>, <code>E_SERVER</code></td><td>Your handler threw, or Era failed</td></tr>
 </tbody></table></div>
 <h2 id="listing-rows">Listing rows</h2>
-<p><code>op=list</code> returns rows in <code>id</code> order. Any field works as an equality filter in the query, such as <code>?done=0</code>. <code>limit</code> sets the maximum, 100 by default. It applies before the owner filter.</p>
+<p><code>op=list</code> returns rows in <code>id</code> order. Any field works as an equality filter in the query, such as <code>?done=0</code>. <code>limit</code> sets the maximum, 100 by default. It counts only rows the caller may see.</p>
 <p><code>op=get</code> takes <code>id</code>. A route such as <code>/api/tasks/:id</code> also works.</p>
 <h2 id="example">Example</h2>
 <figure class="code"><pre tabindex="0"><code class="language-sh">era init http-app
@@ -181,7 +182,7 @@ post /delete '{&quot;id&quot;:1}'
 </code></pre></figure>
 <figure class="code"><figcaption>Output</figcaption><pre tabindex="0"><code class="language-text">{&quot;id&quot;:1,&quot;name&quot;:&quot;Lyon&quot;,&quot;country&quot;:&quot;fr&quot;} 201
 {&quot;id&quot;:2,&quot;name&quot;:&quot;Lima&quot;,&quot;country&quot;:&quot;pe&quot;} 201
-{&quot;error&quot;:&quot;E_EMPTY_CREATE&quot;,&quot;message&quot;:&quot;no fields supplied&quot;} 400
+{&quot;error&quot;:&quot;E_REQUIRED&quot;,&quot;message&quot;:&quot;app.create: missing or invalid required fields: name, country&quot;,&quot;fields&quot;:[&quot;name&quot;,&quot;country&quot;]} 400
 {&quot;rows&quot;:[{&quot;id&quot;:2,&quot;name&quot;:&quot;Lima&quot;,&quot;country&quot;:&quot;pe&quot;}],&quot;count&quot;:1} 200
 {&quot;id&quot;:1,&quot;name&quot;:&quot;Lyon&quot;,&quot;country&quot;:&quot;fr&quot;} 200
 {&quot;error&quot;:&quot;E_NOT_FOUND&quot;,&quot;id&quot;:&quot;9&quot;} 404

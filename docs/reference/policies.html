@@ -62,6 +62,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <a class="toc-l3" href="#where-a-policy-can-go">Where a policy can go</a>
 <a class="toc-l3" href="#rules">Rules</a>
 <a class="toc-l3" href="#what-owner-does">What owner does</a>
+<a class="toc-l3" href="#combinations-the-checker-rejects">Combinations the checker rejects</a>
 <a class="toc-l3" href="#rule-1-in-practice">Rule 1 in practice</a>
 <a class="toc-l2" href="compute.html">Compute</a>
 <a class="toc-l2" href="handler-ctx.html">Handler ctx</a>
@@ -99,6 +100,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <a class="toc-l3" href="#where-a-policy-can-go">Where a policy can go</a>
 <a class="toc-l3" href="#rules">Rules</a>
 <a class="toc-l3" href="#what-owner-does">What owner does</a>
+<a class="toc-l3" href="#combinations-the-checker-rejects">Combinations the checker rejects</a>
 <a class="toc-l3" href="#rule-1-in-practice">Rule 1 in practice</a>
 <a class="toc-l2" href="compute.html">Compute</a>
 <a class="toc-l2" href="handler-ctx.html">Handler ctx</a>
@@ -126,13 +128,13 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <h2 id="where-a-policy-can-go">Where a policy can go</h2>
 <ul>
 <li><strong>On an entity</strong>, as <code>| owner</code> at the end of the entity line or as a policy node: <code>policy p on post who=owner ops=read,update</code>.</li>
-<li><strong>On an action</strong>, as <code>policy=role:admin</code> on the action line or as a policy node whose target is the action.</li>
+<li><strong>On an action</strong>, as <code>policy=role:admin</code> or <code>policy=&lt;policy node&gt;</code> on the action line, or as a policy node whose target is the action.</li>
 </ul>
 <h2 id="rules">Rules</h2>
 <ol>
 <li><strong>An action's own policy fully replaces the entity's policies for that action.</strong> If an action has an inline policy or a policy node targets it, Era ignores every policy on the entity. <code>ops</code> does not matter for a policy that targets an action.</li>
 <li>Otherwise, the entity policies that list the action's operation apply. <code>op=get</code> needs <code>read</code>, and the others need their own name.</li>
-<li>If several policies apply, one that allows the caller is enough.</li>
+<li>If several policies apply, one that allows the caller is enough. A caller who gets in only as <code>owner</code> sees only their own rows.</li>
 <li>If no policy applies, reads are public and writes are refused. <code>op=create</code>, <code>update</code> and <code>delete</code> count as writes.</li>
 <li><strong>Handler and compute actions count as reads.</strong> Without a policy they are public, even on a POST route.</li>
 </ol>
@@ -141,13 +143,23 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <div class="table-wrap"><table>
 <thead><tr><th>Action</th><th>Effect of <code>owner</code></th></tr></thead>
 <tbody>
-<tr><td><code>list</code></td><td>Returns only the caller's rows, if every policy that applies is <code>owner</code></td></tr>
-<tr><td><code>get</code></td><td>Refuses a row the caller does not own, if every policy that applies is <code>owner</code></td></tr>
+<tr><td><code>list</code></td><td>Returns only the caller's rows, unless another policy also allows them</td></tr>
+<tr><td><code>get</code></td><td>Refuses a row the caller does not own, unless another policy also allows them</td></tr>
 <tr><td><code>create</code></td><td>Sets <code>owner</code> to the caller. Refuses a different <code>owner</code></td></tr>
 <tr><td><code>update</code>, <code>delete</code></td><td>Refuses a row the caller does not own. An owner can give a row away by updating <code>owner</code></td></tr>
-<tr><td>Handler, compute</td><td>Requires a signed-in caller, and nothing more. Rows are not filtered</td></tr>
+<tr><td>Handler, compute</td><td>Cannot filter rows, so <code>era check</code> rejects it</td></tr>
 </tbody></table></div>
-<p><strong>Never combine <code>owner</code> with another policy for <code>read</code> or <code>list</code>.</strong> The owner filter turns off, and every signed-in caller sees every row. <a href="../guides/policies.html#do-not-add-a-second-read-policy-to-an-owner-entity">Set role and owner policies</a> shows the problem and the alternative.</p>
+<p>So <code>who=owner</code> with <code>who=role:admin</code> gives owners their own rows and admins all rows. See <a href="../guides/policies.html">Set role and owner policies</a>.</p>
+<h2 id="combinations-the-checker-rejects">Combinations the checker rejects</h2>
+<p><code>era check</code> reports <code>E_POLICY_UNSAFE</code> when it cannot show that a combination is safe:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Combination</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code>any</code> or <code>auth</code> next to a narrower policy, for the same operation</td><td>One policy is enough to get in, so the narrower one has no effect</td></tr>
+<tr><td><code>owner</code> on a handler or compute action</td><td>Era cannot filter the rows they return</td></tr>
+<tr><td>A compute action with no policy, over an entity that not everyone may read</td><td>The action is public, and skips the entity's policies</td></tr>
+</tbody></table></div>
+<p>If a compute action over private rows really should be public, say so with <code>policy=any</code>. The checker does not look inside handlers: one with no policy is public, whatever it reads.</p>
 <h2 id="rule-1-in-practice">Rule 1 in practice</h2>
 <p>Posts belong to their owners, the feed is public, and only admins delete:</p>
 <figure class="code"><pre tabindex="0"><code class="language-sh">era init policy-app

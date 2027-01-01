@@ -294,8 +294,8 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <h2 id="era-mcp">era mcp</h2>
 <figure class="code"><pre tabindex="0"><code class="language-text">era mcp
 </code></pre></figure>
-<p>Starts an MCP server on stdin and stdout. In v0.1 the graph tools ignore the arguments sent to them, so use the CLI instead. See <a href="../limitations.html#mcp">limitations</a>.</p>
-<figure class="code"><pre tabindex="0"><code class="language-sh">echo '{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;ping&quot;}' | era mcp --root examples/todo
+<p>Starts an MCP server on stdin and stdout. It offers <code>era_map</code>, <code>era_domain</code>, <code>era_context</code>, <code>era_apply</code>, <code>era_check</code>, <code>era_impact</code> and <code>era_verify</code>, which work like the commands, and one tool per action in the app. <code>era_apply</code> takes the edit as text in <code>source</code>. A tool that fails sets <code>isError</code>. See <a href="../limitations.html#mcp">limitations</a>.</p>
+<figure class="code"><pre tabindex="0"><code class="language-sh">echo '{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;era_domain&quot;,&quot;arguments&quot;:{&quot;domain&quot;:&quot;auth&quot;}}}' | era mcp --root examples/todo
 </code></pre></figure>
 <h2 id="era-loop">era loop</h2>
 <figure class="code"><pre tabindex="0"><code class="language-text">era loop list | run [--domain D] [--budget N] [--turns N] [--agent-cmd CMD] [--dry-run]

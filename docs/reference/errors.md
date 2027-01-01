@@ -57,6 +57,7 @@ action create op=create entity=note route=/notes method=POST
 | [`E_POLICY_TARGET`](#e_policy_target) | check | No |
 | [`E_POLICY_OWNER_FIELD`](#e_policy_owner_field) | check | No |
 | [`E_POLICY_REF`](#e_policy_ref) | check | No |
+| [`E_POLICY_UNSAFE`](#e_policy_unsafe) | check | No |
 | [`E_ACTION_MODE`](#e_action_mode) | check | Yes, in most cases |
 | [`E_ACTION_OP`](#e_action_op) | check | No |
 | [`E_ACTION_ENTITY`](#e_action_entity) | check | No |
@@ -80,6 +81,7 @@ action create op=create entity=note route=/notes method=POST
 | [`E_HANDLER_EFFECT`](#e_handler_effect) | check | No |
 | [`E_POLICY_DENY`](#e_policy_deny) | running app | Not applicable |
 | [`E_NOT_FOUND`](#e_not_found) | running app | Not applicable |
+| [`E_REQUIRED`](#e_required) | running app | Not applicable |
 | [`E_EMPTY_CREATE`](#e_empty_create) | running app | Not applicable |
 | [`E_UPDATE_ID`](#e_update_id) | running app | Not applicable |
 | [`E_EMPTY_UPDATE`](#e_empty_update) | running app | Not applicable |
@@ -204,7 +206,7 @@ E_SLICE_DELETE: bad kind "table"
 
 ### E_PATCH_FORMAT
 
-JSON Patch input must be an array.
+JSON Patch input must be an array, and `add` and `replace` need an object in `value`.
 
 **Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
 
@@ -218,7 +220,7 @@ E_PATCH_FORMAT: JSON Patch must be an array of ops
 
 ### E_PATCH_OP
 
-Only `add`, `replace` and `remove` are supported.
+Only `add`, `replace` and `remove` are supported. A domain cannot be removed.
 
 **Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
 
@@ -275,7 +277,7 @@ E_COMMENT_PROSE: app.memo: unenforced comment prose fields rejected: .note
 
 ### E_NODE_MISSING
 
-A `delete` or `remove` names a node that does not exist. Applying a file that contains `delete` a second time also causes this.
+A `delete` or `remove` names a node that does not exist, or that is a different kind. Applying a file that contains `delete` a second time also causes this.
 
 **Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
 
@@ -571,7 +573,7 @@ E_POLICY_OWNER_FIELD app.p: who=owner but app.note has no "owner" field | ce="ow
 
 ### E_POLICY_REF
 
-An action's `policy=` is neither a built-in `who` value nor an existing node. Use `any`, `auth`, `owner` or `role:<name>`.
+An action's `policy=` is neither a built-in `who` value nor a policy node. Use `any`, `auth`, `owner`, `role:<name>` or the name of a policy.
 
 **Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
 
@@ -580,7 +582,21 @@ action mine op=list entity=note route=/mine policy=members
 ```
 
 ```text
-E_POLICY_REF app.mine: policy ref "members" unresolved | ce="members"
+E_POLICY_REF app.mine: policy ref "members" unresolved | ce="members" | fix: use any|auth|owner|role:<name> or a policy node
+```
+
+### E_POLICY_UNSAFE
+
+Era cannot show that these policies are safe together. Either one policy makes another pointless, or `who=owner` is on a handler or compute action, or a public compute action reads private rows. See [the combinations](policies.md#combinations-the-checker-rejects).
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+policy members on note who=auth ops=list
+```
+
+```text
+E_POLICY_UNSAFE app.members: who=auth on app.note list has no effect, because app.note_policy allows who=any | ce=["any","auth"] | fix: keep one of the two, or split their ops
 ```
 
 ### E_ACTION_MODE
@@ -669,7 +685,7 @@ E_ROUTE_CLASH app.list: GET action route /notes collides with screen app.notes |
 
 ### E_COMPUTE_SOURCE
 
-A compute source must be an entity or an action. Use an entity: in v0.1 an action source passes the check but fails when called.
+A compute source must be an entity, or a list or compute action. Sources cannot form a loop.
 
 **Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
 
@@ -679,7 +695,7 @@ action totals compute={"source":"home"} route=/totals
 ```
 
 ```text
-E_COMPUTE_SOURCE app.totals: compute source app.home is screen | ce="home"
+E_COMPUTE_SOURCE app.totals: compute source app.home is screen | ce="home" | fix: use an entity, or a list or compute action
 ```
 
 ### E_SCREEN_ROUTE
@@ -907,11 +923,26 @@ No route matches, or no row has that `id`. For a missing row the body has `id` i
 {"error":"E_NOT_FOUND","path":"/nowhere"}
 ```
 
-### E_EMPTY_CREATE
+### E_REQUIRED
 
-A create request has none of the entity's fields. A body that is not valid JSON also causes this.
+A create or update leaves a required field empty, or gives it a number that cannot be read. `fields` lists them. A body that is not valid JSON counts as empty.
 
 **Raised by:** a running app, with status 400. **Repaired by `fix --apply`:** not applicable.
+
+```json
+{"error":"E_REQUIRED","message":"app.create: missing or invalid required field: title","fields":["title"]}
+```
+
+### E_EMPTY_CREATE
+
+A create request has none of the entity's fields, and none of them is required.
+
+**Raised by:** a running app, with status 400. **Repaired by `fix --apply`:** not applicable.
+
+```era bad
+entity tag label:str | any
+action addTag op=create entity=tag route=/tags method=POST
+```
 
 ```json
 {"error":"E_EMPTY_CREATE","message":"no fields supplied"}

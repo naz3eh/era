@@ -25,10 +25,10 @@ A table. Every entity also gets an integer `id`.
 | :--- | :--- |
 | `fields[].name` | Field name. `id` is reserved |
 | `fields[].type` | `str`, `text`, `date`, `int`, `float`, `bool`, or the name of an entity |
-| `fields[].required` | Written `!`. Marks form inputs only |
+| `fields[].required` | Written `!`. A create or update that leaves it blank gets a 400 with [`E_REQUIRED`](errors.md#e_required) |
 | `fields[].default` | Written `=value`. Used when a create leaves the field out |
 
-- `str`, `text` and `date` are all stored as text. `bool` is stored and returned as 0 or 1.
+- `str`, `text` and `date` are all stored as text. `bool` is stored and returned as 0 or 1, and `true`, `"true"`, `"on"` and 1 all count as 1.
 - A field with an entity type, such as `owner:user`, stores that row's `id`.
 - A field named `owner` has a special meaning in [policies](policies.md).
 - An entity named `user` is where Era looks up [the caller](http.md#who-is-calling). Have only one in the app.
@@ -59,7 +59,7 @@ Something a caller can do. It needs exactly one of `op`, `handler` or `compute`.
 | `compute` | A JSON object. See [Compute](compute.md) |
 | `route` | HTTP path. Use `:name` for a parameter. Without a route, the action can still be used by screens, handlers, criteria and MCP |
 | `method` | `GET` or `POST`. By default, `POST` for `create`, `update` and `delete`, and `GET` for everything else, including handlers |
-| `policy` | An inline `who` value |
+| `policy` | An inline `who` value, or the name of a policy node |
 | `input` | Parameter names and types, shown to MCP clients. JSON Patch only |
 
 ## screen
@@ -79,7 +79,7 @@ A server-rendered page.
 | `detail <action>` | The fields of one row. The action is called without input |
 | `form <name> action=<action> fields=a:str!,b:int submit="Save"` | A form that sends to the action's route |
 
-Input types follow the field type: `int` and `float` give a number input, and `bool` gives a checkbox. Ticked checkboxes are [stored as 0](../limitations.md#data) in v0.1. Submitting a form shows the action's JSON response.
+Input types follow the field type: `int` and `float` give a number input, and `bool` gives a checkbox. An unticked checkbox is saved as 0. Submitting a form shows the action's JSON response.
 
 ## accept
 

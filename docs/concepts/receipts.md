@@ -35,7 +35,7 @@ Criteria run in name order and share the database.
 ## What a receipt does not prove
 
 - It only covers what you wrote. An app with no criteria fails `era verify`, because nothing was proven.
-- `view` steps check that a form exists. They do not fill it in or submit it, so they would not catch the [checkbox problem](../limitations.md#data).
+- `view` steps check that a form exists. They do not fill it in or submit it.
 - Handlers run for real. If one calls another service, so does `era verify`.
 - Nothing forces you to run it. `era build` only runs `era check`.
 

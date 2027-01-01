@@ -198,25 +198,22 @@ If `era check` reports an error, run [`era fix --apply`](https://era.naz3eh.com/
 
 - **The server trusts the caller's email.** Identity comes from the `x-user-email` header or the `?as=` parameter, and nothing verifies it. There are no sessions or tokens.
 - **The examples store passwords as plain text,** and their signup response includes the password. Their public signup also accepts a `role`, so anyone can sign up as an admin.
-- **Combining an owner policy with another policy exposes every row.** If `list` or `read` on an entity has `who=owner` and also `who=role:admin`, every signed-in user can read every row. Use a [separate admin action](https://era.naz3eh.com/docs/guides/policies.md) instead.
-- **Compute actions ignore row ownership.** They read every row of the source entity. Without a policy, anyone can call them.
+- **Compute over an entity reads every row,** whoever owns it. `era check` reports `E_POLICY_UNSAFE` if that would make private rows public, but a `policy=` you add yourself is taken at its word. To keep each caller to their own rows, [use a list action as the source](https://era.naz3eh.com/docs/guides/compute.md#mind-who-can-see-the-numbers).
 - **Handler actions are public unless you add a policy,** even for POST.
 - **Forms have no CSRF protection,** and the server has no rate limits.
 
 ## Data
 
-- **Required fields are not enforced.** `title:str!` marks the form input as required, but the API accepts a create without it and stores null.
-- **Types are converted, not validated.** A bad number becomes null, and `date` accepts any text.
-- **Send booleans as `true`, `false`, `1` or `0` in JSON.** The text `"true"` is stored as 0. HTML checkboxes send the text `on`, so a ticked checkbox in an Era form is also stored as 0.
-- **Lists return at most 100 rows by default.** The limit applies before the owner filter, so an owner can miss rows in a larger table. Pass a higher `limit`.
+- **Types are converted, not validated.** A bad number becomes null unless the field is required, and `date` accepts any text.
+- **Lists return at most 100 rows by default.** Pass a higher `limit` to get more. There is no paging.
 - **Schema changes only add.** New fields become new columns. Renaming or removing a field leaves the old column behind.
 
 ## MCP
 
-Use the CLI. MCP is not ready for coding agents in v0.1:
-
-- `era mcp` lists tools for reading and editing the graph, but ignores the arguments sent to them. `era_apply`, for example, reports success and changes nothing.
-- `POST /mcp` on a served app does run the app's actions. It trusts the caller the same way the HTTP API does, and the live benchmarks did not test it.
+- **`era mcp` keeps the handler code it loaded first.** Its app action tools run that version until you restart it. `era_verify` always runs the current code.
+- **It has no tool for `era fix --apply`.** Use the CLI for that.
+- **`era_apply` changes the graph, not `app.era`.** Copy the edit into the file yourself, or the next `era apply app.era` may undo it.
+- No live benchmark has tested an agent working through MCP. The published results used the CLI.
 
 ## Repairs
 
@@ -225,7 +222,6 @@ Use the CLI. MCP is not ready for coding agents in v0.1:
 
 ## Features
 
-- **A compute action cannot use another action as its source.** `era check` accepts it, but calling it fails. Use an entity.
 - **Compute cannot sort.**
 - **Declared handler inputs, outputs and effects are not enforced** when the handler runs.
 - **`era serve` does not reload.** Restart it after changing the graph or a handler.
@@ -276,7 +272,7 @@ What each line does:
 - `screen` adds a page with a list and a form.
 - `accept` is the test. It checks that a second user cannot see the first user's note.
 
-A field is only marked as required in forms. The API [does not enforce it](https://era.naz3eh.com/docs/limitations.md#data).
+The API refuses a note without a title with status 400.
 
 ## Apply and verify
 
@@ -482,12 +478,29 @@ A parameter that is not a field of the source matches nothing, so you get no row
 
 ## Mind who can see the numbers
 
-Compute reads every row, whoever owns it, and is public unless you add a policy. Put `policy=auth` or `policy=role:admin` on the action when the data is private.
+A compute action is public unless you add a policy, and with an entity as its source it reads every row, whoever owns it. Put `policy=role:admin` on the action when only admins should see the totals.
+
+To give each user totals over their own rows, use a list action as the source. It runs as the caller, so its owner filter still applies:
+
+```era
+domain shop
+entity user email:str!
+entity order item:str! qty:int! owner:user | owner
+action signup op=create entity=user policy=any
+action add op=create entity=order
+action list op=list entity=order
+action myTotals compute={"source":"list","aggregate":[{"fn":"sum","field":"qty","as":"units"}]} policy=auth
+accept own-totals: call signup email="a@x.com" as a ; call signup email="b@x.com" as b ;
+  user $a ; call add item="pen" qty=2 ; user $b ; call add item="pen" qty=5 ;
+  => myTotals has units=5 ; user $a ; => myTotals has units=2
+```
+
+With `"source":"order"` and no policy, anyone could read those totals. `era check` reports that as [`E_POLICY_UNSAFE`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_unsafe).
 
 ## See also
 
 - [Compute reference](https://era.naz3eh.com/docs/reference/compute.md)
-- [Limitations](https://era.naz3eh.com/docs/limitations.md#features): no sorting, and no action sources.
+- [Policy rules](https://era.naz3eh.com/docs/reference/policies.md)
 
 ---
 
@@ -502,7 +515,7 @@ era init docs-app
 cd docs-app
 ```
 
-## Give owners their own rows
+## Write the policies
 
 Save this as `app.era`:
 
@@ -510,6 +523,7 @@ Save this as `app.era`:
 domain docs
 entity user email:str! role:str=user
 entity doc title:str! owner:user | owner
+policy doc_admin on doc who=role:admin ops=read,list,delete
 
 action signup op=create entity=user route=/api/signup method=POST policy=any
 action list op=list entity=doc route=/api/docs method=GET
@@ -517,76 +531,89 @@ action create op=create entity=doc route=/api/docs method=POST
 action update op=update entity=doc route=/api/docs/update method=POST
 action delete op=delete entity=doc route=/api/docs/delete method=POST
 
-action listAll op=list entity=doc route=/api/admin/docs method=GET policy=role:admin
-action deleteAny op=delete entity=doc route=/api/admin/docs/delete method=POST policy=role:admin
-
 accept members: call signup email="a@x.com" as a ; call signup email="b@x.com" as b ;
   user $a ; call create title="A's plan" as d ;
   user $b ; call create title="B's plan" ; => list count 1 ;
   call update id=$d.id title="Changed" => status 403 ;
-  call listAll => status 403
+  call delete id=$d.id => status 403
 accept members-then-admin: call signup email="root@x.com" role="admin" as r ; user $r ;
-  => listAll count 2 ; call deleteAny id=1 => status 200 ; => listAll count 1
+  => list count 2 ; call delete id=1 => status 200 ; => list count 1
 ```
 
 ```sh
 era apply app.era
+era check
 era verify
 ```
 
 ```text output
-applied 12 ops -> rev 1
-PASS docs.members (2.2ms)
-PASS docs.members-then-admin (0.5ms)
-2/2 receipts pass verify=37.6ms
+applied 11 ops -> rev 1
+ok 11 node(s) checked
+PASS docs.members (0.7ms)
+PASS docs.members-then-admin (0.1ms)
+2/2 receipts pass verify=6.0ms
 ```
 
-`| owner` on the entity covers all five actions that have no policy of their own. It needs a field named `owner`. Era fills it in with the caller when a row is created.
+- `| owner` lets signed-in users create documents, and see and change only their own. It needs a field named `owner`, which Era fills in with the caller.
+- `doc_admin` lets admins read, list and delete every document. It does not list `update`, so admins can change only documents they own.
 
-## Give admins their own actions
+Both groups use the same routes. A caller who is not an admin gets in only as an owner, so Era shows them only their own rows.
 
-`listAll` and `deleteAny` have `policy=role:admin`. **A policy on an action fully replaces the entity's policies for that action.** So admins get in, and owners do not. The caller's role is the `role` field on the `user` entity.
+The caller's role is the `role` field on the `user` entity. Here anyone can sign up as an admin, because `signup` accepts any field. In v0.1 nothing else prevents it. See [Limitations](https://era.naz3eh.com/docs/limitations.md#security).
 
-Here anyone can sign up as an admin, because `signup` accepts any field. In v0.1 nothing else prevents it. See [Limitations](https://era.naz3eh.com/docs/limitations.md#security).
+## Make one action different
 
-## Do not add a second read policy to an owner entity
+A policy on an action fully replaces the entity's policies for that action. Use it when one action needs its own rule, such as a public feed of every document:
 
-It looks natural to add an admin policy to the entity instead. **In v0.1 that exposes every row to every signed-in user.** This version shows it:
-
-```era title="leak.era"
+```era title="feed.era"
 domain docs
-policy doc_admin on doc who=role:admin ops=read,list
+action feed op=list entity=doc route=/api/feed method=GET policy=any
+accept public-feed: call feed => status 200
+```
+
+```sh
+era apply feed.era
+era verify
+```
+
+```text output
+applied 2 ops -> rev 2
+PASS docs.members (0.7ms)
+PASS docs.members-then-admin (0.1ms)
+PASS docs.public-feed (0.4ms)
+3/3 receipts pass verify=6.5ms
+```
+
+## Avoid policies that cancel out
+
+One matching policy is enough to get in. So adding `who=auth` to an owner entity would let every signed-in user see every row, and the owner rule would do nothing. Era rejects that:
+
+```era title="mistake.era"
+domain docs
+policy doc_members on doc who=auth ops=list
 ```
 
 ```sh exit=1
-era apply leak.era
-era verify
-```
-
-```text output
-applied 1 ops -> rev 2
-FAIL docs.members (1.8ms)
-    step 6 expect: count=2 want=1 body={"rows":[{"id":1,"title":"A's plan","owner":1},{"id":2,"title":"B's plan","owner":2}],"count":2}
-PASS docs.members-then-admin (0.7ms)
-1/2 receipts pass verify=12.8ms
-```
-
-The second member now gets both documents instead of one. Era only filters rows by owner when every policy that applies is `owner`. Remove the policy to go back:
-
-```sh
-echo 'domain docs
-delete policy doc_admin' | era apply -
-era verify
+era apply mistake.era
 ```
 
 ```text output
 applied 1 ops -> rev 3
-PASS docs.members (1.8ms)
-PASS docs.members-then-admin (0.3ms)
-2/2 receipts pass verify=11.8ms
+  E_POLICY_UNSAFE: who=role:admin on docs.doc list has no effect, because docs.doc_members allows who=auth
 ```
 
-Update and delete are safe to combine, because Era checks the row's owner for those.
+Remove the policy to go back:
+
+```sh
+echo 'domain docs
+delete policy doc_members' | era apply -
+era check
+```
+
+```text output
+applied 1 ops -> rev 4
+ok 13 node(s) checked
+```
 
 ## See also
 
@@ -1226,10 +1253,10 @@ era serve --root examples/todo --port 3000
 era mcp
 ```
 
-Starts an MCP server on stdin and stdout. In v0.1 the graph tools ignore the arguments sent to them, so use the CLI instead. See [limitations](https://era.naz3eh.com/docs/limitations.md#mcp).
+Starts an MCP server on stdin and stdout. It offers `era_map`, `era_domain`, `era_context`, `era_apply`, `era_check`, `era_impact` and `era_verify`, which work like the commands, and one tool per action in the app. `era_apply` takes the edit as text in `source`. A tool that fails sets `isError`. See [limitations](https://era.naz3eh.com/docs/limitations.md#mcp).
 
 ```sh
-echo '{"jsonrpc":"2.0","id":1,"method":"ping"}' | era mcp --root examples/todo
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"era_domain","arguments":{"domain":"auth"}}}' | era mcp --root examples/todo
 ```
 
 ## era loop
@@ -1476,10 +1503,10 @@ A table. Every entity also gets an integer `id`.
 | :--- | :--- |
 | `fields[].name` | Field name. `id` is reserved |
 | `fields[].type` | `str`, `text`, `date`, `int`, `float`, `bool`, or the name of an entity |
-| `fields[].required` | Written `!`. Marks form inputs only |
+| `fields[].required` | Written `!`. A create or update that leaves it blank gets a 400 with [`E_REQUIRED`](https://era.naz3eh.com/docs/reference/errors.md#e_required) |
 | `fields[].default` | Written `=value`. Used when a create leaves the field out |
 
-- `str`, `text` and `date` are all stored as text. `bool` is stored and returned as 0 or 1.
+- `str`, `text` and `date` are all stored as text. `bool` is stored and returned as 0 or 1, and `true`, `"true"`, `"on"` and 1 all count as 1.
 - A field with an entity type, such as `owner:user`, stores that row's `id`.
 - A field named `owner` has a special meaning in [policies](https://era.naz3eh.com/docs/reference/policies.md).
 - An entity named `user` is where Era looks up [the caller](https://era.naz3eh.com/docs/reference/http.md#who-is-calling). Have only one in the app.
@@ -1510,7 +1537,7 @@ Something a caller can do. It needs exactly one of `op`, `handler` or `compute`.
 | `compute` | A JSON object. See [Compute](https://era.naz3eh.com/docs/reference/compute.md) |
 | `route` | HTTP path. Use `:name` for a parameter. Without a route, the action can still be used by screens, handlers, criteria and MCP |
 | `method` | `GET` or `POST`. By default, `POST` for `create`, `update` and `delete`, and `GET` for everything else, including handlers |
-| `policy` | An inline `who` value |
+| `policy` | An inline `who` value, or the name of a policy node |
 | `input` | Parameter names and types, shown to MCP clients. JSON Patch only |
 
 ## screen
@@ -1530,7 +1557,7 @@ A server-rendered page.
 | `detail <action>` | The fields of one row. The action is called without input |
 | `form <name> action=<action> fields=a:str!,b:int submit="Save"` | A form that sends to the action's route |
 
-Input types follow the field type: `int` and `float` give a number input, and `bool` gives a checkbox. Ticked checkboxes are [stored as 0](https://era.naz3eh.com/docs/limitations.md#data) in v0.1. Submitting a form shows the action's JSON response.
+Input types follow the field type: `int` and `float` give a number input, and `bool` gives a checkbox. An unticked checkbox is saved as 0. Submitting a form shows the action's JSON response.
 
 ## accept
 
@@ -1580,13 +1607,13 @@ A policy says who may run an action. Era evaluates policies each time an action 
 ## Where a policy can go
 
 - **On an entity**, as `| owner` at the end of the entity line or as a policy node: `policy p on post who=owner ops=read,update`.
-- **On an action**, as `policy=role:admin` on the action line or as a policy node whose target is the action.
+- **On an action**, as `policy=role:admin` or `policy=<policy node>` on the action line, or as a policy node whose target is the action.
 
 ## Rules
 
 1. **An action's own policy fully replaces the entity's policies for that action.** If an action has an inline policy or a policy node targets it, Era ignores every policy on the entity. `ops` does not matter for a policy that targets an action.
 2. Otherwise, the entity policies that list the action's operation apply. `op=get` needs `read`, and the others need their own name.
-3. If several policies apply, one that allows the caller is enough.
+3. If several policies apply, one that allows the caller is enough. A caller who gets in only as `owner` sees only their own rows.
 4. If no policy applies, reads are public and writes are refused. `op=create`, `update` and `delete` count as writes.
 5. **Handler and compute actions count as reads.** Without a policy they are public, even on a POST route.
 
@@ -1596,13 +1623,25 @@ A refused call returns status 403 with the code `E_POLICY_DENY`. Era does not us
 
 | Action | Effect of `owner` |
 | :--- | :--- |
-| `list` | Returns only the caller's rows, if every policy that applies is `owner` |
-| `get` | Refuses a row the caller does not own, if every policy that applies is `owner` |
+| `list` | Returns only the caller's rows, unless another policy also allows them |
+| `get` | Refuses a row the caller does not own, unless another policy also allows them |
 | `create` | Sets `owner` to the caller. Refuses a different `owner` |
 | `update`, `delete` | Refuses a row the caller does not own. An owner can give a row away by updating `owner` |
-| Handler, compute | Requires a signed-in caller, and nothing more. Rows are not filtered |
+| Handler, compute | Cannot filter rows, so `era check` rejects it |
 
-**Never combine `owner` with another policy for `read` or `list`.** The owner filter turns off, and every signed-in caller sees every row. [Set role and owner policies](https://era.naz3eh.com/docs/guides/policies.md#do-not-add-a-second-read-policy-to-an-owner-entity) shows the problem and the alternative.
+So `who=owner` with `who=role:admin` gives owners their own rows and admins all rows. See [Set role and owner policies](https://era.naz3eh.com/docs/guides/policies.md).
+
+## Combinations the checker rejects
+
+`era check` reports `E_POLICY_UNSAFE` when it cannot show that a combination is safe:
+
+| Combination | Why |
+| :--- | :--- |
+| `any` or `auth` next to a narrower policy, for the same operation | One policy is enough to get in, so the narrower one has no effect |
+| `owner` on a handler or compute action | Era cannot filter the rows they return |
+| A compute action with no policy, over an entity that not everyone may read | The action is public, and skips the entity's policies |
+
+If a compute action over private rows really should be public, say so with `policy=any`. The checker does not look inside handlers: one with no policy is public, whatever it reads.
 
 ## Rule 1 in practice
 
@@ -1654,7 +1693,7 @@ The owner cannot delete their own post, because `policy=role:admin` replaced the
 
 | Field | Meaning |
 | :--- | :--- |
-| `source` | The entity to read |
+| `source` | An entity, or a list or compute action |
 | `filter` | Keeps rows where each field equals the value |
 | `groupBy` | One field. Returns one row per distinct value |
 | `aggregate` | List of `{"fn", "field", "as"}`. `as` names the result |
@@ -1669,7 +1708,7 @@ The owner cannot delete their own post, because `policy=role:admin` replaced the
 
 ## Order of steps
 
-1. Read every row of the source, in `id` order.
+1. Read every row of the source. An entity's rows come in `id` order, whoever owns them. An action runs as the same caller with its own policies, so an owner-filtered list stays filtered. The default limit of 100 does not apply.
 2. Apply `filter` and the caller's inputs. Each input, such as a query parameter, is an equality filter. It overrides a `filter` value for the same field, so `filter` is not a security boundary. `id` is ignored.
 3. Group and aggregate. Rows then contain only the `groupBy` field and the `as` names.
 4. Apply `limit`.
@@ -1709,9 +1748,8 @@ PASS shop.open-orders (0.8ms)
 
 ## Limits in v0.1
 
-- `source` must be an entity. An action passes `era check` but fails with status 500 when called.
 - Era reads the whole table on every call.
-- Row ownership is ignored, and the action is public unless it has a policy. See [Policies](https://era.naz3eh.com/docs/reference/policies.md#what-owner-does).
+- With an entity as its source, the action ignores row ownership. It is public unless it has a policy. See [Policies](https://era.naz3eh.com/docs/reference/policies.md#what-owner-does).
 
 ---
 
@@ -1850,6 +1888,7 @@ Errors have a code in `error`, and usually a `message`:
 
 | Status | Code | When |
 | :--- | :--- | :--- |
+| 400 | `E_REQUIRED` | A create or update leaves a required field blank, or gives it a bad number. `fields` lists them |
 | 400 | `E_EMPTY_CREATE`, `E_EMPTY_UPDATE`, `E_UPDATE_ID`, `E_DELETE_ID` | The input has no usable fields, or no `id` |
 | 403 | `E_POLICY_DENY` | A policy refused the caller, signed in or not |
 | 404 | `E_NOT_FOUND` | No such route or row. Deleting a missing row instead returns `{"deleted": 0}` |
@@ -1857,7 +1896,7 @@ Errors have a code in `error`, and usually a `message`:
 
 ## Listing rows
 
-`op=list` returns rows in `id` order. Any field works as an equality filter in the query, such as `?done=0`. `limit` sets the maximum, 100 by default. It applies before the owner filter.
+`op=list` returns rows in `id` order. Any field works as an equality filter in the query, such as `?done=0`. `limit` sets the maximum, 100 by default. It counts only rows the caller may see.
 
 `op=get` takes `id`. A route such as `/api/tasks/:id` also works.
 
@@ -1901,7 +1940,7 @@ post /delete '{"id":1}'
 ```text output
 {"id":1,"name":"Lyon","country":"fr"} 201
 {"id":2,"name":"Lima","country":"pe"} 201
-{"error":"E_EMPTY_CREATE","message":"no fields supplied"} 400
+{"error":"E_REQUIRED","message":"app.create: missing or invalid required fields: name, country","fields":["name","country"]} 400
 {"rows":[{"id":2,"name":"Lima","country":"pe"}],"count":1} 200
 {"id":1,"name":"Lyon","country":"fr"} 200
 {"error":"E_NOT_FOUND","id":"9"} 404
@@ -1971,6 +2010,7 @@ action create op=create entity=note route=/notes method=POST
 | [`E_POLICY_TARGET`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_target) | check | No |
 | [`E_POLICY_OWNER_FIELD`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_owner_field) | check | No |
 | [`E_POLICY_REF`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_ref) | check | No |
+| [`E_POLICY_UNSAFE`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_unsafe) | check | No |
 | [`E_ACTION_MODE`](https://era.naz3eh.com/docs/reference/errors.md#e_action_mode) | check | Yes, in most cases |
 | [`E_ACTION_OP`](https://era.naz3eh.com/docs/reference/errors.md#e_action_op) | check | No |
 | [`E_ACTION_ENTITY`](https://era.naz3eh.com/docs/reference/errors.md#e_action_entity) | check | No |
@@ -1994,6 +2034,7 @@ action create op=create entity=note route=/notes method=POST
 | [`E_HANDLER_EFFECT`](https://era.naz3eh.com/docs/reference/errors.md#e_handler_effect) | check | No |
 | [`E_POLICY_DENY`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_deny) | running app | Not applicable |
 | [`E_NOT_FOUND`](https://era.naz3eh.com/docs/reference/errors.md#e_not_found) | running app | Not applicable |
+| [`E_REQUIRED`](https://era.naz3eh.com/docs/reference/errors.md#e_required) | running app | Not applicable |
 | [`E_EMPTY_CREATE`](https://era.naz3eh.com/docs/reference/errors.md#e_empty_create) | running app | Not applicable |
 | [`E_UPDATE_ID`](https://era.naz3eh.com/docs/reference/errors.md#e_update_id) | running app | Not applicable |
 | [`E_EMPTY_UPDATE`](https://era.naz3eh.com/docs/reference/errors.md#e_empty_update) | running app | Not applicable |
@@ -2118,7 +2159,7 @@ E_SLICE_DELETE: bad kind "table"
 
 ### E_PATCH_FORMAT
 
-JSON Patch input must be an array.
+JSON Patch input must be an array, and `add` and `replace` need an object in `value`.
 
 **Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
 
@@ -2132,7 +2173,7 @@ E_PATCH_FORMAT: JSON Patch must be an array of ops
 
 ### E_PATCH_OP
 
-Only `add`, `replace` and `remove` are supported.
+Only `add`, `replace` and `remove` are supported. A domain cannot be removed.
 
 **Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
 
@@ -2189,7 +2230,7 @@ E_COMMENT_PROSE: app.memo: unenforced comment prose fields rejected: .note
 
 ### E_NODE_MISSING
 
-A `delete` or `remove` names a node that does not exist. Applying a file that contains `delete` a second time also causes this.
+A `delete` or `remove` names a node that does not exist, or that is a different kind. Applying a file that contains `delete` a second time also causes this.
 
 **Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
 
@@ -2485,7 +2526,7 @@ E_POLICY_OWNER_FIELD app.p: who=owner but app.note has no "owner" field | ce="ow
 
 ### E_POLICY_REF
 
-An action's `policy=` is neither a built-in `who` value nor an existing node. Use `any`, `auth`, `owner` or `role:<name>`.
+An action's `policy=` is neither a built-in `who` value nor a policy node. Use `any`, `auth`, `owner`, `role:<name>` or the name of a policy.
 
 **Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
 
@@ -2494,7 +2535,21 @@ action mine op=list entity=note route=/mine policy=members
 ```
 
 ```text
-E_POLICY_REF app.mine: policy ref "members" unresolved | ce="members"
+E_POLICY_REF app.mine: policy ref "members" unresolved | ce="members" | fix: use any|auth|owner|role:<name> or a policy node
+```
+
+### E_POLICY_UNSAFE
+
+Era cannot show that these policies are safe together. Either one policy makes another pointless, or `who=owner` is on a handler or compute action, or a public compute action reads private rows. See [the combinations](https://era.naz3eh.com/docs/reference/policies.md#combinations-the-checker-rejects).
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+policy members on note who=auth ops=list
+```
+
+```text
+E_POLICY_UNSAFE app.members: who=auth on app.note list has no effect, because app.note_policy allows who=any | ce=["any","auth"] | fix: keep one of the two, or split their ops
 ```
 
 ### E_ACTION_MODE
@@ -2583,7 +2638,7 @@ E_ROUTE_CLASH app.list: GET action route /notes collides with screen app.notes |
 
 ### E_COMPUTE_SOURCE
 
-A compute source must be an entity or an action. Use an entity: in v0.1 an action source passes the check but fails when called.
+A compute source must be an entity, or a list or compute action. Sources cannot form a loop.
 
 **Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
 
@@ -2593,7 +2648,7 @@ action totals compute={"source":"home"} route=/totals
 ```
 
 ```text
-E_COMPUTE_SOURCE app.totals: compute source app.home is screen | ce="home"
+E_COMPUTE_SOURCE app.totals: compute source app.home is screen | ce="home" | fix: use an entity, or a list or compute action
 ```
 
 ### E_SCREEN_ROUTE
@@ -2821,11 +2876,26 @@ No route matches, or no row has that `id`. For a missing row the body has `id` i
 {"error":"E_NOT_FOUND","path":"/nowhere"}
 ```
 
-### E_EMPTY_CREATE
+### E_REQUIRED
 
-A create request has none of the entity's fields. A body that is not valid JSON also causes this.
+A create or update leaves a required field empty, or gives it a number that cannot be read. `fields` lists them. A body that is not valid JSON counts as empty.
 
 **Raised by:** a running app, with status 400. **Repaired by `fix --apply`:** not applicable.
+
+```json
+{"error":"E_REQUIRED","message":"app.create: missing or invalid required field: title","fields":["title"]}
+```
+
+### E_EMPTY_CREATE
+
+A create request has none of the entity's fields, and none of them is required.
+
+**Raised by:** a running app, with status 400. **Repaired by `fix --apply`:** not applicable.
+
+```era bad
+entity tag label:str | any
+action addTag op=create entity=tag route=/tags method=POST
+```
 
 ```json
 {"error":"E_EMPTY_CREATE","message":"no fields supplied"}
@@ -3064,7 +3134,7 @@ Criteria run in name order and share the database.
 ## What a receipt does not prove
 
 - It only covers what you wrote. An app with no criteria fails `era verify`, because nothing was proven.
-- `view` steps check that a form exists. They do not fill it in or submit it, so they would not catch the [checkbox problem](https://era.naz3eh.com/docs/limitations.md#data).
+- `view` steps check that a form exists. They do not fill it in or submit it.
 - Handlers run for real. If one calls another service, so does `era verify`.
 - Nothing forces you to run it. `era build` only runs `era check`.
 

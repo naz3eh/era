@@ -28,6 +28,7 @@ article h3{font-size:1.25rem;margin:1.8em 0 .5em}
 article p{margin:0 0 1.05em}
 article a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
 article hr{display:none;border:0;border-top:1px solid var(--line);margin:2em 0}
+article .status{padding:.5em .9em;background:var(--code-bg);border-left:3px solid var(--line);border-radius:5px;font-size:.94em}
 article blockquote{margin:1.4em 0;padding:.4em 1.2em;border-left:3px solid var(--accent);color:var(--muted);font-style:italic}
 article code{overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.86em;background:var(--code-bg);padding:.12em .38em;border-radius:5px}
 article pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:1.2em 0}
@@ -78,10 +79,11 @@ details.toc-mobile a.active{color:var(--fg);font-weight:600}
  article a{color:var(--fg);text-decoration:underline}
  article pre{font-size:8.25pt;line-height:1.35;white-space:pre-wrap;word-break:break-word;overflow:visible;break-inside:avoid;page-break-inside:avoid}
  article pre code{white-space:pre-wrap}
+ article .status{padding:.3em .7em;margin:.5em 0;font-size:.95em;break-inside:avoid;break-after:avoid;page-break-inside:avoid;page-break-after:avoid}
  article blockquote{break-inside:avoid;page-break-inside:avoid}
  article h1,article h2,article h3{break-inside:avoid;break-after:avoid;page-break-inside:avoid;page-break-after:avoid}
  .table-wrap{overflow:visible;break-inside:avoid;page-break-inside:avoid}
- article p:has(+ .table-wrap),article p:has(+ ol),article p:has(+ ul){break-after:avoid;page-break-after:avoid}
+ article p:has(+ pre),article p:has(+ blockquote),article p:has(+ .table-wrap),article p:has(+ ol),article p:has(+ ul){break-after:avoid;page-break-after:avoid}
  article table{font-size:8.5pt;line-height:1.35}
  article th,article td{padding:5px 9px}
  thead{display:table-header-group}

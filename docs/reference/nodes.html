@@ -138,11 +138,11 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <tbody>
 <tr><td><code>fields[].name</code></td><td>Field name. <code>id</code> is reserved</td></tr>
 <tr><td><code>fields[].type</code></td><td><code>str</code>, <code>text</code>, <code>date</code>, <code>int</code>, <code>float</code>, <code>bool</code>, or the name of an entity</td></tr>
-<tr><td><code>fields[].required</code></td><td>Written <code>!</code>. Marks form inputs only</td></tr>
+<tr><td><code>fields[].required</code></td><td>Written <code>!</code>. A create or update that leaves it blank gets a 400 with <a href="errors.html#e_required"><code>E_REQUIRED</code></a></td></tr>
 <tr><td><code>fields[].default</code></td><td>Written <code>=value</code>. Used when a create leaves the field out</td></tr>
 </tbody></table></div>
 <ul>
-<li><code>str</code>, <code>text</code> and <code>date</code> are all stored as text. <code>bool</code> is stored and returned as 0 or 1.</li>
+<li><code>str</code>, <code>text</code> and <code>date</code> are all stored as text. <code>bool</code> is stored and returned as 0 or 1, and <code>true</code>, <code>&quot;true&quot;</code>, <code>&quot;on&quot;</code> and 1 all count as 1.</li>
 <li>A field with an entity type, such as <code>owner:user</code>, stores that row's <code>id</code>.</li>
 <li>A field named <code>owner</code> has a special meaning in <a href="policies.html">policies</a>.</li>
 <li>An entity named <code>user</code> is where Era looks up <a href="http.html#who-is-calling">the caller</a>. Have only one in the app.</li>
@@ -170,7 +170,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <tr><td><code>compute</code></td><td>A JSON object. See <a href="compute.html">Compute</a></td></tr>
 <tr><td><code>route</code></td><td>HTTP path. Use <code>:name</code> for a parameter. Without a route, the action can still be used by screens, handlers, criteria and MCP</td></tr>
 <tr><td><code>method</code></td><td><code>GET</code> or <code>POST</code>. By default, <code>POST</code> for <code>create</code>, <code>update</code> and <code>delete</code>, and <code>GET</code> for everything else, including handlers</td></tr>
-<tr><td><code>policy</code></td><td>An inline <code>who</code> value</td></tr>
+<tr><td><code>policy</code></td><td>An inline <code>who</code> value, or the name of a policy node</td></tr>
 <tr><td><code>input</code></td><td>Parameter names and types, shown to MCP clients. JSON Patch only</td></tr>
 </tbody></table></div>
 <h2 id="screen">screen</h2>
@@ -190,7 +190,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <tr><td><code>detail &lt;action&gt;</code></td><td>The fields of one row. The action is called without input</td></tr>
 <tr><td><code>form &lt;name&gt; action=&lt;action&gt; fields=a:str!,b:int submit=&quot;Save&quot;</code></td><td>A form that sends to the action's route</td></tr>
 </tbody></table></div>
-<p>Input types follow the field type: <code>int</code> and <code>float</code> give a number input, and <code>bool</code> gives a checkbox. Ticked checkboxes are <a href="../limitations.html#data">stored as 0</a> in v0.1. Submitting a form shows the action's JSON response.</p>
+<p>Input types follow the field type: <code>int</code> and <code>float</code> give a number input, and <code>bool</code> gives a checkbox. An unticked checkbox is saved as 0. Submitting a form shows the action's JSON response.</p>
 <h2 id="accept">accept</h2>
 <p>An acceptance criterion, run by <code>era verify</code>. Its one field is <code>steps</code>. See <a href="slice-ops.html#acceptance-steps">Acceptance steps</a>.</p>
 <h2 id="handler">handler</h2>

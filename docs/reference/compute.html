@@ -112,7 +112,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <div class="table-wrap"><table>
 <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
 <tbody>
-<tr><td><code>source</code></td><td>The entity to read</td></tr>
+<tr><td><code>source</code></td><td>An entity, or a list or compute action</td></tr>
 <tr><td><code>filter</code></td><td>Keeps rows where each field equals the value</td></tr>
 <tr><td><code>groupBy</code></td><td>One field. Returns one row per distinct value</td></tr>
 <tr><td><code>aggregate</code></td><td>List of <code>{&quot;fn&quot;, &quot;field&quot;, &quot;as&quot;}</code>. <code>as</code> names the result</td></tr>
@@ -127,7 +127,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 </tbody></table></div>
 <h2 id="order-of-steps">Order of steps</h2>
 <ol>
-<li>Read every row of the source, in <code>id</code> order.</li>
+<li>Read every row of the source. An entity's rows come in <code>id</code> order, whoever owns them. An action runs as the same caller with its own policies, so an owner-filtered list stays filtered. The default limit of 100 does not apply.</li>
 <li>Apply <code>filter</code> and the caller's inputs. Each input, such as a query parameter, is an equality filter. It overrides a <code>filter</code> value for the same field, so <code>filter</code> is not a security boundary. <code>id</code> is ignored.</li>
 <li>Group and aggregate. Rows then contain only the <code>groupBy</code> field and the <code>as</code> names.</li>
 <li>Apply <code>limit</code>.</li>
@@ -157,9 +157,8 @@ PASS shop.open-orders (0.8ms)
 </code></pre></figure>
 <h2 id="limits-in-v01">Limits in v0.1</h2>
 <ul>
-<li><code>source</code> must be an entity. An action passes <code>era check</code> but fails with status 500 when called.</li>
 <li>Era reads the whole table on every call.</li>
-<li>Row ownership is ignored, and the action is public unless it has a policy. See <a href="policies.html#what-owner-does">Policies</a>.</li>
+<li>With an entity as its source, the action ignores row ownership. It is public unless it has a policy. See <a href="policies.html#what-owner-does">Policies</a>.</li>
 </ul>
 <nav class="page-nav" aria-label="Previous and next page"><a href="policies.html">← Policies</a><a href="handler-ctx.html">Handler ctx →</a></nav>
     </article>

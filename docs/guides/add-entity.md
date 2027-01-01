@@ -36,7 +36,7 @@ What each line does:
 - `screen` adds a page with a list and a form.
 - `accept` is the test. It checks that a second user cannot see the first user's note.
 
-A field is only marked as required in forms. The API [does not enforce it](../limitations.md#data).
+The API refuses a note without a title with status 400.
 
 ## Apply and verify
 

@@ -140,7 +140,7 @@ accept private-notes: call auth.signup email=&quot;n1@x.com&quot; pass=&quot;pw&
 <li><code>screen</code> adds a page with a list and a form.</li>
 <li><code>accept</code> is the test. It checks that a second user cannot see the first user's note.</li>
 </ul>
-<p>A field is only marked as required in forms. The API <a href="../limitations.html#data">does not enforce it</a>.</p>
+<p>The API refuses a note without a title with status 400.</p>
 <h2 id="apply-and-verify">Apply and verify</h2>
 <figure class="code"><pre tabindex="0"><code class="language-sh">era apply notes.era
 era check

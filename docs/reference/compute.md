@@ -4,7 +4,7 @@
 
 | Field | Meaning |
 | :--- | :--- |
-| `source` | The entity to read |
+| `source` | An entity, or a list or compute action |
 | `filter` | Keeps rows where each field equals the value |
 | `groupBy` | One field. Returns one row per distinct value |
 | `aggregate` | List of `{"fn", "field", "as"}`. `as` names the result |
@@ -19,7 +19,7 @@
 
 ## Order of steps
 
-1. Read every row of the source, in `id` order.
+1. Read every row of the source. An entity's rows come in `id` order, whoever owns them. An action runs as the same caller with its own policies, so an owner-filtered list stays filtered. The default limit of 100 does not apply.
 2. Apply `filter` and the caller's inputs. Each input, such as a query parameter, is an equality filter. It overrides a `filter` value for the same field, so `filter` is not a security boundary. `id` is ignored.
 3. Group and aggregate. Rows then contain only the `groupBy` field and the `as` names.
 4. Apply `limit`.
@@ -59,6 +59,5 @@ PASS shop.open-orders (0.8ms)
 
 ## Limits in v0.1
 
-- `source` must be an entity. An action passes `era check` but fails with status 500 when called.
 - Era reads the whole table on every call.
-- Row ownership is ignored, and the action is public unless it has a policy. See [Policies](policies.md#what-owner-does).
+- With an entity as its source, the action ignores row ownership. It is public unless it has a policy. See [Policies](policies.md#what-owner-does).

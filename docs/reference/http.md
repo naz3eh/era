@@ -37,6 +37,7 @@ Errors have a code in `error`, and usually a `message`:
 
 | Status | Code | When |
 | :--- | :--- | :--- |
+| 400 | `E_REQUIRED` | A create or update leaves a required field blank, or gives it a bad number. `fields` lists them |
 | 400 | `E_EMPTY_CREATE`, `E_EMPTY_UPDATE`, `E_UPDATE_ID`, `E_DELETE_ID` | The input has no usable fields, or no `id` |
 | 403 | `E_POLICY_DENY` | A policy refused the caller, signed in or not |
 | 404 | `E_NOT_FOUND` | No such route or row. Deleting a missing row instead returns `{"deleted": 0}` |
@@ -44,7 +45,7 @@ Errors have a code in `error`, and usually a `message`:
 
 ## Listing rows
 
-`op=list` returns rows in `id` order. Any field works as an equality filter in the query, such as `?done=0`. `limit` sets the maximum, 100 by default. It applies before the owner filter.
+`op=list` returns rows in `id` order. Any field works as an equality filter in the query, such as `?done=0`. `limit` sets the maximum, 100 by default. It counts only rows the caller may see.
 
 `op=get` takes `id`. A route such as `/api/tasks/:id` also works.
 
@@ -88,7 +89,7 @@ post /delete '{"id":1}'
 ```text output
 {"id":1,"name":"Lyon","country":"fr"} 201
 {"id":2,"name":"Lima","country":"pe"} 201
-{"error":"E_EMPTY_CREATE","message":"no fields supplied"} 400
+{"error":"E_REQUIRED","message":"app.create: missing or invalid required fields: name, country","fields":["name","country"]} 400
 {"rows":[{"id":2,"name":"Lima","country":"pe"}],"count":1} 200
 {"id":1,"name":"Lyon","country":"fr"} 200
 {"error":"E_NOT_FOUND","id":"9"} 404

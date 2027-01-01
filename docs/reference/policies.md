@@ -16,13 +16,13 @@ A policy says who may run an action. Era evaluates policies each time an action 
 ## Where a policy can go
 
 - **On an entity**, as `| owner` at the end of the entity line or as a policy node: `policy p on post who=owner ops=read,update`.
-- **On an action**, as `policy=role:admin` on the action line or as a policy node whose target is the action.
+- **On an action**, as `policy=role:admin` or `policy=<policy node>` on the action line, or as a policy node whose target is the action.
 
 ## Rules
 
 1. **An action's own policy fully replaces the entity's policies for that action.** If an action has an inline policy or a policy node targets it, Era ignores every policy on the entity. `ops` does not matter for a policy that targets an action.
 2. Otherwise, the entity policies that list the action's operation apply. `op=get` needs `read`, and the others need their own name.
-3. If several policies apply, one that allows the caller is enough.
+3. If several policies apply, one that allows the caller is enough. A caller who gets in only as `owner` sees only their own rows.
 4. If no policy applies, reads are public and writes are refused. `op=create`, `update` and `delete` count as writes.
 5. **Handler and compute actions count as reads.** Without a policy they are public, even on a POST route.
 
@@ -32,13 +32,25 @@ A refused call returns status 403 with the code `E_POLICY_DENY`. Era does not us
 
 | Action | Effect of `owner` |
 | :--- | :--- |
-| `list` | Returns only the caller's rows, if every policy that applies is `owner` |
-| `get` | Refuses a row the caller does not own, if every policy that applies is `owner` |
+| `list` | Returns only the caller's rows, unless another policy also allows them |
+| `get` | Refuses a row the caller does not own, unless another policy also allows them |
 | `create` | Sets `owner` to the caller. Refuses a different `owner` |
 | `update`, `delete` | Refuses a row the caller does not own. An owner can give a row away by updating `owner` |
-| Handler, compute | Requires a signed-in caller, and nothing more. Rows are not filtered |
+| Handler, compute | Cannot filter rows, so `era check` rejects it |
 
-**Never combine `owner` with another policy for `read` or `list`.** The owner filter turns off, and every signed-in caller sees every row. [Set role and owner policies](../guides/policies.md#do-not-add-a-second-read-policy-to-an-owner-entity) shows the problem and the alternative.
+So `who=owner` with `who=role:admin` gives owners their own rows and admins all rows. See [Set role and owner policies](../guides/policies.md).
+
+## Combinations the checker rejects
+
+`era check` reports `E_POLICY_UNSAFE` when it cannot show that a combination is safe:
+
+| Combination | Why |
+| :--- | :--- |
+| `any` or `auth` next to a narrower policy, for the same operation | One policy is enough to get in, so the narrower one has no effect |
+| `owner` on a handler or compute action | Era cannot filter the rows they return |
+| A compute action with no policy, over an entity that not everyone may read | The action is public, and skips the entity's policies |
+
+If a compute action over private rows really should be public, say so with `policy=any`. The checker does not look inside handlers: one with no policy is public, whatever it reads.
 
 ## Rule 1 in practice
 

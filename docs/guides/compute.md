@@ -73,9 +73,26 @@ A parameter that is not a field of the source matches nothing, so you get no row
 
 ## Mind who can see the numbers
 
-Compute reads every row, whoever owns it, and is public unless you add a policy. Put `policy=auth` or `policy=role:admin` on the action when the data is private.
+A compute action is public unless you add a policy, and with an entity as its source it reads every row, whoever owns it. Put `policy=role:admin` on the action when only admins should see the totals.
+
+To give each user totals over their own rows, use a list action as the source. It runs as the caller, so its owner filter still applies:
+
+```era
+domain shop
+entity user email:str!
+entity order item:str! qty:int! owner:user | owner
+action signup op=create entity=user policy=any
+action add op=create entity=order
+action list op=list entity=order
+action myTotals compute={"source":"list","aggregate":[{"fn":"sum","field":"qty","as":"units"}]} policy=auth
+accept own-totals: call signup email="a@x.com" as a ; call signup email="b@x.com" as b ;
+  user $a ; call add item="pen" qty=2 ; user $b ; call add item="pen" qty=5 ;
+  => myTotals has units=5 ; user $a ; => myTotals has units=2
+```
+
+With `"source":"order"` and no policy, anyone could read those totals. `era check` reports that as [`E_POLICY_UNSAFE`](../reference/errors.md#e_policy_unsafe).
 
 ## See also
 
 - [Compute reference](../reference/compute.md)
-- [Limitations](../limitations.md#features): no sorting, and no action sources.
+- [Policy rules](../reference/policies.md)

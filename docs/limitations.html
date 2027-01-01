@@ -117,24 +117,22 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 <ul>
 <li><strong>The server trusts the caller's email.</strong> Identity comes from the <code>x-user-email</code> header or the <code>?as=</code> parameter, and nothing verifies it. There are no sessions or tokens.</li>
 <li><strong>The examples store passwords as plain text,</strong> and their signup response includes the password. Their public signup also accepts a <code>role</code>, so anyone can sign up as an admin.</li>
-<li><strong>Combining an owner policy with another policy exposes every row.</strong> If <code>list</code> or <code>read</code> on an entity has <code>who=owner</code> and also <code>who=role:admin</code>, every signed-in user can read every row. Use a <a href="guides/policies.html">separate admin action</a> instead.</li>
-<li><strong>Compute actions ignore row ownership.</strong> They read every row of the source entity. Without a policy, anyone can call them.</li>
+<li><strong>Compute over an entity reads every row,</strong> whoever owns it. <code>era check</code> reports <code>E_POLICY_UNSAFE</code> if that would make private rows public, but a <code>policy=</code> you add yourself is taken at its word. To keep each caller to their own rows, <a href="guides/compute.html#mind-who-can-see-the-numbers">use a list action as the source</a>.</li>
 <li><strong>Handler actions are public unless you add a policy,</strong> even for POST.</li>
 <li><strong>Forms have no CSRF protection,</strong> and the server has no rate limits.</li>
 </ul>
 <h2 id="data">Data</h2>
 <ul>
-<li><strong>Required fields are not enforced.</strong> <code>title:str!</code> marks the form input as required, but the API accepts a create without it and stores null.</li>
-<li><strong>Types are converted, not validated.</strong> A bad number becomes null, and <code>date</code> accepts any text.</li>
-<li><strong>Send booleans as <code>true</code>, <code>false</code>, <code>1</code> or <code>0</code> in JSON.</strong> The text <code>&quot;true&quot;</code> is stored as 0. HTML checkboxes send the text <code>on</code>, so a ticked checkbox in an Era form is also stored as 0.</li>
-<li><strong>Lists return at most 100 rows by default.</strong> The limit applies before the owner filter, so an owner can miss rows in a larger table. Pass a higher <code>limit</code>.</li>
+<li><strong>Types are converted, not validated.</strong> A bad number becomes null unless the field is required, and <code>date</code> accepts any text.</li>
+<li><strong>Lists return at most 100 rows by default.</strong> Pass a higher <code>limit</code> to get more. There is no paging.</li>
 <li><strong>Schema changes only add.</strong> New fields become new columns. Renaming or removing a field leaves the old column behind.</li>
 </ul>
 <h2 id="mcp">MCP</h2>
-<p>Use the CLI. MCP is not ready for coding agents in v0.1:</p>
 <ul>
-<li><code>era mcp</code> lists tools for reading and editing the graph, but ignores the arguments sent to them. <code>era_apply</code>, for example, reports success and changes nothing.</li>
-<li><code>POST /mcp</code> on a served app does run the app's actions. It trusts the caller the same way the HTTP API does, and the live benchmarks did not test it.</li>
+<li><strong><code>era mcp</code> keeps the handler code it loaded first.</strong> Its app action tools run that version until you restart it. <code>era_verify</code> always runs the current code.</li>
+<li><strong>It has no tool for <code>era fix --apply</code>.</strong> Use the CLI for that.</li>
+<li><strong><code>era_apply</code> changes the graph, not <code>app.era</code>.</strong> Copy the edit into the file yourself, or the next <code>era apply app.era</code> may undo it.</li>
+<li>No live benchmark has tested an agent working through MCP. The published results used the CLI.</li>
 </ul>
 <h2 id="repairs">Repairs</h2>
 <ul>
@@ -143,7 +141,6 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1
 </ul>
 <h2 id="features">Features</h2>
 <ul>
-<li><strong>A compute action cannot use another action as its source.</strong> <code>era check</code> accepts it, but calling it fails. Use an entity.</li>
 <li><strong>Compute cannot sort.</strong></li>
 <li><strong>Declared handler inputs, outputs and effects are not enforced</strong> when the handler runs.</li>
 <li><strong><code>era serve</code> does not reload.</strong> Restart it after changing the graph or a handler.</li>

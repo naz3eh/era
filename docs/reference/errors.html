@@ -159,6 +159,7 @@ action create op=create entity=note route=/notes method=POST
 <tr><td><a href="#e_policy_target"><code>E_POLICY_TARGET</code></a></td><td>check</td><td>No</td></tr>
 <tr><td><a href="#e_policy_owner_field"><code>E_POLICY_OWNER_FIELD</code></a></td><td>check</td><td>No</td></tr>
 <tr><td><a href="#e_policy_ref"><code>E_POLICY_REF</code></a></td><td>check</td><td>No</td></tr>
+<tr><td><a href="#e_policy_unsafe"><code>E_POLICY_UNSAFE</code></a></td><td>check</td><td>No</td></tr>
 <tr><td><a href="#e_action_mode"><code>E_ACTION_MODE</code></a></td><td>check</td><td>Yes, in most cases</td></tr>
 <tr><td><a href="#e_action_op"><code>E_ACTION_OP</code></a></td><td>check</td><td>No</td></tr>
 <tr><td><a href="#e_action_entity"><code>E_ACTION_ENTITY</code></a></td><td>check</td><td>No</td></tr>
@@ -182,6 +183,7 @@ action create op=create entity=note route=/notes method=POST
 <tr><td><a href="#e_handler_effect"><code>E_HANDLER_EFFECT</code></a></td><td>check</td><td>No</td></tr>
 <tr><td><a href="#e_policy_deny"><code>E_POLICY_DENY</code></a></td><td>running app</td><td>Not applicable</td></tr>
 <tr><td><a href="#e_not_found"><code>E_NOT_FOUND</code></a></td><td>running app</td><td>Not applicable</td></tr>
+<tr><td><a href="#e_required"><code>E_REQUIRED</code></a></td><td>running app</td><td>Not applicable</td></tr>
 <tr><td><a href="#e_empty_create"><code>E_EMPTY_CREATE</code></a></td><td>running app</td><td>Not applicable</td></tr>
 <tr><td><a href="#e_update_id"><code>E_UPDATE_ID</code></a></td><td>running app</td><td>Not applicable</td></tr>
 <tr><td><a href="#e_empty_update"><code>E_EMPTY_UPDATE</code></a></td><td>running app</td><td>Not applicable</td></tr>
@@ -248,14 +250,14 @@ action create op=create entity=note route=/notes method=POST
 <figure class="code"><pre tabindex="0"><code class="language-text">E_SLICE_DELETE: bad kind &quot;table&quot;
 </code></pre></figure>
 <h3 id="e_patch_format">E_PATCH_FORMAT</h3>
-<p>JSON Patch input must be an array.</p>
+<p>JSON Patch input must be an array, and <code>add</code> and <code>replace</code> need an object in <code>value</code>.</p>
 <p><strong>Raised by:</strong> <code>era apply</code>, which then adds nothing to the graph. <strong>Repaired by <code>fix --apply</code>:</strong> no.</p>
 <figure class="code"><figcaption>Causes the error</figcaption><pre tabindex="0"><code class="language-json">{&quot;op&quot;:&quot;add&quot;}
 </code></pre></figure>
 <figure class="code"><pre tabindex="0"><code class="language-text">E_PATCH_FORMAT: JSON Patch must be an array of ops
 </code></pre></figure>
 <h3 id="e_patch_op">E_PATCH_OP</h3>
-<p>Only <code>add</code>, <code>replace</code> and <code>remove</code> are supported.</p>
+<p>Only <code>add</code>, <code>replace</code> and <code>remove</code> are supported. A domain cannot be removed.</p>
 <p><strong>Raised by:</strong> <code>era apply</code>, which then adds nothing to the graph. <strong>Repaired by <code>fix --apply</code>:</strong> no.</p>
 <figure class="code"><figcaption>Causes the error</figcaption><pre tabindex="0"><code class="language-json">[{&quot;op&quot;:&quot;move&quot;,&quot;path&quot;:&quot;/domains/app/entity/memo&quot;}]
 </code></pre></figure>
@@ -284,7 +286,7 @@ action create op=create entity=note route=/notes method=POST
   fix: move intent into accept/policy nodes
 </code></pre></figure>
 <h3 id="e_node_missing">E_NODE_MISSING</h3>
-<p>A <code>delete</code> or <code>remove</code> names a node that does not exist. Applying a file that contains <code>delete</code> a second time also causes this.</p>
+<p>A <code>delete</code> or <code>remove</code> names a node that does not exist, or that is a different kind. Applying a file that contains <code>delete</code> a second time also causes this.</p>
 <p><strong>Raised by:</strong> <code>era apply</code>, which then adds nothing to the graph. <strong>Repaired by <code>fix --apply</code>:</strong> no.</p>
 <figure class="code"><figcaption>Causes the error</figcaption><pre tabindex="0"><code class="language-era">delete entity memo
 </code></pre></figure>
@@ -437,11 +439,18 @@ policy p on home who=any ops=read
 <figure class="code"><pre tabindex="0"><code class="language-text">E_POLICY_OWNER_FIELD app.p: who=owner but app.note has no &quot;owner&quot; field | ce=&quot;owner&quot; | fix: add an owner field or change who
 </code></pre></figure>
 <h3 id="e_policy_ref">E_POLICY_REF</h3>
-<p>An action's <code>policy=</code> is neither a built-in <code>who</code> value nor an existing node. Use <code>any</code>, <code>auth</code>, <code>owner</code> or <code>role:&lt;name&gt;</code>.</p>
+<p>An action's <code>policy=</code> is neither a built-in <code>who</code> value nor a policy node. Use <code>any</code>, <code>auth</code>, <code>owner</code>, <code>role:&lt;name&gt;</code> or the name of a policy.</p>
 <p><strong>Raised by:</strong> <code>era check</code>, and <code>era apply</code> after it writes the edit. <strong>Repaired by <code>fix --apply</code>:</strong> no.</p>
 <figure class="code"><figcaption>Causes the error</figcaption><pre tabindex="0"><code class="language-era">action mine op=list entity=note route=/mine policy=members
 </code></pre></figure>
-<figure class="code"><pre tabindex="0"><code class="language-text">E_POLICY_REF app.mine: policy ref &quot;members&quot; unresolved | ce=&quot;members&quot;
+<figure class="code"><pre tabindex="0"><code class="language-text">E_POLICY_REF app.mine: policy ref &quot;members&quot; unresolved | ce=&quot;members&quot; | fix: use any|auth|owner|role:&lt;name&gt; or a policy node
+</code></pre></figure>
+<h3 id="e_policy_unsafe">E_POLICY_UNSAFE</h3>
+<p>Era cannot show that these policies are safe together. Either one policy makes another pointless, or <code>who=owner</code> is on a handler or compute action, or a public compute action reads private rows. See <a href="policies.html#combinations-the-checker-rejects">the combinations</a>.</p>
+<p><strong>Raised by:</strong> <code>era check</code>, and <code>era apply</code> after it writes the edit. <strong>Repaired by <code>fix --apply</code>:</strong> no.</p>
+<figure class="code"><figcaption>Causes the error</figcaption><pre tabindex="0"><code class="language-era">policy members on note who=auth ops=list
+</code></pre></figure>
+<figure class="code"><pre tabindex="0"><code class="language-text">E_POLICY_UNSAFE app.members: who=auth on app.note list has no effect, because app.note_policy allows who=any | ce=[&quot;any&quot;,&quot;auth&quot;] | fix: keep one of the two, or split their ops
 </code></pre></figure>
 <h3 id="e_action_mode">E_ACTION_MODE</h3>
 <p>An action must have exactly one of <code>op=</code>, <code>handler=</code> and <code>compute=</code>. <code>fix --apply</code> repairs an action with several by keeping <code>compute</code>, then <code>handler</code>. It cannot repair an action with none.</p>
@@ -486,12 +495,12 @@ policy p on home who=any ops=read
 <figure class="code"><pre tabindex="0"><code class="language-text">E_ROUTE_CLASH app.list: GET action route /notes collides with screen app.notes | ce=&quot;/notes&quot;
 </code></pre></figure>
 <h3 id="e_compute_source">E_COMPUTE_SOURCE</h3>
-<p>A compute source must be an entity or an action. Use an entity: in v0.1 an action source passes the check but fails when called.</p>
+<p>A compute source must be an entity, or a list or compute action. Sources cannot form a loop.</p>
 <p><strong>Raised by:</strong> <code>era check</code>, and <code>era apply</code> after it writes the edit. <strong>Repaired by <code>fix --apply</code>:</strong> no.</p>
 <figure class="code"><figcaption>Causes the error</figcaption><pre tabindex="0"><code class="language-era">screen home @/ + text &quot;Notes&quot;
 action totals compute={&quot;source&quot;:&quot;home&quot;} route=/totals
 </code></pre></figure>
-<figure class="code"><pre tabindex="0"><code class="language-text">E_COMPUTE_SOURCE app.totals: compute source app.home is screen | ce=&quot;home&quot;
+<figure class="code"><pre tabindex="0"><code class="language-text">E_COMPUTE_SOURCE app.totals: compute source app.home is screen | ce=&quot;home&quot; | fix: use an entity, or a list or compute action
 </code></pre></figure>
 <h3 id="e_screen_route">E_SCREEN_ROUTE</h3>
 <p>A screen route must start with <code>/</code>.</p>
@@ -606,9 +615,17 @@ accept flow: view / form newNote fields title
 <p><strong>Raised by:</strong> a running app, with status 404. <strong>Repaired by <code>fix --apply</code>:</strong> not applicable.</p>
 <figure class="code"><pre tabindex="0"><code class="language-json">{&quot;error&quot;:&quot;E_NOT_FOUND&quot;,&quot;path&quot;:&quot;/nowhere&quot;}
 </code></pre></figure>
-<h3 id="e_empty_create">E_EMPTY_CREATE</h3>
-<p>A create request has none of the entity's fields. A body that is not valid JSON also causes this.</p>
+<h3 id="e_required">E_REQUIRED</h3>
+<p>A create or update leaves a required field empty, or gives it a number that cannot be read. <code>fields</code> lists them. A body that is not valid JSON counts as empty.</p>
 <p><strong>Raised by:</strong> a running app, with status 400. <strong>Repaired by <code>fix --apply</code>:</strong> not applicable.</p>
+<figure class="code"><pre tabindex="0"><code class="language-json">{&quot;error&quot;:&quot;E_REQUIRED&quot;,&quot;message&quot;:&quot;app.create: missing or invalid required field: title&quot;,&quot;fields&quot;:[&quot;title&quot;]}
+</code></pre></figure>
+<h3 id="e_empty_create">E_EMPTY_CREATE</h3>
+<p>A create request has none of the entity's fields, and none of them is required.</p>
+<p><strong>Raised by:</strong> a running app, with status 400. <strong>Repaired by <code>fix --apply</code>:</strong> not applicable.</p>
+<figure class="code"><figcaption>Causes the error</figcaption><pre tabindex="0"><code class="language-era">entity tag label:str | any
+action addTag op=create entity=tag route=/tags method=POST
+</code></pre></figure>
 <figure class="code"><pre tabindex="0"><code class="language-json">{&quot;error&quot;:&quot;E_EMPTY_CREATE&quot;,&quot;message&quot;:&quot;no fields supplied&quot;}
 </code></pre></figure>
 <h3 id="e_update_id">E_UPDATE_ID</h3>
