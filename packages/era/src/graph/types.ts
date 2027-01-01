@@ -35,7 +35,7 @@ export interface ActionSpec {
 
 export interface ComputeSpec {
   // Declarative row transform over an entity or another action's rows.
-  source?: string;                // entity gid or action gid producing rows
+  source?: string;                // entity, or a list or compute action
   filter?: Record<string, string>; // equality filters on row fields
   aggregate?: { fn: 'count' | 'sum' | 'avg' | 'min' | 'max'; field?: string; as: string }[];
   groupBy?: string;

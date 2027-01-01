@@ -111,8 +111,8 @@ export const COMMANDS: Command[] = [
   },
   {
     name: 'mcp', usage: ['era mcp                            stdio MCP server (graph + action tools)'],
-    about: 'Starts an MCP server on stdin and stdout. In v0.1 the graph tools ignore the arguments sent to them, so use the CLI instead. See [limitations](../limitations.md#mcp).',
-    flags: [], examples: ['echo \'{"jsonrpc":"2.0","id":1,"method":"ping"}\' | era mcp --root examples/todo'],
+    about: 'Starts an MCP server on stdin and stdout. It offers `era_map`, `era_domain`, `era_context`, `era_apply`, `era_check`, `era_impact` and `era_verify`, which work like the commands, and one tool per action in the app. `era_apply` takes the edit as text in `source`. A tool that fails sets `isError`. See [limitations](../limitations.md#mcp).',
+    flags: [], examples: ['echo \'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"era_domain","arguments":{"domain":"auth"}}}\' | era mcp --root examples/todo'],
   },
   {
     name: 'loop', usage: ['era loop list | run [--domain D] [--budget N] [--turns N] [--agent-cmd CMD] [--dry-run]'],

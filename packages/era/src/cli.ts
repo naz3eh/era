@@ -230,19 +230,21 @@ conventions:
     case 'mcp': {
       const engine = openEngine(root);
       const rl = (await import('node:readline')).createInterface({ input: process.stdin });
-      let pending = 0, closed = false;
-      const maybeExit = () => { if (closed && pending === 0) process.stdout.end(() => process.exit(0)); };
-      rl.on('line', line => {
-        if (!line.trim()) return;
-        pending++;
-        handleMcp(root, engine, JSON.parse(line), { graphTools: true })
-          .then(reply => { if (reply !== null) process.stdout.write(JSON.stringify(reply) + '\n'); })
-          .catch(e => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: (e as Error).message } }) + '\n'))
-          .finally(() => { pending--; maybeExit(); });
-      });
-      rl.on('close', () => { closed = true; maybeExit(); });
-      await new Promise(() => {});
-      return 0;
+      const send = (m: unknown) => process.stdout.write(JSON.stringify(m) + '\n');
+      // one request at a time, so a verify never sees half of a later apply
+      for await (const line of rl) {
+        if (!line.trim()) continue;
+        let msg: { id?: unknown } = {};
+        try {
+          msg = JSON.parse(line);
+          const reply = await handleMcp(root, engine, msg, { graphTools: true });
+          if (reply !== null) send(reply);
+        } catch (e) {
+          send({ jsonrpc: '2.0', id: msg?.id ?? null, error: { code: e instanceof SyntaxError ? -32700 : -32603, message: (e as Error).message } });
+        }
+      }
+      engine.close();
+      return await new Promise(r => process.stdout.end(() => r(0)));
     }
 
     case 'loop': {

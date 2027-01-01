@@ -114,7 +114,8 @@ export function mutate(root: string, app: AppGraph, ops: { op: 'add' | 'update' 
   for (const o of ops) {
     const gid = gidOf(o.domain, o.name);
     if (o.op === 'delete') {
-      if (!next.nodes.has(gid)) throw new GraphError('E_NODE_MISSING', `no node ${gid}`, { gid });
+      const found = next.nodes.get(gid);
+      if (found?.kind !== o.kind) throw new GraphError('E_NODE_MISSING', found ? `no ${o.kind} ${gid}; it is a ${found.kind}` : `no node ${gid}`, { gid });
       next.nodes.delete(gid);
       entries.push({ rev, gid, op: 'delete' });
     } else {
