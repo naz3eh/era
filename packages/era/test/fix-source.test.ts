@@ -248,3 +248,15 @@ test('era check counts only errors fix --apply can repair', () => withApp({
   assert.match(after.out, /E_FIELD_TYPE/, after.out);
   assert.doesNotMatch(after.out, /auto-repairable/, after.out);
 }));
+
+test('fix --apply reports a source that deletes a missing node, and keeps going', () => withApp({
+  'app.era': 'domain a\nentity n x:str! | any\naction l op=list entity=n handler=h\nhandler h file=handlers/h.ts\n',
+  'del.era': 'domain a\ndelete entity ghost\n',
+}, root => {
+  era(root, 'apply', 'app.era');
+  era(root, 'apply', 'del.era');
+  const fix = era(root, 'fix', '--apply');
+  assert.equal(fix.code, 1, fix.out);
+  assert.match(fix.out, /fixed E_ACTION_MODE/, fix.out);
+  assert.match(fix.out, /remaining E_NODE_MISSING a\.ghost/, fix.out);
+}));

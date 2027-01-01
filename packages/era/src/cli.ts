@@ -2,7 +2,7 @@
 // era — agent-first language CLI (v0.1 MVP). Zero runtime dependencies;
 // requires Node 22.18+ (type stripping enabled by default) or Node 22.6+
 // with --experimental-strip-types.
-import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadApp, initApp, readRevisions, GraphError } from './graph/store.ts';
@@ -19,6 +19,7 @@ import { openEngine } from './runtime/engine.ts';
 import { serveApp } from './runtime/server.ts';
 import { handleMcp } from './mcp.ts';
 import { countTokens } from './tokens.ts';
+import { COMMANDS } from './commands.ts';
 
 interface Args { _: string[]; [k: string]: string | boolean | undefined }
 
@@ -54,21 +55,7 @@ async function main(): Promise<number> {
     case '--help':
       out(`era — agent-first language CLI
 
-  era init [dir]                      scaffold an app
-  era map [--root D]                  L0 root map (~200-400 tokens)
-  era domain <name>                   L1 domain manifest
-  era context <target> [--budget N] [--since REV]
-  era apply <file|-> [--format slice|jsonpatch] [--domain D] [--no-check]
-  era check [--since REV] [--packets]
-  era impact <ref> [ref...]
-  era fix [--apply]
-  era verify [--since REV] [--json]
-  era stats [--json]
-  era build [--out dist]
-  era serve [--port N] [--host H]
-  era mcp                            stdio MCP server (graph + action tools)
-  era loop list | run [--domain D] [--budget N] [--turns N] [--agent-cmd CMD] [--dry-run]
-  era tokens <text|@file>
+${COMMANDS.flatMap(c => c.usage).map(u => `  ${u}`).join('\n')}
 
 conventions:
   node names are unique per domain across kinds — if an action "login"
@@ -288,7 +275,8 @@ conventions:
   }
 }
 
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+// realpath: npm installs the `era` bin as a symlink to this file
+const isMain = process.argv[1] && existsSync(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
 if (isMain) {
   main().then(code => process.exit(code)).catch(e => {
     if (e instanceof GraphError) {

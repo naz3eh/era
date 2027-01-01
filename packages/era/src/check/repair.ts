@@ -179,7 +179,12 @@ export function fixApply(root: string, maxRounds = 10): FixResult {
     for (const s of listSources(root)) {
       if (replay.failed || (s.hash !== null && !sources.has(s.path))) continue;
       const p = sourcePath(root, s.path);
-      applySource(root, readFileSync(p, 'utf8'), { format: s.format, domain: s.domain, check: false, file: p });
+      try {
+        applySource(root, readFileSync(p, 'utf8'), { format: s.format, domain: s.domain, check: false, file: p });
+      } catch (e) {
+        if (!(e instanceof GraphError)) throw e;
+        remaining.push({ code: e.code, node: e.gid ?? s.path, message: `${s.path} cannot be applied: ${e.message}`, repair: e.repair });
+      }
     }
 
     // 2. graph errors
