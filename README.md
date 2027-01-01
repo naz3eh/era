@@ -2,11 +2,16 @@
 
 This repo holds the architecture white paper and the v0.1 implementation of Era, a programming language and full-stack web framework designed for AI coding agents as the primary developers.
 
-Read it here:
+Read the white paper:
 
 - **Web reader:** https://era.naz3eh.com/
 - **PDF:** [whitepaper.pdf](./whitepaper.pdf) (direct link: https://era.naz3eh.com/whitepaper.pdf)
 - **Markdown, easy to feed to your own agent:** [whitepaper.md](./whitepaper.md) (direct link: https://era.naz3eh.com/whitepaper.md)
+
+Read the docs:
+
+- **Web:** https://era.naz3eh.com/docs/
+- **For coding agents:** [AGENTS.md](./AGENTS.md), [llms.txt](./llms.txt) (index) and [llms-full.txt](./llms-full.txt) (all docs in one file). Every docs page is also plain Markdown in [docs/](./docs/index.md).
 
 ## Try Era
 
