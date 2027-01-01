@@ -1,0 +1,15 @@
+{
+  "kind": "policy",
+  "rev": 1,
+  "spec": {
+    "target": "service",
+    "who": "any",
+    "ops": [
+      "read",
+      "create",
+      "update",
+      "delete",
+      "list"
+    ]
+  }
+}

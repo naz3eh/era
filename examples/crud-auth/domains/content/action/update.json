@@ -1,0 +1,10 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "op": "update",
+    "entity": "post",
+    "route": "/api/posts/update",
+    "method": "POST"
+  }
+}

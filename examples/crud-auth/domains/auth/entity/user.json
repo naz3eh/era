@@ -1,0 +1,23 @@
+{
+  "kind": "entity",
+  "rev": 1,
+  "spec": {
+    "fields": [
+      {
+        "name": "email",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "pass",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "role",
+        "type": "str",
+        "default": "user"
+      }
+    ]
+  }
+}

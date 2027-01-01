@@ -1,0 +1,72 @@
+{
+  "kind": "accept",
+  "rev": 1,
+  "spec": {
+    "steps": [
+      {
+        "do": "call",
+        "action": "auth.signup",
+        "with": {
+          "email": "c@x.com",
+          "pass": "pw"
+        },
+        "as": "u"
+      },
+      {
+        "do": "user",
+        "user": "$u"
+      },
+      {
+        "do": "call",
+        "action": "booking.create",
+        "with": {
+          "service": 1,
+          "customer": "Carol",
+          "date": "2026-02-01",
+          "slot": "10:00"
+        },
+        "as": "b"
+      },
+      {
+        "do": "expect",
+        "action": "booking.list",
+        "where": {
+          "customer": "Carol",
+          "slot": "10:00"
+        }
+      },
+      {
+        "do": "expect",
+        "action": "booking.slots",
+        "input": {
+          "date": "2026-02-01"
+        },
+        "where": {
+          "slot": "10:00",
+          "booked": 1
+        }
+      },
+      {
+        "do": "call",
+        "action": "booking.cancel",
+        "with": {
+          "id": "$b.id",
+          "status": "cancelled"
+        }
+      },
+      {
+        "do": "expect",
+        "action": "booking.list",
+        "where": {
+          "customer": "Carol",
+          "status": "cancelled"
+        }
+      },
+      {
+        "do": "expect",
+        "view": "/bookings",
+        "contains": "cancelled"
+      }
+    ]
+  }
+}

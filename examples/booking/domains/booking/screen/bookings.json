@@ -1,0 +1,37 @@
+{
+  "kind": "screen",
+  "rev": 1,
+  "spec": {
+    "route": "/bookings",
+    "blocks": [
+      {
+        "type": "list",
+        "action": "booking.list",
+        "fields": [
+          "service",
+          "customer",
+          "date",
+          "slot",
+          "status"
+        ]
+      },
+      {
+        "type": "form",
+        "name": "cancelForm",
+        "action": "booking.cancel",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "str",
+            "default": "cancelled"
+          }
+        ]
+      }
+    ]
+  }
+}

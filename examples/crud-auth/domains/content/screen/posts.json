@@ -1,0 +1,22 @@
+{
+  "kind": "screen",
+  "rev": 1,
+  "spec": {
+    "route": "/posts",
+    "blocks": [
+      {
+        "type": "text",
+        "content": "Community feed"
+      },
+      {
+        "type": "list",
+        "action": "content.feed",
+        "fields": [
+          "title",
+          "owner",
+          "status"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "accept",
+  "rev": 1,
+  "spec": {
+    "steps": [
+      {
+        "do": "call",
+        "action": "shop.sales"
+      }
+    ]
+  }
+}

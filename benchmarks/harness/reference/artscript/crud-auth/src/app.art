@@ -1,0 +1,80 @@
+model Account {
+  id: ID
+  email: Email
+  password: String
+  name: String
+  role: String
+}
+
+api accounts: Account
+
+auth accounts
+
+model Post {
+  id: ID
+  title: String min=1
+  body: String
+  status: String = "published"
+  owner: ID
+}
+
+api posts: Post private readonly
+
+server fn feed() {
+  return db.posts.list()
+}
+
+server fn createPost(input) {
+  if (!me) fail("login required", 401)
+  input.status = input.status ?? "published"
+  input.owner = String(me.id)
+  return db.posts.create(input)
+}
+
+server fn updatePost(id, patch) {
+  if (!me) fail("login required", 401)
+  const row = db.posts.get(id)
+  if (!row) fail("not found", 404)
+  if (String(row.owner) !== String(me.id) && me.role !== "admin") fail("forbidden", 403)
+  return db.posts.update(id, patch)
+}
+
+server fn deletePost(id) {
+  if (!me) fail("login required", 401)
+  if (me.role !== "admin") fail("forbidden", 403)
+  db.posts.remove(id)
+  return { deleted: 1 }
+}
+
+page Posts "/posts" {
+  data posts = server.feed()
+  column gap=4 {
+    title "Posts"
+    for p in posts key p.id {
+      column gap=1 {
+        title p.title
+        text p.body
+        text p.status
+      }
+    }
+  }
+}
+
+page New "/new" {
+  state title = ""
+  state body = ""
+  state status = "published"
+  column gap=4 {
+    title "New post"
+    form {
+      input title placeholder="Title" required
+      input body placeholder="Body"
+      input status placeholder="Status"
+      button "Create" primary -> create()
+    }
+  }
+
+  fn create() {
+    server.createPost({ title, body, status })
+  }
+}

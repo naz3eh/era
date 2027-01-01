@@ -1,0 +1,12 @@
+{
+  "auth": { "type": "header", "name": "x-user-email" },
+  "ops": {
+    "user.signup": { "method": "POST", "path": "/api/signup" },
+    "user.login": { "method": "POST", "path": "/api/login" },
+    "task.create": { "method": "POST", "path": "/api/tasks" },
+    "task.list": { "method": "GET", "path": "/api/tasks" },
+    "task.update": { "method": "POST", "path": "/api/tasks/update" },
+    "task.delete": { "method": "POST", "path": "/api/tasks/delete" },
+    "page.tasks": { "method": "GET", "path": "/tasks" }
+  }
+}

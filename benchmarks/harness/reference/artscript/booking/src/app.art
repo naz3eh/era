@@ -1,0 +1,96 @@
+model User {
+  id: ID
+  email: Email
+  password: String
+  name: String
+}
+
+api users: User
+
+auth users
+
+model Service {
+  id: ID
+  name: String min=1
+  duration: Number = 30
+  price: Number = 0
+}
+
+api services: Service
+
+model Booking {
+  id: ID
+  service: Service
+  customer: String
+  date: String
+  slot: String
+  status: String = "confirmed"
+  owner: ID
+}
+
+api bookings: Booking private
+
+server fn slots(date) {
+  const rows = db.bookings.list()
+  const counts = {}
+  for b in rows {
+    if (b.date === date) counts[b.slot] = (counts[b.slot] ?? 0) + 1
+  }
+  const out = []
+  for [slot, booked] in Object.entries(counts) {
+    out.push({ slot, booked })
+  }
+  return out
+}
+
+page Services "/services" {
+  data services = api.services.list()
+  column gap=4 {
+    title "Services"
+    for s in services key s.id {
+      row gap=2 {
+        text s.name
+        text s.duration + "min $" + s.price
+      }
+    }
+  }
+}
+
+page Bookings "/bookings" {
+  data me = auth.me()
+  data bookings = api.bookings.list()
+  column gap=4 {
+    title "Bookings"
+    text me?.email ?? "sign in to see your bookings"
+    for b in bookings key b.id {
+      row gap=2 {
+        text b.customer
+        text b.slot
+        text b.date
+        text b.status
+      }
+    }
+  }
+}
+
+page Book "/book" {
+  data services = api.services.list()
+  state customer = ""
+  state date = ""
+  state slot = ""
+  state service = ""
+  column gap=4 {
+    title "Book a service"
+    form {
+      input service placeholder="Service id"
+      input customer placeholder="Customer name"
+      input date placeholder="YYYY-MM-DD" type=date
+      input slot placeholder="10:00"
+      button "Book" primary -> book()
+    }
+  }
+
+  fn book() {
+    api.bookings.create({ service, customer, date, slot })
+  }
+}

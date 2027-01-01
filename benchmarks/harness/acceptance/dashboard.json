@@ -1,0 +1,21 @@
+[
+  { "do": "call", "op": "sale.create", "args": { "item": "Widget", "qty": 2, "amount": 19.98, "region": "west" },
+    "expect": { "status": 201, "jsonHas": { "item": "Widget" } } },
+  { "do": "call", "op": "sale.create", "args": { "item": "Gadget", "qty": 1, "amount": 49.0, "region": "east" },
+    "expect": { "status": 201 } },
+  { "do": "call", "op": "sale.create", "args": { "item": "Widget", "qty": 3, "amount": 29.97, "region": "west" },
+    "expect": { "status": 201 } },
+  { "do": "call", "op": "totals.query",
+    "expect": { "status": 200, "count": 1, "jsonHas": { "rows": [{ "revenue": 98.95, "orders": 3, "units": 6 }] } } },
+  { "do": "call", "op": "byRegion.query",
+    "expect": { "status": 200, "count": 2, "jsonHas": { "rows": [{ "region": "west", "revenue": 49.95, "orders": 2 }, { "region": "east", "revenue": 49.0, "orders": 1 }] } } },
+  { "do": "call", "op": "byRegion.query", "args": { "region": "west" },
+    "expect": { "status": 200, "count": 1, "jsonHas": { "rows": [{ "region": "west", "revenue": 49.95, "orders": 2 }] } } },
+  { "do": "call", "op": "recent.query",
+    "expect": { "status": 200, "count": 3, "jsonHas": { "rows": [{ "item": "Widget", "qty": 3, "amount": 29.97 }] } } },
+  { "do": "call", "op": "sale.list",
+    "expect": { "status": 200, "count": 3 } },
+  { "do": "call", "op": "page.dashboard",
+    "expect": { "status": 200, "contains": "Sales dashboard" } },
+  { "do": "expect", "expect": { "contains": "revenue" } }
+]

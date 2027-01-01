@@ -1,0 +1,15 @@
+domain auth exports=user,user_policy,signup,login
+entity user email:str! pass:str! role:str=user | any
+action signup op=create entity=user route=/api/signup method=POST
+handler loginHandler file=handlers/login.ts
+action login handler=loginHandler route=/api/login method=POST
+
+domain tasks imports=auth exports=task,task_policy,list,create,update,delete,tasks
+entity task title:str! done:bool=false owner:user | owner
+action list op=list entity=task route=/api/tasks method=GET
+action create op=create entity=task route=/api/tasks method=POST
+action update op=update entity=task route=/api/tasks/update method=POST
+action delete op=delete entity=task route=/api/tasks/delete method=POST
+screen tasks @/tasks + text "My tasks" + list tasks.list fields=title,done,owner + form newTask action=tasks.create fields=title:str!,done:bool=false + form completeTask action=tasks.update fields=id:int!,done:bool=false
+ok todo-flow: call auth.signup email="a@x.com" pass="pw" as u ; user $u ; call tasks.create title="Buy milk" => tasks.list has title="Buy milk" done=false ; call tasks.create title="Write paper" as t2 ; call tasks.update id=$t2.id done=true => tasks.list has title="Write paper" done=true ; view /tasks contains "Buy milk" form newTask fields title,done
+ok todo-ownership: call auth.signup email="b@x.com" pass="pw" as u2 ; user $u2 ; => tasks.list count 0 ; call tasks.create title="B task" => tasks.list has title="B task" ; user a@x.com ; => tasks.list count 2 ; => tasks.list has title="Buy milk"

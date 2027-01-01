@@ -1,0 +1,23 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "route": "/api/byRegion",
+    "method": "GET",
+    "compute": {
+      "source": "sale",
+      "groupBy": "region",
+      "aggregate": [
+        {
+          "fn": "sum",
+          "field": "amount",
+          "as": "revenue"
+        },
+        {
+          "fn": "count",
+          "as": "orders"
+        }
+      ]
+    }
+  }
+}

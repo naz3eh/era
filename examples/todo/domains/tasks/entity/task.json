@@ -1,0 +1,22 @@
+{
+  "kind": "entity",
+  "rev": 1,
+  "spec": {
+    "fields": [
+      {
+        "name": "title",
+        "type": "str",
+        "required": true
+      },
+      {
+        "name": "done",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "owner",
+        "type": "user"
+      }
+    ]
+  }
+}

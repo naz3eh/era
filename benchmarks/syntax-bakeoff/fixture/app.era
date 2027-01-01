@@ -1,0 +1,18 @@
+domain catalog exports=book,book_policy,list,create,get
+entity book title:str! author:str isbn:str year:int available:bool=true | any
+action list op=list entity=book route=/api/books method=GET
+action create op=create entity=book route=/api/books method=POST
+action get op=get entity=book route=/api/books/get method=GET
+
+domain members exports=member,member_policy,signup
+entity member name:str! email:str! role:str=member | any
+action signup op=create entity=member route=/api/signup method=POST
+
+domain loans imports=catalog,members exports=loan,loan_policy,list,create,close,loans
+entity loan book:book! borrower:str! due:str status:str=active owner:member
+policy loan_policy on loan who=owner ops=read,create,update,delete,list
+action list op=list entity=loan route=/api/loans method=GET
+action create op=create entity=loan route=/api/loans method=POST
+action close op=update entity=loan route=/api/loans/close method=POST
+screen loans @/loans + text "My loans" + list loans.list fields=book,borrower,due,status + form newLoan action=loans.create fields=book:int!,borrower:str!,due:str!
+ok loan-flow: call members.signup name="Ann" email="a@x.com" as m ; user $m ; call catalog.create title="Dune" author="Herbert" as b ; call loans.create book=$b.id borrower="Ann" due="2026-01-01" as l => loans.list has borrower="Ann" status="active" ; call loans.close id=$l.id status="returned" => loans.list has borrower="Ann" status="returned" ; view /loans contains "returned"

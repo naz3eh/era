@@ -1,0 +1,125 @@
+{
+  "kind": "accept",
+  "rev": 1,
+  "spec": {
+    "steps": [
+      {
+        "do": "call",
+        "action": "auth.signup",
+        "with": {
+          "email": "a@x.com",
+          "pass": "pw"
+        },
+        "as": "u"
+      },
+      {
+        "do": "user",
+        "user": "$u"
+      },
+      {
+        "do": "call",
+        "action": "content.create",
+        "with": {
+          "title": "Hello",
+          "body": "first post"
+        }
+      },
+      {
+        "do": "expect",
+        "action": "content.feed",
+        "where": {
+          "title": "Hello"
+        }
+      },
+      {
+        "do": "expect",
+        "action": "content.list",
+        "count": 1
+      },
+      {
+        "do": "call",
+        "action": "content.create",
+        "with": {
+          "title": "Draft",
+          "body": "wip",
+          "status": "draft"
+        },
+        "as": "p2"
+      },
+      {
+        "do": "call",
+        "action": "content.update",
+        "with": {
+          "id": "$p2.id",
+          "title": "Draft v2"
+        }
+      },
+      {
+        "do": "expect",
+        "action": "content.list",
+        "where": {
+          "title": "Draft v2"
+        }
+      },
+      {
+        "do": "call",
+        "action": "auth.login",
+        "with": {
+          "email": "a@x.com",
+          "pass": "pw"
+        },
+        "as": "lg"
+      },
+      {
+        "do": "user",
+        "user": "$lg.id"
+      },
+      {
+        "do": "expect",
+        "action": "content.list",
+        "count": 2
+      },
+      {
+        "do": "call",
+        "action": "auth.signup",
+        "with": {
+          "email": "admin@x.com",
+          "pass": "pw",
+          "role": "admin"
+        },
+        "as": "adm"
+      },
+      {
+        "do": "user",
+        "user": "$adm"
+      },
+      {
+        "do": "call",
+        "action": "content.delete",
+        "with": {
+          "id": "$p2.id"
+        }
+      },
+      {
+        "do": "expect",
+        "action": "content.feed",
+        "count": 1
+      },
+      {
+        "do": "expect",
+        "action": "content.list",
+        "count": 0
+      },
+      {
+        "do": "expect",
+        "view": "/new",
+        "form": "newPost",
+        "fields": [
+          "title",
+          "body",
+          "status"
+        ]
+      }
+    ]
+  }
+}

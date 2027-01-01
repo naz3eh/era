@@ -1,0 +1,13 @@
+{
+  "auth": { "type": "session", "cookie": "art_session" },
+  "normalize": "arrayToRows",
+  "ops": {
+    "user.signup": { "method": "POST", "path": "/api/_auth/signup", "body": { "email": "$email", "password": "$pass", "name": "$name|User" } },
+    "user.login": { "method": "POST", "path": "/api/_auth/login", "body": { "email": "$email", "password": "$pass" } },
+    "task.create": { "method": "POST", "path": "/api/tasks" },
+    "task.list": { "method": "GET", "path": "/api/tasks" },
+    "task.update": { "method": "PATCH", "path": "/api/tasks/$id", "body": { "title": "$title", "done": "$done" } },
+    "task.delete": { "method": "DELETE", "path": "/api/tasks/$id", "body": false, "emptyTo": { "deleted": 1 } },
+    "page.tasks": { "method": "GET", "path": "/tasks" }
+  }
+}

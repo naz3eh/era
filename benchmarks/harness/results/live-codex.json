@@ -1,0 +1,3690 @@
+{
+  "generatedAt": "2026-12-30T13:23:02.454Z",
+  "agent": "codex",
+  "model": "gpt-6.3-astra",
+  "runs": 3,
+  "stacks": [
+    "artscript",
+    "era",
+    "nextjs"
+  ],
+  "tasks": [
+    "booking",
+    "crud-auth",
+    "dashboard",
+    "todo"
+  ],
+  "results": [
+    {
+      "task": "booking",
+      "stack": "artscript",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 26924,
+        "cachedInput": 576165,
+        "cacheWrite": 0,
+        "output": 7781
+      },
+      "turns": 30,
+      "contextCurve": null,
+      "agentWallMs": 228350.562958,
+      "costUsd": 0.757098,
+      "buildOk": true,
+      "buildWallMs": 520.8202090000268,
+      "verifyWallMs": 206.32045799994376,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 37.6
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 11.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 5.1
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 6.8
+        }
+      ],
+      "acceptanceWallMs": 67.75799999991432,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "10 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack booking app in ArtScript.\n\n- [Services](http://localhost:3591/services) — public catalog and service creation\n- [Book an appointment](http://localhost:3591/book) — booking f"
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "artscript",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 24982,
+        "cachedInput": 563289,
+        "cacheWrite": 0,
+        "output": 7361
+      },
+      "turns": 25,
+      "contextCurve": null,
+      "agentWallMs": 221008.88066600007,
+      "costUsd": 0.7196116,
+      "buildOk": true,
+      "buildWallMs": 597.9655830000993,
+      "verifyWallMs": 192.50491699995473,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 37
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 10.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 14.6
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 5
+        }
+      ],
+      "acceptanceWallMs": 73.58808299992234,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "9 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack ArtScript booking app with:\n\n- Signup, login, and session management\n- Public service listing and creation\n- Private bookings with cancellation\n- Slot counts that include ca"
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "artscript",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": null,
+      "turns": 17,
+      "contextCurve": null,
+      "agentWallMs": 1990370.9002079999,
+      "costUsd": null,
+      "buildOk": true,
+      "buildWallMs": 705.1570839998312,
+      "verifyWallMs": 198.41220799973235,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 23.9
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 9.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 12.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 5.7
+        }
+      ],
+      "acceptanceWallMs": 57.64537499984726,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "agent timeout",
+        "codex exited 1",
+        "no turn.completed event; treating run as failed",
+        "7 verification command(s) observed (per-turn attribution unsupported)",
+        "agent reported failure"
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "era",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 17929,
+        "cachedInput": 408687,
+        "cacheWrite": 0,
+        "output": 2947
+      },
+      "turns": 21,
+      "contextCurve": null,
+      "agentWallMs": 112234.47904199996,
+      "costUsd": 0.4247868,
+      "buildOk": true,
+      "buildWallMs": 138.75420800002757,
+      "verifyWallMs": 191.99970800004667,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 25.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.4
+        }
+      ],
+      "acceptanceWallMs": 33.058583999983966,
+      "notes": [
+        "5 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full booking app in `app.era` with TypeScript handlers for authentication and cancellation.\n\n- Public service catalog with default duration and price\n- Signup and login with hashed pas"
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "era",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 14319,
+        "cachedInput": 239784,
+        "cacheWrite": 0,
+        "output": 2938
+      },
+      "turns": 15,
+      "contextCurve": null,
+      "agentWallMs": 105238.78670799994,
+      "costUsd": 0.3279856,
+      "buildOk": true,
+      "buildWallMs": 128.40916699997615,
+      "verifyWallMs": 179.72649999998976,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 26.9
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.4
+        }
+      ],
+      "acceptanceWallMs": 35.313041000044905,
+      "notes": [
+        "2 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the service-booking app in `app.era` with TypeScript handlers for authentication and cancellation.\n\n- Public service catalog with default duration and price\n- Signup and login with hashed "
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "era",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 21190,
+        "cachedInput": 465165,
+        "cacheWrite": 0,
+        "output": 4377
+      },
+      "turns": 22,
+      "contextCurve": null,
+      "agentWallMs": 136674.20362499997,
+      "costUsd": 0.530666,
+      "buildOk": true,
+      "buildWallMs": 143.45250000001397,
+      "verifyWallMs": 175.00820799998473,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 25.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.9
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.5
+        }
+      ],
+      "acceptanceWallMs": 33.62408300000243,
+      "notes": [
+        "6 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack Era booking app in `app.era` with TypeScript handlers under `handlers/`.\n\n- Signup and login with hashed passwords\n- Public service catalog and creation\n- Owner-scoped booki"
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "nextjs",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 21571,
+        "cachedInput": 547951,
+        "cacheWrite": 0,
+        "output": 11060
+      },
+      "turns": 25,
+      "contextCurve": null,
+      "agentWallMs": 313400.73258399987,
+      "costUsd": 0.8341484,
+      "buildOk": true,
+      "buildWallMs": 556.2506670001894,
+      "verifyWallMs": 1539.8702920000069,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 33.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.5
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 3.4
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.8
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 3.2
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 6.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 5.5
+        }
+      ],
+      "acceptanceWallMs": 72.47779199993238,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "3 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack booking app with Next.js 16, TypeScript, Drizzle ORM, and persistent SQLite.\n\n**Running at [http://localhost:3231](http://localhost:3231)**\n\nAll requested pages and API endp"
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "nextjs",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": null,
+      "turns": 19,
+      "contextCurve": null,
+      "agentWallMs": 1658070.928792,
+      "costUsd": null,
+      "buildOk": true,
+      "buildWallMs": 729.1660830001347,
+      "verifyWallMs": 1823.8172079999931,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 35.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.4
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 3.1
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 3.4
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 6.2
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 4.6
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 5.1
+        }
+      ],
+      "acceptanceWallMs": 71.9132499997504,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "agent timeout",
+        "codex exited 1",
+        "no turn.completed event; treating run as failed",
+        "4 verification command(s) observed (per-turn attribution unsupported)",
+        "error event: {\"type\":\"error\",\"message\":\"Reconnecting... 2/5 (request timed out)\"}",
+        "agent reported failure"
+      ]
+    },
+    {
+      "task": "booking",
+      "stack": "nextjs",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 22475,
+        "cachedInput": 565172,
+        "cacheWrite": 0,
+        "output": 11569
+      },
+      "turns": 23,
+      "contextCurve": null,
+      "agentWallMs": 424577.6622499996,
+      "costUsd": 0.8686288000000001,
+      "buildOk": true,
+      "buildWallMs": 534.642667000182,
+      "verifyWallMs": 1704.8100829999894,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 35
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.8
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 4.3
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 3.3
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 3
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 6.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 6.1
+        }
+      ],
+      "acceptanceWallMs": 76.10575000010431,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "3 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack booking app with Next.js 16, TypeScript, Drizzle ORM, and persistent SQLite storage.\n\n- Signup and login with hashed passwords\n- Public service catalog and creation\n- Owner-"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "artscript",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 26832,
+        "cachedInput": 601076,
+        "cacheWrite": 0,
+        "output": 7734
+      },
+      "turns": 31,
+      "contextCurve": null,
+      "agentWallMs": 284111.156667,
+      "costUsd": 0.7644464,
+      "buildOk": true,
+      "buildWallMs": 392.2837500000023,
+      "verifyWallMs": 184.6124579999596,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 26.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 22.5
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 22.2
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 21.5
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 8.5
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 4.5
+        }
+      ],
+      "acceptanceWallMs": 116.19129200000316,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "10 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the ArtScript community posts app with authentication, a public feed, private post lists, owner-scoped editing, and admin-only deletion.\n\n- `/posts` renders the public feed.\n- `/new` rende"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "artscript",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 24924,
+        "cachedInput": 441514,
+        "cacheWrite": 0,
+        "output": 7285
+      },
+      "turns": 20,
+      "contextCurve": null,
+      "agentWallMs": 204447.706167,
+      "costUsd": 0.6673975999999999,
+      "buildOk": true,
+      "buildWallMs": 412.3231660000165,
+      "verifyWallMs": 196.69941699999617,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 23.4
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 19.2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 18.4
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 19.6
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 9
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 4.6
+        }
+      ],
+      "acceptanceWallMs": 101.16487499995856,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "6 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the ArtScript community posts app with:\n\n- Signup, login, and cookie-based sessions\n- Public feed at `/posts` and create-post form at `/new`\n- Owner-scoped private posts and editing\n- Admi"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "artscript",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 28450,
+        "cachedInput": 702201,
+        "cacheWrite": 0,
+        "output": 8396
+      },
+      "turns": 30,
+      "contextCurve": null,
+      "agentWallMs": 257244.85462499998,
+      "costUsd": 0.8443204,
+      "buildOk": true,
+      "buildWallMs": 379.19087499997113,
+      "verifyWallMs": 177.38704200007487,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 30.4
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 21.9
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 19.8
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 18
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 8.7
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 4.2
+        }
+      ],
+      "acceptanceWallMs": 109.40720799996052,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "7 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the ArtScript community posts app with authentication, a public feed, private post listings, owner-scoped editing, and admin-only deletion.\n\n- `/posts` — server-rendered community feed\n- `"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "era",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 17829,
+        "cachedInput": 348133,
+        "cacheWrite": 0,
+        "output": 3397
+      },
+      "turns": 19,
+      "contextCurve": null,
+      "agentWallMs": 121516.97312500002,
+      "costUsd": 0.4177652,
+      "buildOk": true,
+      "buildWallMs": 130.5369579999242,
+      "verifyWallMs": 160.13299999991432,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 24.2
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 19.6
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 19
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 19.4
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.2
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.2
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0.3
+        }
+      ],
+      "acceptanceWallMs": 91.19804200017825,
+      "notes": [
+        "4 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the community posts app in `app.era` with TypeScript handlers for authentication and post validation.\n\n- Signup and login with salted password hashing\n- Public feed and owner-only listing,"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "era",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 15616,
+        "cachedInput": 319008,
+        "cacheWrite": 0,
+        "output": 3169
+      },
+      "turns": 18,
+      "contextCurve": null,
+      "agentWallMs": 105965.23941700021,
+      "costUsd": 0.3792912,
+      "buildOk": true,
+      "buildWallMs": 136.2368340000976,
+      "verifyWallMs": 150.09599999990314,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 25.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 20.1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 19
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 19.6
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0.2
+        }
+      ],
+      "acceptanceWallMs": 90.87174999993294,
+      "notes": [
+        "4 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the community posts app in `app.era` with TypeScript handlers for authentication and post writes.\n\n- Public feed and owner-only post management\n- Admin-only deletion\n- Signup and login wit"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "era",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": null,
+      "turns": 14,
+      "contextCurve": null,
+      "agentWallMs": 1482415.271541,
+      "costUsd": null,
+      "buildOk": true,
+      "buildWallMs": 124.3957090000622,
+      "verifyWallMs": 201.5560420001857,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 24.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 20.8
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 21
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 21.3
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0.3
+        }
+      ],
+      "acceptanceWallMs": 95.22604099987075,
+      "notes": [
+        "agent timeout",
+        "codex exited 1",
+        "no turn.completed event; treating run as failed",
+        "3 verification command(s) observed (per-turn attribution unsupported)",
+        "error event: {\"type\":\"error\",\"message\":\"Reconnecting... 2/5 (request timed out)\"}",
+        "agent reported failure"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "nextjs",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 17804,
+        "cachedInput": 414941,
+        "cacheWrite": 0,
+        "output": 8247
+      },
+      "turns": 22,
+      "contextCurve": null,
+      "agentWallMs": 260823.844459,
+      "costUsd": 0.6382884,
+      "buildOk": true,
+      "buildWallMs": 325.941708999977,
+      "verifyWallMs": 1215.3190830000385,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 33
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 22.4
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 21.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 21
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 3.7
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 3.1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 3.9
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 4.4
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 4
+        }
+      ],
+      "acceptanceWallMs": 129.84762499999488,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "4 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the Next.js 16 community posts app with Drizzle ORM and persistent SQLite storage.\n\n- All six API routes support the requested authentication and access rules.\n- [Public feed](http://local"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "nextjs",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 18769,
+        "cachedInput": 402367,
+        "cacheWrite": 0,
+        "output": 8491
+      },
+      "turns": 18,
+      "contextCurve": null,
+      "agentWallMs": 248421.45208299998,
+      "costUsd": 0.6507388000000001,
+      "buildOk": true,
+      "buildWallMs": 366.87737499998184,
+      "verifyWallMs": 1364.2012499999837,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 30.9
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 21.6
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 23.1
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 21
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.7
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 4.5
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1.9
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 4.6
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 3.9
+        }
+      ],
+      "acceptanceWallMs": 129.8262499999837,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "4 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack community posts app using Next.js 16, TypeScript, Drizzle ORM, and SQLite.\n\n- All six API routes and both server-rendered pages are complete.\n- Signup and login support hash"
+      ]
+    },
+    {
+      "task": "crud-auth",
+      "stack": "nextjs",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 18779,
+        "cachedInput": 410164,
+        "cacheWrite": 0,
+        "output": 9649
+      },
+      "turns": 21,
+      "contextCurve": null,
+      "agentWallMs": 267332.87370799994,
+      "costUsd": 0.7002575999999999,
+      "buildOk": true,
+      "buildWallMs": 678.2544579999521,
+      "verifyWallMs": 1348.4178329999559,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 31.1
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 19.9
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 19.8
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 19
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2.8
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 3.3
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 1.8
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 2.1
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 4.7
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 4
+        }
+      ],
+      "acceptanceWallMs": 119.51708399993367,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "2 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack community posts app using Next.js 16, TypeScript, Drizzle ORM, and SQLite.\n\n- All six API routes and both server-rendered pages are complete.\n- Signup, login, ownership rest"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "artscript",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 31198,
+        "cachedInput": 841503,
+        "cacheWrite": 0,
+        "output": 8983
+      },
+      "turns": 32,
+      "contextCurve": null,
+      "agentWallMs": 284022.80979200033,
+      "costUsd": 0.9455051999999999,
+      "buildOk": true,
+      "buildWallMs": 548.9576249998063,
+      "verifyWallMs": 202.67395900003612,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 21
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 28.229958000127226,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "16 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the ArtScript sales dashboard with public sales CRUD, live analytics, regional filtering, recent sales, and CSV export.\n\nVerified the production build, type checks, API behavior, authentic"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "artscript",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 32068,
+        "cachedInput": 831688,
+        "cacheWrite": 0,
+        "output": 7644
+      },
+      "turns": 29,
+      "contextCurve": null,
+      "agentWallMs": 241474.3454160001,
+      "costUsd": 0.8949792,
+      "buildOk": true,
+      "buildWallMs": 513.0720830000937,
+      "verifyWallMs": 216.19100000010803,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 21.1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 29.415874999947846,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "14 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack ArtScript dashboard, running at [localhost:4178](http://localhost:4178).\n\n- Public sales CRUD with persistent SQLite storage\n- Revenue, orders, units, regional breakdowns, a"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "artscript",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": null,
+      "turns": 2,
+      "contextCurve": null,
+      "agentWallMs": 9954.650375000201,
+      "costUsd": null,
+      "buildOk": true,
+      "buildWallMs": 2250.069250000175,
+      "verifyWallMs": 188.4380419999361,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": false,
+          "ms": 0.7,
+          "error": "status 200 not in 201"
+        },
+        {
+          "i": 1,
+          "ok": false,
+          "ms": 0.3,
+          "error": "status 200 not in 201"
+        },
+        {
+          "i": 2,
+          "ok": false,
+          "ms": 0.3,
+          "error": "status 200 not in 201"
+        },
+        {
+          "i": 3,
+          "ok": false,
+          "ms": 0.5,
+          "error": "jsonHas failed: {\"rows\":[{\"revenue\":98.95,\"orders\":3,\"units\":6}]} not subset of null"
+        },
+        {
+          "i": 4,
+          "ok": false,
+          "ms": 0.4,
+          "error": "jsonHas failed: {\"rows\":[{\"region\":\"west\",\"revenue\":49.95,\"orders\":2},{\"region\":\"east\",\"revenue\":49,\"orders\":1}]} not subset of null"
+        },
+        {
+          "i": 5,
+          "ok": false,
+          "ms": 0.4,
+          "error": "jsonHas failed: {\"rows\":[{\"region\":\"west\",\"revenue\":49.95,\"orders\":2}]} not subset of null"
+        },
+        {
+          "i": 6,
+          "ok": false,
+          "ms": 0.3,
+          "error": "jsonHas failed: {\"rows\":[{\"item\":\"Widget\",\"qty\":3,\"amount\":29.97}]} not subset of null"
+        },
+        {
+          "i": 7,
+          "ok": false,
+          "ms": 0.4,
+          "error": "count n/a != 3"
+        },
+        {
+          "i": 8,
+          "ok": false,
+          "ms": 0.4,
+          "error": "body missing \"Sales dashboard\""
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 0,
+          "error": "body missing \"revenue\""
+        }
+      ],
+      "acceptanceWallMs": 3.7162500000558794,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "codex exited 1",
+        "no turn.completed event; treating run as failed",
+        "error event: {\"type\":\"turn.failed\",\"error\":{\"message\":\"You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again ",
+        "agent reported failure",
+        "acceptance 0/10 ok; first failure step 0: status 200 not in 201"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "era",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 16700,
+        "cachedInput": 323080,
+        "cacheWrite": 0,
+        "output": 3459
+      },
+      "turns": 18,
+      "contextCurve": null,
+      "agentWallMs": 118538.08304100006,
+      "costUsd": 0.401192,
+      "buildOk": true,
+      "buildWallMs": 138.20133299997542,
+      "verifyWallMs": 135.71025000000373,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 4.8
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 9.650540999951772,
+      "notes": [
+        "5 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the sales dashboard in `app.era` with TypeScript handlers for authentication, validation, empty-store totals, and newest-first sales.\n\n- All required HTTP endpoints and the server-rendered"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "era",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 16088,
+        "cachedInput": 367676,
+        "cacheWrite": 0,
+        "output": 3202
+      },
+      "turns": 20,
+      "contextCurve": null,
+      "agentWallMs": 122694.86175000004,
+      "costUsd": 0.4038544,
+      "buildOk": true,
+      "buildWallMs": 135.31462499999907,
+      "verifyWallMs": 133.96745799994096,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 4.6
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 9.988958000089042,
+      "notes": [
+        "4 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the sales dashboard in `app.era` with TypeScript handlers for authentication, sale creation, and empty-store totals.\n\n- Public sales CRUD and all three analytics endpoints.\n- Server-render"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "era",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 14550,
+        "cachedInput": 337927,
+        "cacheWrite": 0,
+        "output": 3134
+      },
+      "turns": 18,
+      "contextCurve": null,
+      "agentWallMs": 102655.19066700002,
+      "costUsd": 0.37693080000000007,
+      "buildOk": true,
+      "buildWallMs": 126.26670799998101,
+      "verifyWallMs": 134.39133299991954,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 4.7
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 10.844541999977082,
+      "notes": [
+        "4 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the sales dashboard in `app.era` with supporting TypeScript handlers.\n\n- Public sales CRUD and account signup/login\n- Revenue, orders, units, and regional analytics\n- Five most recent sale"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "nextjs",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 16765,
+        "cachedInput": 316280,
+        "cacheWrite": 0,
+        "output": 7700
+      },
+      "turns": 19,
+      "contextCurve": null,
+      "agentWallMs": 233497.90599999996,
+      "costUsd": 0.568632,
+      "buildOk": true,
+      "buildWallMs": 407.70095899980515,
+      "verifyWallMs": 1605.8863750002347,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 13
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.6
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2.5
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 7.7
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 37.203875000122935,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "2 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack sales dashboard using Next.js 16, TypeScript, Drizzle ORM, and SQLite.\n\n- Public sales creation and listing\n- Revenue, orders, units, regional analytics, and five most recen"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "nextjs",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 16428,
+        "cachedInput": 338821,
+        "cacheWrite": 0,
+        "output": 7263
+      },
+      "turns": 20,
+      "contextCurve": null,
+      "agentWallMs": 209394.0116249998,
+      "costUsd": 0.5574724,
+      "buildOk": true,
+      "buildWallMs": 530.5767909996212,
+      "verifyWallMs": 2024.2639999999665,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 13.6
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 3.3
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 2.9
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.5
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 6.9
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 37.431374999694526,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "3 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack sales dashboard with Next.js 16, TypeScript, Drizzle ORM, and SQLite.\n\n- Public sales creation and listing\n- Revenue, orders, units, regional breakdowns, and five most recen"
+      ]
+    },
+    {
+      "task": "dashboard",
+      "stack": "nextjs",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": null,
+      "turns": 7,
+      "contextCurve": null,
+      "agentWallMs": 51208.45033300016,
+      "costUsd": null,
+      "buildOk": true,
+      "buildWallMs": 534.9815830001608,
+      "verifyWallMs": 2476.3859999999404,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": false,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": false,
+          "ms": 5.1,
+          "error": "status 404 not in 201"
+        },
+        {
+          "i": 1,
+          "ok": false,
+          "ms": 1.5,
+          "error": "status 404 not in 201"
+        },
+        {
+          "i": 2,
+          "ok": false,
+          "ms": 1.7,
+          "error": "status 404 not in 201"
+        },
+        {
+          "i": 3,
+          "ok": false,
+          "ms": 1.9,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 4,
+          "ok": false,
+          "ms": 1.3,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 5,
+          "ok": false,
+          "ms": 1.5,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 6,
+          "ok": false,
+          "ms": 1.6,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 7,
+          "ok": false,
+          "ms": 3.6,
+          "error": "status 404 not in 200"
+        },
+        {
+          "i": 8,
+          "ok": false,
+          "ms": 1.6,
+          "error": "body missing \"Sales dashboard\""
+        },
+        {
+          "i": 9,
+          "ok": false,
+          "ms": 0,
+          "error": "body missing \"revenue\""
+        }
+      ],
+      "acceptanceWallMs": 19.723790999967605,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "codex exited 1",
+        "no turn.completed event; treating run as failed",
+        "error event: {\"type\":\"turn.failed\",\"error\":{\"message\":\"You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again ",
+        "agent reported failure",
+        "acceptance 0/10 ok; first failure step 0: status 404 not in 201"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "artscript",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 35693,
+        "cachedInput": 636189,
+        "cacheWrite": 0,
+        "output": 6933
+      },
+      "turns": 24,
+      "contextCurve": null,
+      "agentWallMs": 251164.56949999998,
+      "costUsd": 0.8173395999999999,
+      "buildOk": true,
+      "buildWallMs": 430.9574159999902,
+      "verifyWallMs": 190.63574999998673,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 25.4
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 22.1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 21.9
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 20.8
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.4
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 1.2
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 16.3
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 115.1875,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "8 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack ArtScript task manager.\n\n[Open My tasks](http://localhost:4348/tasks)\n\n- Signup, login, and cookie-based sessions\n- Private task creation, editing, completion, filtering, an"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "artscript",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 30034,
+        "cachedInput": 624146,
+        "cacheWrite": 0,
+        "output": 8793
+      },
+      "turns": 25,
+      "contextCurve": null,
+      "agentWallMs": 249746.21470799998,
+      "costUsd": 0.8416504,
+      "buildOk": true,
+      "buildWallMs": 476.54087500000605,
+      "verifyWallMs": 199.0211250000284,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 23.3
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 20.7
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 20.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 20
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 16.8
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 107.83158300002106,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "6 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack ArtScript task manager.\n\n**[Open My tasks](http://localhost:3420/tasks)**\n\n- Signup, login, and cookie-based sessions\n- Private task creation, editing, completion, and delet"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "artscript",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 26223,
+        "cachedInput": 506823,
+        "cacheWrite": 0,
+        "output": 7089
+      },
+      "turns": 22,
+      "contextCurve": null,
+      "agentWallMs": 207798.49183299998,
+      "costUsd": 0.6960732,
+      "buildOk": true,
+      "buildWallMs": 471.8075840000529,
+      "verifyWallMs": 196.42191699997056,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 23.6
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 21.7
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 21.8
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 20.5
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 17.2
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 111.43537500000093,
+      "notes": [
+        "prepare: agent scaffolds via npm create artscript or art init",
+        "7 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack ArtScript task manager.\n\n**[Open My tasks](http://localhost:4178/tasks)**\n\n- Signup, login, and logout\n- Private task creation, editing, completion, and deletion\n- Active an"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "era",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 18934,
+        "cachedInput": 431703,
+        "cacheWrite": 0,
+        "output": 3889
+      },
+      "turns": 22,
+      "contextCurve": null,
+      "agentWallMs": 127375.60954199999,
+      "costUsd": 0.4797132,
+      "buildOk": true,
+      "buildWallMs": 148.59245900000678,
+      "verifyWallMs": 153.38487500000338,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 38.6
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 21.1
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 20.2
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 20.4
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.2
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 109.783792000002,
+      "notes": [
+        "3 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the task manager in `app.era` and two TypeScript handlers under `handlers/`.\n\n- Signup and login with salted password hashing\n- Owner-scoped task creation, listing, updates, and deletion\n-"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "era",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 17876,
+        "cachedInput": 301556,
+        "cacheWrite": 0,
+        "output": 3153
+      },
+      "turns": 17,
+      "contextCurve": null,
+      "agentWallMs": 105357.203375,
+      "costUsd": 0.3897504,
+      "buildOk": true,
+      "buildWallMs": 147.67487499999697,
+      "verifyWallMs": 206.01204100000905,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 27
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 22.6
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 20.9
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 20.4
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.3
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.2
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 97.86979099997552,
+      "notes": [
+        "2 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the task manager in `app.era` with TypeScript handlers under `handlers/`.\n\n- Signup and login with salted password hashes.\n- Owner-scoped task creation, listing, updates, and deletion.\n- S"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "era",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 16257,
+        "cachedInput": 341121,
+        "cacheWrite": 0,
+        "output": 3003
+      },
+      "turns": 18,
+      "contextCurve": null,
+      "agentWallMs": 107567.32041700001,
+      "costUsd": 0.38662440000000003,
+      "buildOk": true,
+      "buildWallMs": 135.4089999999851,
+      "verifyWallMs": 156.16950000001816,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 25.6
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 20.5
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 19.6
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 19.3
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 1.5
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 0.6
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 0.7
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 0.4
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.3
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 0.5
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 91.96108300000196,
+      "notes": [
+        "2 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack task manager in `app.era` with TypeScript handlers for authentication and task validation.\n\n- Signup and login with hashed passwords\n- Private, owner-scoped task CRUD\n- Serv"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "nextjs",
+      "run": 1,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 18463,
+        "cachedInput": 335173,
+        "cacheWrite": 0,
+        "output": 9012
+      },
+      "turns": 18,
+      "contextCurve": null,
+      "agentWallMs": 242587.096083,
+      "costUsd": 0.6422532,
+      "buildOk": true,
+      "buildWallMs": 385.9047910000081,
+      "verifyWallMs": 1796.8802499999874,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 34.6
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 23.8
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 23.3
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 22.5
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 4.1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 3.5
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 4.7
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 1.7
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 2.6
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 6.8
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 135.4981250000128,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "2 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack task manager with Next.js 16, Drizzle ORM, and SQLite.\n\n**Running at [http://localhost:3217/tasks](http://localhost:3217/tasks)**\n\n- Signup and login with hashed passwords\n-"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "nextjs",
+      "run": 2,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 18012,
+        "cachedInput": 370759,
+        "cacheWrite": 0,
+        "output": 8263
+      },
+      "turns": 18,
+      "contextCurve": null,
+      "agentWallMs": 221971.736917,
+      "costUsd": 0.6229196,
+      "buildOk": true,
+      "buildWallMs": 436.94650000002,
+      "verifyWallMs": 1779.4192090000142,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 36.2
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 26.5
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 25.5
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 24
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 4.1
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 3.2
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 3.1
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 5.4
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 2.4
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 3.6
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 1.6
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 7.2
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 148.23616700002458,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "2 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack task manager with Next.js 16, TypeScript, Drizzle ORM, and SQLite.\n\n**Running at [http://localhost:3219/tasks](http://localhost:3219/tasks)**\n\n- Signup and login with hashed"
+      ]
+    },
+    {
+      "task": "todo",
+      "stack": "nextjs",
+      "run": 3,
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "usage": {
+        "uncachedInput": 22440,
+        "cachedInput": 544492,
+        "cacheWrite": 0,
+        "output": 11177
+      },
+      "turns": 26,
+      "contextCurve": null,
+      "agentWallMs": 299712.118417,
+      "costUsd": 0.8443968000000001,
+      "buildOk": true,
+      "buildWallMs": 729.3133330000564,
+      "verifyWallMs": 1776.7621670000954,
+      "verifyOk": true,
+      "verifyTokens": null,
+      "acceptancePass": true,
+      "acceptanceSteps": [
+        {
+          "i": 0,
+          "ok": true,
+          "ms": 34.5
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "ms": 22.6
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "ms": 22.5
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "ms": 21.5
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "ms": 3.3
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "ms": 2.2
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "ms": 2.7
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "ms": 4.2
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "ms": 2.3
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "ms": 1.1
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "ms": 0.9
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "ms": 0.8
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "ms": 7.5
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "acceptanceWallMs": 130.34283400001004,
+      "notes": [
+        "prepare: agent scaffolds the project itself",
+        "4 verification command(s) observed (per-turn attribution unsupported)",
+        "agent: Implemented the full-stack task manager with Next.js 16, TypeScript, Drizzle ORM, and SQLite.\n\n**Running at [localhost:3471/tasks](http://localhost:3471/tasks).**\n\n- Signup and login with hashed passw"
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "stack": "artscript",
+      "runs": 12,
+      "passRate": 0.9166666666666666,
+      "tasksPassed": 11,
+      "totalCostUsd": 7.9484216,
+      "meanTurns": 23.916666666666668,
+      "meanAgentWallMs": 369141.2619095834,
+      "meanVerifyWallMs": 195.77652441664395,
+      "meanAcceptanceWallMs": 76.79761449997993
+    },
+    {
+      "stack": "era",
+      "runs": 12,
+      "passRate": 1,
+      "tasksPassed": 12,
+      "totalCostUsd": 4.51856,
+      "meanTurns": 18.5,
+      "meanAgentWallMs": 229019.43518750006,
+      "meanVerifyWallMs": 164.84624291665992,
+      "meanAcceptanceWallMs": 59.11585400000089
+    },
+    {
+      "stack": "nextjs",
+      "runs": 12,
+      "passRate": 0.9166666666666666,
+      "tasksPassed": 11,
+      "totalCostUsd": 6.927736000000001,
+      "meanTurns": 19.666666666666668,
+      "meanAgentWallMs": 369249.90110424993,
+      "meanVerifyWallMs": 1704.669479166684,
+      "meanAcceptanceWallMs": 92.34365983329432
+    }
+  ]
+}

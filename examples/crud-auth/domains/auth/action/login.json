@@ -1,0 +1,9 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "route": "/api/login",
+    "method": "POST",
+    "handler": "loginHandler"
+  }
+}

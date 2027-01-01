@@ -1,0 +1,10 @@
+{
+  "name": "catalog",
+  "purpose": "",
+  "exports": [
+    "service",
+    "list",
+    "create"
+  ],
+  "imports": []
+}

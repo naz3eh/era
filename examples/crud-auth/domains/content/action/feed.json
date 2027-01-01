@@ -1,0 +1,11 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "op": "list",
+    "entity": "post",
+    "route": "/api/feed",
+    "method": "GET",
+    "policy": "any"
+  }
+}

@@ -1,0 +1,105 @@
+model Sale {
+  id: ID
+  item: String min=1
+  qty: Number
+  amount: Number
+  region: String
+}
+
+api sales: Sale
+
+server fn totals() {
+  const rows = db.sales.list()
+  let revenue = 0
+  let units = 0
+  for s in rows {
+    revenue += s.amount
+    units += s.qty
+  }
+  return [{ revenue, orders: rows.length, units }]
+}
+
+server fn byRegion(region) {
+  const rows = db.sales.list()
+  const groups = {}
+  for s in rows {
+    if (region && s.region !== region) continue
+    if (!groups[s.region]) groups[s.region] = { region: s.region, revenue: 0, orders: 0 }
+    groups[s.region].revenue += s.amount
+    groups[s.region].orders += 1
+  }
+  const out = []
+  for g in Object.values(groups) {
+    out.push(g)
+  }
+  return out
+}
+
+server fn recent() {
+  const rows = db.sales.list()
+  return rows.slice(-5)
+}
+
+page Home "/" {
+  data sales = api.sales.list()
+  column gap=4 {
+    title "Sales dashboard"
+    row gap=4 {
+      card {
+        title "Totals"
+        text "revenue $" + totalRevenue()
+        text totalOrders() + " orders, " + totalUnits() + " units"
+      }
+      card {
+        title "By region"
+        for r in regionRows() key r.region {
+          text r.region + ": $" + r.revenue + " (" + r.orders + " orders)"
+        }
+      }
+    }
+    card {
+      title "Recent sales"
+      for s in recentRows() key s.id {
+        text s.item + " x" + s.qty + " $" + s.amount + " (" + s.region + ")"
+      }
+    }
+  }
+
+  fn totalRevenue() {
+    let t = 0
+    for s in sales {
+      t += s.amount
+    }
+    return t
+  }
+
+  fn totalOrders() {
+    return sales.length
+  }
+
+  fn totalUnits() {
+    let t = 0
+    for s in sales {
+      t += s.qty
+    }
+    return t
+  }
+
+  fn regionRows() {
+    const groups = {}
+    for s in sales {
+      if (!groups[s.region]) groups[s.region] = { region: s.region, revenue: 0, orders: 0 }
+      groups[s.region].revenue += s.amount
+      groups[s.region].orders += 1
+    }
+    const out = []
+    for g in Object.values(groups) {
+      out.push(g)
+    }
+    return out
+  }
+
+  fn recentRows() {
+    return sales.slice(-5)
+  }
+}

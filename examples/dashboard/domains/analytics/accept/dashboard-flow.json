@@ -1,0 +1,63 @@
+{
+  "kind": "accept",
+  "rev": 1,
+  "spec": {
+    "steps": [
+      {
+        "do": "call",
+        "action": "shop.create",
+        "with": {
+          "item": "Widget",
+          "qty": 2,
+          "amount": 19.98,
+          "region": "west"
+        }
+      },
+      {
+        "do": "call",
+        "action": "shop.create",
+        "with": {
+          "item": "Gadget",
+          "qty": 1,
+          "amount": 49,
+          "region": "east"
+        }
+      },
+      {
+        "do": "call",
+        "action": "shop.create",
+        "with": {
+          "item": "Widget",
+          "qty": 3,
+          "amount": 29.97,
+          "region": "west"
+        }
+      },
+      {
+        "do": "expect",
+        "action": "analytics.totals",
+        "where": {
+          "revenue": 98.95,
+          "orders": 3,
+          "units": 6
+        }
+      },
+      {
+        "do": "expect",
+        "action": "analytics.byRegion",
+        "input": {
+          "region": "west"
+        },
+        "where": {
+          "revenue": 49.95,
+          "orders": 2
+        }
+      },
+      {
+        "do": "expect",
+        "view": "/",
+        "contains": "Sales dashboard"
+      }
+    ]
+  }
+}

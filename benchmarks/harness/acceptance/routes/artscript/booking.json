@@ -1,0 +1,16 @@
+{
+  "auth": { "type": "session", "cookie": "art_session" },
+  "normalize": "arrayToRows",
+  "ops": {
+    "user.signup": { "method": "POST", "path": "/api/_auth/signup", "body": { "email": "$email", "password": "$pass", "name": "$name|User" } },
+    "service.create": { "method": "POST", "path": "/api/services" },
+    "service.list": { "method": "GET", "path": "/api/services" },
+    "booking.create": { "method": "POST", "path": "/api/bookings" },
+    "booking.list": { "method": "GET", "path": "/api/bookings" },
+    "booking.cancel": { "method": "PATCH", "path": "/api/bookings/$id", "body": { "status": "$status" } },
+    "slots.query": { "method": "POST", "path": "/api/_fn/slots", "body": { "args": ["$date"] } },
+    "page.bookings": { "method": "GET", "path": "/bookings" },
+    "page.services": { "method": "GET", "path": "/services" },
+    "page.book": { "method": "GET", "path": "/book" }
+  }
+}

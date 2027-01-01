@@ -1,0 +1,56 @@
+{
+  "kind": "accept",
+  "rev": 1,
+  "spec": {
+    "steps": [
+      {
+        "do": "call",
+        "action": "auth.signup",
+        "with": {
+          "email": "b@x.com",
+          "pass": "pw"
+        },
+        "as": "u2"
+      },
+      {
+        "do": "user",
+        "user": "$u2"
+      },
+      {
+        "do": "expect",
+        "action": "tasks.list",
+        "count": 0
+      },
+      {
+        "do": "call",
+        "action": "tasks.create",
+        "with": {
+          "title": "B task"
+        }
+      },
+      {
+        "do": "expect",
+        "action": "tasks.list",
+        "where": {
+          "title": "B task"
+        }
+      },
+      {
+        "do": "user",
+        "user": "a@x.com"
+      },
+      {
+        "do": "expect",
+        "action": "tasks.list",
+        "count": 2
+      },
+      {
+        "do": "expect",
+        "action": "tasks.list",
+        "where": {
+          "title": "Buy milk"
+        }
+      }
+    ]
+  }
+}

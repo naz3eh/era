@@ -1,0 +1,56 @@
+{
+  "kind": "screen",
+  "rev": 1,
+  "spec": {
+    "route": "/tasks",
+    "blocks": [
+      {
+        "type": "text",
+        "content": "My tasks"
+      },
+      {
+        "type": "list",
+        "action": "tasks.list",
+        "fields": [
+          "title",
+          "done",
+          "owner"
+        ]
+      },
+      {
+        "type": "form",
+        "name": "newTask",
+        "action": "tasks.create",
+        "fields": [
+          {
+            "name": "title",
+            "type": "str",
+            "required": true
+          },
+          {
+            "name": "done",
+            "type": "bool",
+            "default": false
+          }
+        ]
+      },
+      {
+        "type": "form",
+        "name": "completeTask",
+        "action": "tasks.update",
+        "fields": [
+          {
+            "name": "id",
+            "type": "int",
+            "required": true
+          },
+          {
+            "name": "done",
+            "type": "bool",
+            "default": false
+          }
+        ]
+      }
+    ]
+  }
+}

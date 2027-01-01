@@ -1,0 +1,15 @@
+{
+  "kind": "policy",
+  "rev": 1,
+  "spec": {
+    "target": "booking",
+    "who": "owner",
+    "ops": [
+      "read",
+      "create",
+      "update",
+      "delete",
+      "list"
+    ]
+  }
+}

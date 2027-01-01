@@ -1,0 +1,24 @@
+{
+  "kind": "accept",
+  "rev": 1,
+  "spec": {
+    "steps": [
+      {
+        "do": "call",
+        "action": "catalog.create",
+        "with": {
+          "name": "Haircut",
+          "duration": 45,
+          "price": 25.5
+        }
+      },
+      {
+        "do": "expect",
+        "action": "catalog.list",
+        "where": {
+          "name": "Haircut"
+        }
+      }
+    ]
+  }
+}

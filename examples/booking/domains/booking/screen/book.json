@@ -1,0 +1,36 @@
+{
+  "kind": "screen",
+  "rev": 1,
+  "spec": {
+    "route": "/book",
+    "blocks": [
+      {
+        "type": "form",
+        "name": "newBooking",
+        "action": "booking.create",
+        "fields": [
+          {
+            "name": "service",
+            "type": "int",
+            "required": true
+          },
+          {
+            "name": "customer",
+            "type": "str",
+            "required": true
+          },
+          {
+            "name": "date",
+            "type": "str",
+            "required": true
+          },
+          {
+            "name": "slot",
+            "type": "str",
+            "required": true
+          }
+        ]
+      }
+    ]
+  }
+}

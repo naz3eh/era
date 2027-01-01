@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "rev": 1,
+  "spec": {
+    "route": "/api/totals",
+    "method": "GET",
+    "compute": {
+      "source": "sale",
+      "aggregate": [
+        {
+          "fn": "sum",
+          "field": "amount",
+          "as": "revenue"
+        },
+        {
+          "fn": "count",
+          "as": "orders"
+        },
+        {
+          "fn": "sum",
+          "field": "qty",
+          "as": "units"
+        }
+      ]
+    }
+  }
+}
