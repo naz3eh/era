@@ -216,8 +216,11 @@ conventions:
     case 'serve': {
       const port = Number(args.port ?? 3000);
       const { server } = serveApp(root, { port, host: args.host as string | undefined });
-      out(`era app serving ${root}`);
-      out(`  http://localhost:${port}/  (screens + JSON actions + POST /mcp)`);
+      // only once the port is open: callers wait for this line, then connect
+      server.once('listening', () => {
+        out(`era app serving ${root}`);
+        out(`  http://localhost:${port}/  (screens + JSON actions + POST /mcp)`);
+      });
       process.on('SIGINT', () => { server.close(); process.exit(0); });
       process.on('SIGTERM', () => { server.close(); process.exit(0); });
       await new Promise(() => {});
