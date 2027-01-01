@@ -233,3 +233,18 @@ test('harness build still fails when the graph and app.era are both broken', () 
   era(root, 'apply', 'app.era');
   assert.equal((await new EraAdapter().build(root)).ok, false);
 }));
+
+test('era check counts only errors fix --apply can repair', () => withApp({
+  'app.era': 'domain a\nentity user x:str!\ndomain b\nentity t owner:a.user f:nope\n',
+}, root => {
+  era(root, 'apply', 'app.era');
+  const before = era(root, 'check');
+  assert.match(before.out, /E_NOT_EXPORTED/, before.out);
+  assert.match(before.out, /E_FIELD_TYPE/, before.out);
+  assert.match(before.out, /^1 auto-repairable/m, before.out);
+  // once the export and import are repaired, only the field type is left
+  era(root, 'fix', '--apply');
+  const after = era(root, 'check');
+  assert.match(after.out, /E_FIELD_TYPE/, after.out);
+  assert.doesNotMatch(after.out, /auto-repairable/, after.out);
+}));

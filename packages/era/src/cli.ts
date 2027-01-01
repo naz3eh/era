@@ -157,7 +157,7 @@ conventions:
       }
       out(errors.length ? `FAIL ${errors.length} error(s) in ${checked} node(s)` : `ok ${checked} node(s) checked`);
       if (errors.length) {
-        const repairable = errors.filter(e => ['E_NOT_EXPORTED', 'E_NOT_IMPORTED', 'E_FIELD_TYPE', 'E_ACTION_MODE'].includes(e.code)).length;
+        const repairable = errors.filter(e => ['E_NOT_EXPORTED', 'E_NOT_IMPORTED', 'E_ACTION_MODE'].includes(e.code)).length;
         if (repairable) out(`${repairable} auto-repairable — run era fix --apply`);
       }
       if (args.json) jout({ errors, checked });
