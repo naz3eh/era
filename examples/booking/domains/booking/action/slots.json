@@ -13,6 +13,7 @@
           "as": "booked"
         }
       ]
-    }
+    },
+    "policy": "any"
   }
 }

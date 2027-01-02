@@ -11,9 +11,10 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { GraphError, loadApp, type AppGraph, type Node } from '../graph/store.ts';
 import { resolveRef } from '../graph/refs.ts';
+import { crudOf, policiesFor } from '../graph/policies.ts';
 import {
   FIELD_TYPES, type ActionSpec, type ComputeSpec, type EntitySpec,
-  type EntityField, type PolicySpec, type ScreenSpec, type HandlerSpec,
+  type EntityField, type ScreenSpec, type HandlerSpec,
 } from '../graph/types.ts';
 
 export interface UserCtx { id: number; role: string | null; entity: string | null }
@@ -122,37 +123,6 @@ export function resolveUser(engine: Engine, idOrEmail: unknown): UserCtx | null 
 }
 
 // ---- policies ----
-const CRUD_OP_MAP: Record<string, string> = { list: 'list', get: 'read', create: 'create', update: 'update', delete: 'delete' };
-
-interface PolicyHit { who: string; scope: 'action' | 'entity' }
-
-// Action-scoped policies (inline policy= or policy nodes targeting the
-// action) are COMPLETE for that action: when present, entity-targeted
-// policies do not apply to it. Otherwise entity policies are the default.
-// OR-ing action and entity scopes was a privilege-escalation trap:
-// `action delete policy=role:admin` on `entity post | owner` let owners
-// delete through the entity grant.
-function policiesFor(engine: Engine, action: Node, entity: Node | null): { hits: PolicyHit[]; crud: string } {
-  const hits: PolicyHit[] = [];
-  const spec = action.spec as ActionSpec;
-  const crud = spec.op ? CRUD_OP_MAP[spec.op] : 'read';
-  // 1. inline who on the action
-  if (spec.policy && /^(any|auth|owner|role:[\w-]+)$/.test(spec.policy)) hits.push({ who: spec.policy, scope: 'action' });
-  // 2. policy nodes targeting the action or its entity
-  for (const n of engine.app.nodes.values()) {
-    if (n.kind !== 'policy') continue;
-    const ps = n.spec as PolicySpec;
-    let tgt: Node | null = null;
-    try { tgt = resolveRef(engine.app, n.domain, ps.target); } catch { tgt = null; }
-    if (!tgt) continue;
-    if (tgt.gid === action.gid) { hits.push({ who: ps.who, scope: 'action' }); continue; }
-    if (entity && tgt.gid === entity.gid && (ps.ops ?? []).includes(crud as never))
-      hits.push({ who: ps.who, scope: 'entity' });
-  }
-  const actionScoped = hits.filter(h => h.scope === 'action');
-  return { hits: actionScoped.length ? actionScoped : hits, crud };
-}
-
 // who semantics:
 //   any    -> public
 //   auth   -> any authenticated caller
@@ -165,7 +135,7 @@ export function whoAllows(who: string, ctx: CallCtx, row?: Record<string, unknow
     case 'auth': return !!ctx.user;
     case 'owner': {
       if (!ctx.user) return false;
-      if (row) return Number(row.owner) === ctx.user.id;
+      if (row) return row.owner != null && Number(row.owner) === ctx.user.id;
       if (input && input.owner !== undefined) return Number(input.owner) === ctx.user.id;
       return true; // list/get: allowed; rows are owner-filtered downstream
     }
@@ -175,25 +145,24 @@ export function whoAllows(who: string, ctx: CallCtx, row?: Record<string, unknow
   }
 }
 
-interface Authz { deny: CallResult | null; hits: PolicyHit[]; ownerScoped: boolean }
+// ownerScoped: the caller got in only as an owner, so reads must be limited
+// to rows they own.
+interface Authz { deny: CallResult | null; ownerScoped: boolean }
 
 function authorize(engine: Engine, action: Node, entity: Node | null, ctx: CallCtx, input: Record<string, unknown>): Authz {
-  const { hits, crud } = policiesFor(engine, action, entity);
+  const hits = policiesFor(engine.app, action, entity);
+  const crud = crudOf(action.spec as ActionSpec);
   if (!hits.length) {
     // default: reads public, writes require a declared policy
-    if (crud === 'read' || crud === 'list') return { deny: null, hits: [], ownerScoped: false };
-    return { deny: { status: 403, body: { error: 'E_POLICY_DENY', message: `${action.gid}: no policy covers ${crud}; writes require a declared policy`, node: action.gid } }, hits: [], ownerScoped: false };
+    if (crud === 'read' || crud === 'list') return { deny: null, ownerScoped: false };
+    return { deny: { status: 403, body: { error: 'E_POLICY_DENY', message: `${action.gid}: no policy covers ${crud}; writes require a declared policy`, node: action.gid } }, ownerScoped: false };
   }
-  const single = crud === 'get' || crud === 'update' || crud === 'delete';
-  const row = single && entity ? peekRow(engine, entity, input) : null;
-  for (const h of hits) {
-    if (whoAllows(h.who, ctx, row, input)) {
-      // owner scoping applies only when every granting hit is owner
-      const ownerScoped = hits.every(h2 => h2.who === 'owner');
-      return { deny: null, hits, ownerScoped };
-    }
-  }
-  return { deny: { status: 403, body: { error: 'E_POLICY_DENY', message: `${action.gid}: policy denies ${crud} for this caller`, node: action.gid } }, hits, ownerScoped: false };
+  const row = (crud === 'update' || crud === 'delete') && entity ? peekRow(engine, entity, input) : null;
+  const granted = hits.filter(h => whoAllows(h.who, ctx, row, input));
+  // Scope by the policies that let THIS caller in, not by every policy that
+  // exists: an admin policy must not unlock the rows of other owners.
+  if (granted.length) return { deny: null, ownerScoped: granted.every(h => h.who === 'owner') };
+  return { deny: { status: 403, body: { error: 'E_POLICY_DENY', message: `${action.gid}: policy denies ${crud} for this caller`, node: action.gid } }, ownerScoped: false };
 }
 
 function peekRow(engine: Engine, entity: Node, input: Record<string, unknown>): Record<string, unknown> | null {
@@ -213,11 +182,26 @@ function coerceForField(f: EntityField, v: unknown): unknown {
   if (v === null || v === undefined) return v;
   const t = String(f.type);
   if (PRIMS.has(t)) {
-    if (t === 'int' || t === 'bool') { const n = Number(v); return t === 'bool' ? (n ? 1 : 0) : n; }
-    if (t === 'float') return Number(v);
+    // browsers send a ticked checkbox as the text "on"
+    if (t === 'bool') return typeof v === 'string' && /^(on|true)$/i.test(v.trim()) ? 1 : Number(v) ? 1 : 0;
+    if (t === 'int' || t === 'float') return Number(v);
     return String(v);
   }
   return Number(v); // entity ref -> row id
+}
+
+// A required field needs a value the column can hold: not null, blank text, or
+// a number that did not parse. A blank bool is an unticked checkbox.
+function requiredError(action: Node, fields: EntityField[], values: Record<string, unknown>): CallResult | null {
+  const bad = fields.filter(f => {
+    if (!f.required) return false;
+    const v = values[f.name];
+    if (v === null || v === undefined) return true;
+    if (f.type === 'bool') return false;
+    return (typeof v === 'string' && !v.trim()) || Number.isNaN(coerceForField(f, v));
+  }).map(f => f.name);
+  if (!bad.length) return null;
+  return { status: 400, body: { error: 'E_REQUIRED', message: `${action.gid}: missing or invalid required field${bad.length > 1 ? 's' : ''}: ${bad.join(', ')}`, fields: bad } };
 }
 
 function crud(engine: Engine, action: Node, spec: ActionSpec, input: Record<string, unknown>, ctx: CallCtx): CallResult {
@@ -233,40 +217,49 @@ function crud(engine: Engine, action: Node, spec: ActionSpec, input: Record<stri
   if (op === 'create' && ctx.user && input.owner === undefined && plans.some(p => p.f.name === 'owner'))
     input = { ...input, owner: ctx.user.id };
 
-  const whereEq = (extra: Record<string, unknown> = {}) => {
+  const ownerCol = plans.find(p => p.f.name === 'owner')?.col;
+  const whereEq = (ownerScoped = false) => {
     const clauses: string[] = []; const params: unknown[] = [];
-    for (const [k, v] of Object.entries({ ...input, ...extra })) {
+    for (const [k, v] of Object.entries(input)) {
       if (k === 'id' || k === '_user' || k === 'as') continue;
       const plan = plans.find(p => p.col === ident(k) || p.f.name === k);
       if (!plan) continue;
       clauses.push(`${plan.col} = ?`);
       params.push(coerceForField(plan.f, v));
     }
-    return { sql: clauses.length ? ` WHERE ${clauses.join(' AND ')}` : '', params };
+    if (ownerScoped) {
+      // in SQL, so LIMIT counts only the caller's rows
+      clauses.push(ownerCol ? `${ownerCol} = ?` : '0');
+      if (ownerCol) params.push(ctx.user!.id);
+    }
+    return { clauses, sql: clauses.length ? ` WHERE ${clauses.join(' AND ')}` : '', params };
   };
 
   switch (op) {
     case 'list': {
-      const { sql, params } = whereEq();
+      const { sql, params } = whereEq(authz.ownerScoped);
       const limit = Number(input.limit ?? input._limit ?? 100);
-      let rows = engine.raw.all(`SELECT * FROM ${t}${sql} ORDER BY id LIMIT ?`, [...params, limit]);
-      if (authz.ownerScoped && ctx.user) rows = rows.filter(r => Number(r.owner) === ctx.user!.id);
+      const rows = engine.raw.all(`SELECT * FROM ${t}${sql} ORDER BY id LIMIT ?`, [...params, limit]);
       return { status: 200, body: { rows, count: rows.length } };
     }
     case 'get': {
       const id = input.id ?? input[`${ent.name}Id`];
-      const { sql, params } = whereEq();
+      // by id, someone else's row is a 403; without one, look only at own rows
+      const { clauses, sql, params } = whereEq(authz.ownerScoped && id === undefined);
       const row = id !== undefined
-        ? engine.raw.get(`SELECT * FROM ${t} WHERE id = ?${sql}`, [Number(id), ...params])
+        ? engine.raw.get(`SELECT * FROM ${t} WHERE ${['id = ?', ...clauses].join(' AND ')}`, [Number(id), ...params])
         : engine.raw.get(`SELECT * FROM ${t}${sql} LIMIT 1`, params);
-      if (row && authz.ownerScoped && ctx.user && Number(row.owner) !== ctx.user.id)
+      if (row && authz.ownerScoped && !whoAllows('owner', ctx, row))
         return { status: 403, body: { error: 'E_POLICY_DENY', message: `${action.gid}: row not owned by caller` } };
       return row ? { status: 200, body: row } : { status: 404, body: { error: 'E_NOT_FOUND', id } };
     }
     case 'create': {
+      const values = Object.fromEntries(plans.map(p => [p.f.name, input[p.f.name] ?? (p.f as { default?: unknown }).default]));
+      const invalid = requiredError(action, es.fields ?? [], values);
+      if (invalid) return invalid;
       const cols: string[] = []; const vals: unknown[] = []; const ph: string[] = [];
       for (const p of plans) {
-        const v = input[p.f.name] ?? (p.f as { default?: unknown }).default;
+        const v = values[p.f.name];
         if (v === undefined) continue;
         cols.push(p.col); ph.push('?'); vals.push(coerceForField(p.f, v));
       }
@@ -284,6 +277,9 @@ function crud(engine: Engine, action: Node, spec: ActionSpec, input: Record<stri
         sets.push(`${p.col} = ?`); vals.push(coerceForField(p.f, input[p.f.name]));
       }
       if (!sets.length) return { status: 400, body: { error: 'E_EMPTY_UPDATE' } };
+      // an update may leave a required field out, but not blank it
+      const invalid = requiredError(action, (es.fields ?? []).filter(f => f.name in input), input);
+      if (invalid) return invalid;
       vals.push(Number(id));
       engine.raw.run(`UPDATE ${t} SET ${sets.join(', ')} WHERE id = ?`, vals);
       const row = engine.raw.get(`SELECT * FROM ${t} WHERE id = ?`, [Number(id)]);
@@ -300,6 +296,25 @@ function crud(engine: Engine, action: Node, spec: ActionSpec, input: Record<stri
 }
 
 // ---- compute actions ----
+// Why an action's compute source cannot be used, or null if it can. Only list
+// and compute actions are safe to read from: the rest write, run custom code,
+// or return a single row.
+export function computeSourceError(app: AppGraph, action: Node): string | null {
+  const path = [action.gid];
+  for (let cur = action; ;) {
+    const ref = (cur.spec as ActionSpec).compute?.source;
+    let src: Node | null = null;
+    try { src = ref ? resolveRef(app, cur.domain, ref) : null; } catch { /* reported as E_REF_* */ }
+    if (!src || src.kind === 'entity') return null;
+    if (src.kind !== 'action') return `compute source ${src.gid} is ${src.kind}`;
+    const s = src.spec as ActionSpec;
+    if (!s.compute && (s.handler || s.op !== 'list')) return `compute source ${src.gid} is not a list or compute action`;
+    if (path.includes(src.gid)) return `compute source loops: ${[...path, src.gid].join(' -> ')}`;
+    path.push(src.gid);
+    cur = src;
+  }
+}
+
 // $name and $name.field.path substitution against call-scoped vars.
 export function substitute(v: unknown, vars: Record<string, unknown>): unknown {
   if (typeof v === 'string' && v.startsWith('$') && v.length > 1) {
@@ -344,7 +359,7 @@ function computeRows(rows: Record<string, unknown>[], spec: ComputeSpec, vars: R
   return out;
 }
 
-function runCompute(engine: Engine, action: Node, spec: ComputeSpec, input: Record<string, unknown>, ctx: CallCtx, vars: Record<string, unknown>): CallResult {
+async function runCompute(engine: Engine, action: Node, spec: ComputeSpec, input: Record<string, unknown>, ctx: CallCtx, vars: Record<string, unknown>): Promise<CallResult> {
   let rows: Record<string, unknown>[] = [];
   if (spec.source) {
     let src: Node | null = null;
@@ -353,10 +368,14 @@ function runCompute(engine: Engine, action: Node, spec: ComputeSpec, input: Reco
     if (src.kind === 'entity') {
       const t = tableName(src.domain, src.name);
       rows = engine.raw.all(`SELECT * FROM ${t} ORDER BY id`);
-    } else if (src.kind === 'action') {
-      const r = callAction(engine, src.gid, {}, ctx, vars);
-      const body = r.body as { rows?: Record<string, unknown>[] } | Record<string, unknown>[];
-      rows = Array.isArray(body) ? body : (body.rows ?? [body as Record<string, unknown>]);
+    } else {
+      const bad = computeSourceError(engine.app, action);
+      if (bad) return { status: 500, body: { error: 'E_COMPUTE_SOURCE', message: `${action.gid}: ${bad}` } };
+      // The source runs as the same caller, under its own policies, so an
+      // owner-filtered list stays filtered. limit -1 means every row.
+      const r = await callAction(engine, src.gid, (src.spec as ActionSpec).op === 'list' ? { limit: -1 } : {}, ctx);
+      if (r.status >= 400) return r;
+      rows = (r.body as { rows: Record<string, unknown>[] }).rows;
     }
   }
   // call input doubles as runtime equality filters (e.g. ?date= for availability)
@@ -480,6 +499,8 @@ export async function renderScreen(engine: Engine, screen: Node, ctx: CallCtx = 
         const fo = typeof f === 'string' ? { name: f } : f;
         const t = fo.type === 'bool' ? 'checkbox' : fo.type === 'int' || fo.type === 'float' ? 'number' : fo.type === 'text' ? 'textarea' : 'text';
         const req = fo.required ? ' required' : '';
+        // browsers omit an unticked checkbox; the blank value before it says "no"
+        if (t === 'checkbox') parts.push(`<input type="hidden" name="${esc(fo.name)}" value="">`);
         parts.push(`<label>${esc(fo.label ?? fo.name)}<input type="${t}" name="${esc(fo.name)}"${req}></label>`);
         a11y.push(`field ${fo.name}${fo.required ? ' (required)' : ''}`);
       }

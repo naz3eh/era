@@ -61,8 +61,8 @@ screen memberCatalog @/member-catalog + list catalog.list fields=title,author,ye
     id: 'e07-compute-action',
     title: 'declarative compute action (no handler)',
     slice: `domain loans
-action stats compute={"source":"loan","groupBy":"status","aggregate":[{"fn":"count","as":"n"}]}`,
-    patch: `[{"op":"add","path":"/domains/loans/action/stats","value":{"compute":{"source":"loan","groupBy":"status","aggregate":[{"fn":"count","as":"n"}]}}}]`,
+action stats compute={"source":"list","groupBy":"status","aggregate":[{"fn":"count","as":"n"}]}`,
+    patch: `[{"op":"add","path":"/domains/loans/action/stats","value":{"compute":{"source":"list","groupBy":"status","aggregate":[{"fn":"count","as":"n"}]}}}]`,
   },
   {
     id: 'e08-handler-bundle',

@@ -297,6 +297,8 @@ export function parsePatch(src: string): { path: string; op: 'add' | 'replace' |
     if (!['add', 'replace', 'remove'].includes(op)) throw new GraphError('E_PATCH_OP', `bad op "${o.op}"`);
     const path = String(o.path ?? '');
     if (!path.startsWith('/domains/')) throw new GraphError('E_PATCH_PATH', `path must start /domains/: "${path}"`);
+    if (op !== 'remove' && (!o.value || typeof o.value !== 'object')) throw new GraphError('E_PATCH_FORMAT', `${op} ${path} needs an object in "value"`);
+    if (op === 'remove' && path.endsWith('/domain.json')) throw new GraphError('E_PATCH_OP', `a domain cannot be removed: "${path}"`);
     return { path, op, value: o.value };
   });
 }
@@ -325,6 +327,7 @@ function patchToOps(patch: ReturnType<typeof parsePatch>, app: AppGraph): Op[] {
 // ---- apply ----
 export function applyOps(root: string, ops: Op[], opts: { check?: boolean } = {}): ApplyResult {
   let app = loadApp(root);
+  if (!ops.length) return { app, ops: 0, errors: [] };
   // ensure referenced domains exist (auto-create manifest)
   for (const o of ops) {
     if (!app.domains.has(o.domain)) {
@@ -340,7 +343,6 @@ export function applyOps(root: string, ops: Op[], opts: { check?: boolean } = {}
   for (const mo of manifestOps) {
     const mpath = join(root, 'domains', mo.domain, 'domain.json');
     const cur = existsSync(mpath) ? JSON.parse(readFileSync(mpath, 'utf8')) : { name: mo.domain, exports: [], imports: [] };
-    if (mo.op === 'delete') { /* manifest delete not supported */ continue; }
     const merged = mo.spec && typeof mo.spec === 'object' ? { ...cur, ...(mo.spec as object) } : cur;
     writeFileSync(mpath, JSON.stringify(merged, null, 2) + '\n');
     app = loadApp(root);

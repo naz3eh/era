@@ -1,0 +1,49 @@
+# Era
+
+> Era is an agent-first language and full-stack web framework. An app is a graph of small JSON files that you edit with a compact syntax, check, and prove with acceptance criteria. Needs Node 22.18 or later and has no runtime dependencies.
+
+v0.1 is not safe to deploy publicly: the server trusts the email a caller sends. The docs describe what v0.1 does. The white paper also describes planned features.
+
+The working loop is `era map`, `era context`, edit, `era apply`, `era check`, `era fix --apply`, `era verify`.
+
+## Start here
+
+- [Era docs](https://era.naz3eh.com/docs/index.md): What Era is, how to read these docs, and the working loop.
+- [Getting started](https://era.naz3eh.com/docs/getting-started.md): Install Era, build and serve the todo example, and make a first change.
+- [Limitations](https://era.naz3eh.com/docs/limitations.md): What v0.1 does not do safely or at all. Read this before you build anything real.
+
+## How-to guides
+
+- [Add an entity with access, API and screen](https://era.naz3eh.com/docs/guides/add-entity.md): Add a table, its access policy, its HTTP API and a page in one edit.
+- [Write a custom handler](https://era.naz3eh.com/docs/guides/handlers.md): Run your own TypeScript behind an action.
+- [Use compute actions](https://era.naz3eh.com/docs/guides/compute.md): Return totals, groups and recent rows without writing code.
+- [Set role and owner policies](https://era.naz3eh.com/docs/guides/policies.md): Let owners manage their own rows and admins do more, without leaking rows.
+- [Return HTTP errors](https://era.naz3eh.com/docs/guides/http-errors.md): Return a status and error code from a handler with ctx.fail.
+- [Fix errors with era fix --apply](https://era.naz3eh.com/docs/guides/fix.md): Read failure packets and let Era repair the routine ones.
+- [Run a loop](https://era.naz3eh.com/docs/guides/loop.md): Let a coding agent edit an app until its acceptance criteria pass.
+- [Reproduce the benchmarks](https://era.naz3eh.com/docs/guides/benchmarks.md): Run the benchmark suites locally without an LLM.
+
+## Reference
+
+- [CLI](https://era.naz3eh.com/docs/reference/cli.md): Every command, flag and exit code.
+- [Slice-op syntax](https://era.naz3eh.com/docs/reference/slice-ops.md): The .era file format, including acceptance steps.
+- [JSON Patch](https://era.naz3eh.com/docs/reference/json-patch.md): The JSON form of an edit.
+- [Node kinds and fields](https://era.naz3eh.com/docs/reference/nodes.md): The seven node kinds, the domain manifest, and the fields of each.
+- [Policies](https://era.naz3eh.com/docs/reference/policies.md): Who can run an action, and how action and entity policies combine.
+- [Compute](https://era.naz3eh.com/docs/reference/compute.md): The compute= fields and the order they run in.
+- [Handler ctx](https://era.naz3eh.com/docs/reference/handler-ctx.md): What a handler receives and what it can return.
+- [HTTP API](https://era.naz3eh.com/docs/reference/http.md): Routes, caller identity, inputs, response shapes and status codes.
+- [Error codes](https://era.naz3eh.com/docs/reference/errors.md): Every error code with a real failure packet and whether fix --apply repairs it.
+
+## Concepts
+
+- [The domain graph](https://era.naz3eh.com/docs/concepts/domain-graph.md): How an app is stored: one JSON file per node, grouped into domains.
+- [Tiered views and token budgets](https://era.naz3eh.com/docs/concepts/context.md): How an agent reads only the part of an app it needs.
+- [Proof receipts](https://era.naz3eh.com/docs/concepts/receipts.md): How era verify proves an app works without a browser.
+- [Framework-applied fixes](https://era.naz3eh.com/docs/concepts/fixes.md): Why Era repairs some errors itself, and where it stops.
+
+## More
+
+- [All docs in one file](https://era.naz3eh.com/llms-full.txt): Every page above, joined.
+- [White paper](https://era.naz3eh.com/whitepaper.md): The design and the benchmark results. Parts of it are not built yet.
+- [Source code](https://github.com/naz3eh/era): The framework, examples and benchmarks.

@@ -1,0 +1,3175 @@
+# Era docs
+
+> Era is an agent-first language and full-stack web framework. An app is a graph of small JSON files that you edit with a compact syntax, check, and prove with acceptance criteria. Needs Node 22.18 or later and has no runtime dependencies.
+
+v0.1 is not safe to deploy publicly: the server trusts the email a caller sends. The docs describe what v0.1 does. The white paper also describes planned features.
+
+<!-- https://era.naz3eh.com/docs/index.md -->
+
+# Era docs
+
+Era is a language and full-stack web framework built for coding agents. You describe an app in short lines. Era turns them into a database, access rules, an HTTP API and pages, then proves the app works without a browser.
+
+This is one feature, from table to test:
+
+```era
+domain notes
+entity note title:str! | any
+action list op=list entity=note route=/api/notes method=GET
+action create op=create entity=note route=/api/notes method=POST
+screen notes @/notes + text "Notes" + list list fields=title + form newNote action=create fields=title:str!
+accept add-note: call create title="Hello" => list has title="Hello" ; view /notes contains "Hello"
+```
+
+**v0.1 is not safe to deploy publicly.** The server trusts whatever email a caller sends. Read [Limitations](https://era.naz3eh.com/docs/limitations.md) first.
+
+## The working loop
+
+1. `era map` shows the domains in the app.
+2. `era context tasks.create` shows one node and what it touches.
+3. Edit `app.era`, then run `era apply app.era`.
+4. `era check` reports errors. `era fix --apply` repairs the routine ones.
+5. `era verify` runs the acceptance criteria.
+
+## Where to go
+
+- New to Era: [Getting started](https://era.naz3eh.com/docs/getting-started.md).
+- Doing a task: start with [Add an entity with access, API and screen](https://era.naz3eh.com/docs/guides/add-entity.md).
+- Looking something up: [slice-op syntax](https://era.naz3eh.com/docs/reference/slice-ops.md), [CLI](https://era.naz3eh.com/docs/reference/cli.md), [error codes](https://era.naz3eh.com/docs/reference/errors.md).
+- Wondering why it works this way: [The domain graph](https://era.naz3eh.com/docs/concepts/domain-graph.md).
+
+## For agents
+
+- Every page is also plain Markdown. Replace `.html` with `.md` in its URL.
+- [llms.txt](https://era.naz3eh.com/llms.txt) lists every page with a one-line description.
+- [llms-full.txt](https://era.naz3eh.com/llms-full.txt) has all pages in one file.
+- [AGENTS.md](https://github.com/naz3eh/era/blob/main/AGENTS.md) is the short version of how to work on an Era app.
+
+## How these docs stay correct
+
+The repo's tests run the commands and compare the output shown here with the real output. The CLI and error pages are generated from the source code. Two things are not run automatically: the benchmark command that downloads npm packages, and live benchmarks that need an LLM.
+
+These docs describe what v0.1 does. The [white paper](https://era.naz3eh.com/) also describes features that are planned but not built.
+
+---
+
+<!-- https://era.naz3eh.com/docs/getting-started.md -->
+
+# Getting started
+
+Install Era, run the todo example, and make a first change. You need [Node](https://nodejs.org) 22.18 or later, npm and git.
+
+## Install
+
+```sh
+git clone https://github.com/naz3eh/era.git
+cd era
+npm install --global ./packages/era
+```
+
+This links the `era` command to your clone, so keep the folder. Era has no dependencies to download.
+
+Check that it works:
+
+```sh
+era tokens "hello world"
+```
+
+```text output
+4
+```
+
+Node may print an `ExperimentalWarning` about SQLite or type stripping. It is harmless, and you can hide it with `export NODE_NO_WARNINGS=1`. The output in these docs leaves it out.
+
+## Build the todo example
+
+Work on a copy, so the original stays as it is:
+
+```sh
+cp -R examples/todo my-todo
+cd my-todo
+era apply app.era
+```
+
+```text output
+applied 16 ops -> rev 1
+```
+
+`app.era` is the source you edit. `era apply` turns it into the graph, one JSON file per node under `domains/`. An *op* is one edit, and *rev* is a number that goes up each time the graph changes.
+
+Check the graph, then run the app's acceptance criteria:
+
+```sh
+era check
+era verify
+```
+
+```text output
+ok 14 node(s) checked
+PASS tasks.todo-flow (2.3ms)
+PASS tasks.todo-ownership (0.6ms)
+2/2 receipts pass verify=31.9ms
+```
+
+## Serve it
+
+```sh serve
+era serve --port 3000
+```
+
+In a second terminal, sign up and add a task:
+
+```sh
+curl -s -X POST localhost:3000/api/signup -H 'content-type: application/json' \
+  -d '{"email":"ada@example.com","pass":"pw"}'
+echo
+curl -s -X POST localhost:3000/api/tasks -H 'content-type: application/json' \
+  -H 'x-user-email: ada@example.com' -d '{"title":"Buy milk"}'
+```
+
+```text output
+{"id":1,"email":"ada@example.com","pass":"pw","role":"user"}
+{"id":1,"title":"Buy milk","done":0,"owner":1}
+```
+
+Open [http://localhost:3000/tasks?as=ada@example.com](http://localhost:3000/tasks?as=ada@example.com) to see it. The `as` parameter says who you are. Nothing checks it, which is why v0.1 [must not be deployed publicly](https://era.naz3eh.com/docs/limitations.md).
+
+## Make your first change
+
+Give tasks a due date. In `my-todo/app.era`, add `due:date` to the `entity task` line:
+
+```era part
+domain tasks
+entity task title:str! done:bool=false owner:user due:date | owner
+```
+
+Edit the line by hand, or run this in `my-todo`:
+
+```sh
+sed -i.bak 's/owner:user | owner/owner:user due:date | owner/' app.era
+```
+
+Add an acceptance criterion at the end of the file, so Era can prove the change works:
+
+```sh
+cat >> app.era <<'ERA'
+accept due-date: call auth.signup email="d@x.com" pass="pw" as u ; user $u ;
+  call tasks.create title="Pay rent" due="2027-02-01"
+  => tasks.list has title="Pay rent" due="2027-02-01"
+ERA
+```
+
+Apply, check and verify:
+
+```sh
+era apply app.era
+era check
+era verify
+```
+
+```text output
+applied 17 ops -> rev 2
+ok 15 node(s) checked
+PASS tasks.due-date (1.5ms)
+PASS tasks.todo-flow (1.4ms)
+PASS tasks.todo-ownership (1.5ms)
+3/3 receipts pass verify=13.9ms
+```
+
+Stop and restart `era serve` to use the change. It adds the new column and keeps your data.
+
+If `era check` reports an error, run [`era fix --apply`](https://era.naz3eh.com/docs/guides/fix.md), or look the code up in the [error reference](https://era.naz3eh.com/docs/reference/errors.md).
+
+## Next steps
+
+- [Add an entity with access, API and screen](https://era.naz3eh.com/docs/guides/add-entity.md)
+- [Write a custom handler](https://era.naz3eh.com/docs/guides/handlers.md)
+- [Slice-op syntax](https://era.naz3eh.com/docs/reference/slice-ops.md)
+
+---
+
+<!-- https://era.naz3eh.com/docs/limitations.md -->
+
+# Limitations
+
+**Do not deploy a v0.1 app publicly.** Anyone who can reach the server can act as any user. Use it on your own machine, with data you can afford to lose.
+
+## Security
+
+- **The server trusts the caller's email.** Identity comes from the `x-user-email` header or the `?as=` parameter, and nothing verifies it. There are no sessions or tokens.
+- **The examples store passwords as plain text,** and their signup response includes the password. Their public signup also accepts a `role`, so anyone can sign up as an admin.
+- **Compute over an entity reads every row,** whoever owns it. `era check` reports `E_POLICY_UNSAFE` if that would make private rows public, but a `policy=` you add yourself is taken at its word. To keep each caller to their own rows, [use a list action as the source](https://era.naz3eh.com/docs/guides/compute.md#mind-who-can-see-the-numbers).
+- **Handler actions are public unless you add a policy,** even for POST.
+- **Forms have no CSRF protection,** and the server has no rate limits.
+
+## Data
+
+- **Types are converted, not validated.** A bad number becomes null unless the field is required, and `date` accepts any text.
+- **Lists return at most 100 rows by default.** Pass a higher `limit` to get more. There is no paging.
+- **Schema changes only add.** New fields become new columns. Renaming or removing a field leaves the old column behind.
+
+## MCP
+
+- **`era mcp` keeps the handler code it loaded first.** Its app action tools run that version until you restart it. `era_verify` always runs the current code.
+- **It has no tool for `era fix --apply`.** Use the CLI for that.
+- **`era_apply` changes the graph, not `app.era`.** Copy the edit into the file yourself, or the next `era apply app.era` may undo it.
+- No live benchmark has tested an agent working through MCP. The published results used the CLI.
+
+## Repairs
+
+- **`era fix --apply` never repairs `E_FIELD_TYPE`,** the error for an unknown field type. Fix the type yourself. The setup notes given to agents in the benchmark still say otherwise. They are unchanged so that new runs stay comparable.
+- It repairs exports, imports, extra action modes and most duplicate names. The [error reference](https://era.naz3eh.com/docs/reference/errors.md) marks each code.
+
+## Features
+
+- **Compute cannot sort.**
+- **Declared handler inputs, outputs and effects are not enforced** when the handler runs.
+- **`era serve` does not reload.** Restart it after changing the graph or a handler.
+- **Loop edits go to the graph, not to `app.era`.** See [Run a loop](https://era.naz3eh.com/docs/guides/loop.md).
+- **`era build` output only runs on the machine that built it.**
+
+The [white paper](https://era.naz3eh.com/#8-roadmap-and-open-design-questions) lists what is planned.
+
+---
+
+<!-- https://era.naz3eh.com/docs/guides/add-entity.md -->
+
+# Add an entity with access, API and screen
+
+One edit can add a table, who may use it, its HTTP API, a page, and a test. This guide adds private notes to the todo example.
+
+Start from a copy of the example:
+
+```sh
+cp -R examples/todo my-app
+cd my-app
+era apply app.era
+```
+
+## Write the edit
+
+Save this as `notes.era`:
+
+```era title="notes.era"
+domain notes imports=auth exports=note,list,create
+entity note title:str! body:text pinned:bool=false owner:user | owner
+action list op=list entity=note route=/api/notes method=GET
+action create op=create entity=note route=/api/notes method=POST
+screen notes @/notes + text "My notes" + list notes.list fields=title,pinned + form newNote action=notes.create fields=title:str!,body:text
+accept private-notes: call auth.signup email="n1@x.com" pass="pw" as one ; user $one ;
+  call notes.create title="Plan" => notes.list has title="Plan" pinned=false ;
+  call auth.signup email="n2@x.com" pass="pw" as two ; user $two ;
+  => notes.list count 0 ;
+  view /notes form newNote fields title,body
+```
+
+What each line does:
+
+- `domain` opens a new domain. `imports=auth` lets it use the `user` entity from the `auth` domain.
+- `entity` creates the table. `!` marks a field as required, `=false` sets a default, and `owner:user` points to a user.
+- `| owner` at the end is the access policy: signed-in users can create notes, and can only see and change their own.
+- `action` lines add the API routes.
+- `screen` adds a page with a list and a form.
+- `accept` is the test. It checks that a second user cannot see the first user's note.
+
+The API refuses a note without a title with status 400.
+
+## Apply and verify
+
+```sh
+era apply notes.era
+era check
+era verify
+```
+
+```text output
+applied 7 ops -> rev 2
+ok 20 node(s) checked
+PASS notes.private-notes (1.1ms)
+PASS tasks.todo-flow (0.3ms)
+PASS tasks.todo-ownership (0.9ms)
+3/3 receipts pass verify=14.3ms
+```
+
+## Try it
+
+```sh serve
+era serve --port 3000
+```
+
+In a second terminal:
+
+```sh
+curl -s -X POST localhost:3000/api/signup -H 'content-type: application/json' -d '{"email":"ada@example.com","pass":"pw"}' > /dev/null
+curl -s -X POST localhost:3000/api/notes -H 'content-type: application/json' -H 'x-user-email: ada@example.com' -d '{"title":"Plan"}'
+echo
+curl -s localhost:3000/api/notes -H 'x-user-email: ada@example.com'
+```
+
+```text output
+{"id":1,"title":"Plan","body":null,"pinned":0,"owner":1}
+{"rows":[{"id":1,"title":"Plan","body":null,"pinned":0,"owner":1}],"count":1}
+```
+
+The page is at `/notes?as=ada@example.com`.
+
+## Keep the source in one place
+
+You can keep `notes.era` as its own file or move its lines into `app.era`. Either way, change the file and apply it again, because applying a file overwrites the nodes it defines. Don't edit the JSON under `domains/`.
+
+## See also
+
+- [Node kinds and fields](https://era.naz3eh.com/docs/reference/nodes.md)
+- [Set role and owner policies](https://era.naz3eh.com/docs/guides/policies.md)
+- [Acceptance steps](https://era.naz3eh.com/docs/reference/slice-ops.md#acceptance-steps)
+
+---
+
+<!-- https://era.naz3eh.com/docs/guides/handlers.md -->
+
+# Write a custom handler
+
+Use a handler when `op=` and `compute=` cannot do the job. A handler is a TypeScript function in your app that an action calls. This guide adds a "complete all my tasks" action.
+
+Start from a copy of the example:
+
+```sh
+cp -R examples/todo my-app
+cd my-app
+```
+
+## Write the function
+
+Save this as `handlers/complete-all.ts`:
+
+```ts title="handlers/complete-all.ts"
+export async function handle(input, ctx) {
+  const result = ctx.db.run(
+    'UPDATE tasks_task SET done = 1 WHERE owner = ? AND done = 0',
+    [ctx.user.id],
+  );
+  return { completed: result.changes };
+}
+```
+
+- Tables are named `<domain>_<entity>`, so the `task` entity in the `tasks` domain is `tasks_task`.
+- Always pass values as parameters (`?`), never inside the SQL text.
+- A plain return value is sent as JSON with status 200.
+- Node runs the file directly. Use TypeScript that only needs its types removed, so no `enum`.
+- You cannot import `node:sqlite` or Era's own code. Use [`ctx`](https://era.naz3eh.com/docs/reference/handler-ctx.md).
+
+## Connect it to an action
+
+Add a `handler` node for the file and an action that uses it. They need different names, so add `Impl` to the handler's name:
+
+```sh
+cat >> app.era <<'ERA'
+handler completeAllImpl file=handlers/complete-all.ts effects=db.write
+action completeAll handler=completeAllImpl route=/api/tasks/complete-all method=POST policy=auth
+accept complete-all: call auth.signup email="c@x.com" pass="pw" as u ; user $u ;
+  call tasks.create title="One" ; call tasks.create title="Two" ;
+  call tasks.completeAll => status 200 ;
+  => tasks.list with done=true count 2
+accept complete-all-signed-out: call tasks.completeAll => status 403
+ERA
+```
+
+**Always set `policy=` on a handler action.** Without one, anyone can call it. `policy=auth` requires a signed-in caller, so `ctx.user` is always set here. `policy=owner` means the same as `auth` for a handler, because Era cannot tell which rows your code touches. Filter by owner yourself, as above.
+
+## Apply and verify
+
+```sh
+era apply app.era
+era verify
+```
+
+```text output
+applied 20 ops -> rev 1
+PASS tasks.complete-all (4.9ms)
+PASS tasks.complete-all-signed-out (2.1ms)
+PASS tasks.todo-flow (3.6ms)
+PASS tasks.todo-ownership (1.7ms)
+4/4 receipts pass verify=65.8ms
+```
+
+If you change the file while `era serve` is running, restart it.
+
+## See also
+
+- [Handler ctx](https://era.naz3eh.com/docs/reference/handler-ctx.md)
+- [Return HTTP errors](https://era.naz3eh.com/docs/guides/http-errors.md)
+
+---
+
+<!-- https://era.naz3eh.com/docs/guides/compute.md -->
+
+# Use compute actions
+
+A compute action returns totals, groups or recent rows from an entity, with no code. This guide uses the dashboard example.
+
+```sh
+cp -R examples/dashboard my-app
+cd my-app
+```
+
+## Add one
+
+This action returns the average and largest sale in each region. Add it to the `analytics` domain, which is the last one in the file:
+
+```sh
+cat >> app.era <<'ERA'
+action saleSize compute={"source":"sale","groupBy":"region","aggregate":[{"fn":"avg","field":"amount","as":"average"},{"fn":"max","field":"amount","as":"largest"}]} route=/api/saleSize method=GET
+accept sale-size: => analytics.saleSize with region="west" has average=24.975 largest=29.97
+ERA
+era apply app.era
+era verify
+```
+
+```text output
+applied 14 ops -> rev 1
+PASS analytics.dashboard-flow (3.2ms)
+PASS analytics.sale-size (0.1ms)
+PASS shop.seed-sales (0.1ms)
+3/3 receipts pass verify=19.4ms
+```
+
+Write the JSON without spaces, or wrap it in single quotes: `compute='{"source": "sale"}'`.
+
+The new criterion adds no sales of its own. Criteria run in name order and share one database, so it sees the sales that `dashboard-flow` created.
+
+## Call it
+
+```sh serve
+era serve --port 3000
+```
+
+In a second terminal:
+
+```sh
+for sale in '{"item":"Widget","qty":2,"amount":20,"region":"west"}' \
+            '{"item":"Widget","qty":1,"amount":10,"region":"west"}' \
+            '{"item":"Gadget","qty":1,"amount":49,"region":"east"}'; do
+  curl -s -X POST localhost:3000/api/sales -H 'content-type: application/json' -d "$sale" > /dev/null
+done
+curl -s localhost:3000/api/saleSize
+```
+
+```text output
+{"rows":[{"region":"west","average":15,"largest":20},{"region":"east","average":49,"largest":49}],"count":2}
+```
+
+## Read the response
+
+Compute actions and list actions both return `{"rows": [...], "count": n}`. `count` is the number of rows returned, not the number of source rows. An aggregate without `groupBy` returns one row, or no rows when the source is empty.
+
+## Filter with query parameters
+
+Each query parameter keeps only rows where that field equals the value. It applies to the source rows, before grouping:
+
+```sh
+curl -s 'localhost:3000/api/saleSize?region=west'
+```
+
+```text output
+{"rows":[{"region":"west","average":15,"largest":20}],"count":1}
+```
+
+A parameter that is not a field of the source matches nothing, so you get no rows.
+
+## Mind who can see the numbers
+
+A compute action is public unless you add a policy, and with an entity as its source it reads every row, whoever owns it. Put `policy=role:admin` on the action when only admins should see the totals.
+
+To give each user totals over their own rows, use a list action as the source. It runs as the caller, so its owner filter still applies:
+
+```era
+domain shop
+entity user email:str!
+entity order item:str! qty:int! owner:user | owner
+action signup op=create entity=user policy=any
+action add op=create entity=order
+action list op=list entity=order
+action myTotals compute={"source":"list","aggregate":[{"fn":"sum","field":"qty","as":"units"}]} policy=auth
+accept own-totals: call signup email="a@x.com" as a ; call signup email="b@x.com" as b ;
+  user $a ; call add item="pen" qty=2 ; user $b ; call add item="pen" qty=5 ;
+  => myTotals has units=5 ; user $a ; => myTotals has units=2
+```
+
+With `"source":"order"` and no policy, anyone could read those totals. `era check` reports that as [`E_POLICY_UNSAFE`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_unsafe).
+
+## See also
+
+- [Compute reference](https://era.naz3eh.com/docs/reference/compute.md)
+- [Policy rules](https://era.naz3eh.com/docs/reference/policies.md)
+
+---
+
+<!-- https://era.naz3eh.com/docs/guides/policies.md -->
+
+# Set role and owner policies
+
+This guide builds a small app where members manage their own documents and admins can see and delete all of them.
+
+```sh
+era init docs-app
+cd docs-app
+```
+
+## Write the policies
+
+Save this as `app.era`:
+
+```era title="app.era"
+domain docs
+entity user email:str! role:str=user
+entity doc title:str! owner:user | owner
+policy doc_admin on doc who=role:admin ops=read,list,delete
+
+action signup op=create entity=user route=/api/signup method=POST policy=any
+action list op=list entity=doc route=/api/docs method=GET
+action create op=create entity=doc route=/api/docs method=POST
+action update op=update entity=doc route=/api/docs/update method=POST
+action delete op=delete entity=doc route=/api/docs/delete method=POST
+
+accept members: call signup email="a@x.com" as a ; call signup email="b@x.com" as b ;
+  user $a ; call create title="A's plan" as d ;
+  user $b ; call create title="B's plan" ; => list count 1 ;
+  call update id=$d.id title="Changed" => status 403 ;
+  call delete id=$d.id => status 403
+accept members-then-admin: call signup email="root@x.com" role="admin" as r ; user $r ;
+  => list count 2 ; call delete id=1 => status 200 ; => list count 1
+```
+
+```sh
+era apply app.era
+era check
+era verify
+```
+
+```text output
+applied 11 ops -> rev 1
+ok 11 node(s) checked
+PASS docs.members (0.7ms)
+PASS docs.members-then-admin (0.1ms)
+2/2 receipts pass verify=6.0ms
+```
+
+- `| owner` lets signed-in users create documents, and see and change only their own. It needs a field named `owner`, which Era fills in with the caller.
+- `doc_admin` lets admins read, list and delete every document. It does not list `update`, so admins can change only documents they own.
+
+Both groups use the same routes. A caller who is not an admin gets in only as an owner, so Era shows them only their own rows.
+
+The caller's role is the `role` field on the `user` entity. Here anyone can sign up as an admin, because `signup` accepts any field. In v0.1 nothing else prevents it. See [Limitations](https://era.naz3eh.com/docs/limitations.md#security).
+
+## Make one action different
+
+A policy on an action fully replaces the entity's policies for that action. Use it when one action needs its own rule, such as a public feed of every document:
+
+```era title="feed.era"
+domain docs
+action feed op=list entity=doc route=/api/feed method=GET policy=any
+accept public-feed: call feed => status 200
+```
+
+```sh
+era apply feed.era
+era verify
+```
+
+```text output
+applied 2 ops -> rev 2
+PASS docs.members (0.7ms)
+PASS docs.members-then-admin (0.1ms)
+PASS docs.public-feed (0.4ms)
+3/3 receipts pass verify=6.5ms
+```
+
+## Avoid policies that cancel out
+
+One matching policy is enough to get in. So adding `who=auth` to an owner entity would let every signed-in user see every row, and the owner rule would do nothing. Era rejects that:
+
+```era title="mistake.era"
+domain docs
+policy doc_members on doc who=auth ops=list
+```
+
+```sh exit=1
+era apply mistake.era
+```
+
+```text output
+applied 1 ops -> rev 3
+  E_POLICY_UNSAFE: who=role:admin on docs.doc list has no effect, because docs.doc_members allows who=auth
+```
+
+Remove the policy to go back:
+
+```sh
+echo 'domain docs
+delete policy doc_members' | era apply -
+era check
+```
+
+```text output
+applied 1 ops -> rev 4
+ok 13 node(s) checked
+```
+
+## See also
+
+- [Policy rules](https://era.naz3eh.com/docs/reference/policies.md)
+- [Caller identity](https://era.naz3eh.com/docs/reference/http.md#who-is-calling)
+
+---
+
+<!-- https://era.naz3eh.com/docs/guides/http-errors.md -->
+
+# Return HTTP errors
+
+Return `ctx.fail(status, code, message)` from a handler to send an error. This guide adds a "rename task" action that rejects bad input.
+
+```sh
+cp -R examples/todo my-app
+cd my-app
+```
+
+Save this as `handlers/rename.ts`:
+
+```ts title="handlers/rename.ts"
+export async function handle(input, ctx) {
+  const title = String(input.title ?? '').trim();
+  if (!title) return ctx.fail(400, 'E_TITLE', 'title is required');
+
+  const task = ctx.db.get('SELECT * FROM tasks_task WHERE id = ?', [Number(input.id)]);
+  if (!task) return ctx.fail(404, 'E_NO_TASK', 'no such task');
+  if (task.owner !== ctx.user.id) return ctx.fail(403, 'E_NOT_YOURS', 'not your task');
+
+  ctx.db.run('UPDATE tasks_task SET title = ? WHERE id = ?', [title, task.id]);
+  return { id: task.id, title };
+}
+```
+
+`return` matters: `ctx.fail` builds a response and does not stop the function.
+
+Connect it, and test each case. `=> status N` checks the status of the call before it:
+
+```sh
+cat >> app.era <<'ERA'
+handler renameImpl file=handlers/rename.ts effects=db.read,db.write
+action rename handler=renameImpl route=/api/tasks/rename method=POST policy=auth
+accept rename-task: call auth.signup email="r@x.com" pass="pw" as u ; user $u ;
+  call tasks.create title="Old" as t ;
+  call tasks.rename id=$t.id => status 400 ;
+  call tasks.rename id=999 title="New" => status 404 ;
+  call tasks.rename id=$t.id title="New" => status 200 ;
+  => tasks.list has title="New"
+ERA
+era apply app.era
+era verify
+```
+
+```text output
+applied 19 ops -> rev 1
+PASS tasks.rename-task (1.5ms)
+PASS tasks.todo-flow (0.7ms)
+PASS tasks.todo-ownership (0.2ms)
+3/3 receipts pass verify=9.2ms
+```
+
+## What the caller sees
+
+```sh serve
+era serve --port 3000
+```
+
+```sh
+curl -s -X POST localhost:3000/api/signup -H 'content-type: application/json' -d '{"email":"ada@example.com","pass":"pw"}' > /dev/null
+curl -s -w ' (%{http_code})' -X POST localhost:3000/api/tasks/rename -H 'content-type: application/json' -H 'x-user-email: ada@example.com' -d '{"id":1}'
+```
+
+```text output
+{"error":"E_TITLE","message":"title is required"} (400)
+```
+
+## Other ways to respond
+
+- For a success status other than 200, return `{ status: 201, body: {...} }`.
+- A plain value is sent with status 200. Don't give a plain object a numeric `status` field, because Era reads that as the HTTP status.
+- A thrown error becomes status 500 with the code `E_HANDLER`, and the caller sees its message. Return `ctx.fail` for anything you expect.
+
+Era's own codes start with `E_`. Yours can be any text. The [error reference](https://era.naz3eh.com/docs/reference/errors.md#errors-from-a-running-app) lists Era's.
+
+---
+
+<!-- https://era.naz3eh.com/docs/guides/fix.md -->
+
+# Fix errors with era fix --apply
+
+`era fix --apply` repairs routine mistakes for you. It changes both the graph and the files you applied, so applying them again does not bring the mistake back.
+
+## Repair an app
+
+This app has three mistakes: a screen and an action are both named `feed`, `totals` has two modes, and `posts` uses `user` without importing its domain.
+
+```sh
+era init broken-app
+cd broken-app
+```
+
+```era title="app.era"
+domain auth
+entity user email:str! | any
+domain posts
+entity post title:str! owner:user | any
+action feed op=list entity=post route=/api/feed method=GET
+action totals op=list entity=post compute={"source":"post","aggregate":[{"fn":"count","as":"posts"}]} route=/api/totals method=GET
+screen feed @/posts + text "Feed" + list posts.feed fields=title
+```
+
+Applying it fails on the repeated name, and nothing from the file is added:
+
+```sh exit=1
+era apply app.era
+```
+
+```text output
+E_DUP_NAME: posts.feed: "feed" collides with the existing action node in posts; a screen node cannot reuse it — names are unique per domain across kinds
+  fix: rename the screen node to a distinct name and update refs to it, or run era fix --apply
+```
+
+Repair it:
+
+```sh
+era fix --apply
+```
+
+```text output
+fixed E_DUP_NAME posts.feed: renamed screen "feed" to "feedScreen"
+fixed E_NOT_EXPORTED posts.post: exported "user" from auth
+fixed E_ACTION_MODE posts.totals: dropped extra mode(s), kept compute
+fixed E_NOT_IMPORTED posts.post: added import "auth" to posts
+updated app.era
+ok all repaired (4 fix(es))
+```
+
+See what changed in the source:
+
+```sh
+grep -E 'domain|totals|screen' app.era
+```
+
+```text output
+domain auth exports=user
+domain posts imports=auth
+action totals entity=post compute={"source":"post","aggregate":[{"fn":"count","as":"posts"}]} route=/api/totals method=GET
+screen feedScreen @/posts + text "Feed" + list posts.feed fields=title
+```
+
+Applying the file again stays clean:
+
+```sh
+era apply app.era
+era check
+```
+
+```text output
+applied 9 ops -> rev 3
+ok 7 node(s) checked
+```
+
+## What it repairs
+
+| Mistake | Repair |
+| :--- | :--- |
+| A node uses another domain's node that is not exported | Adds it to `exports=` |
+| A node uses a domain that is not imported | Adds it to `imports=` |
+| An action has more than one mode | Keeps `compute=`, then `handler=`, and removes the rest |
+| Two kinds of node share a name | Renames one. A handler gets `Impl` and a screen gets `Screen`, and references are updated |
+
+It leaves everything else for you. Two cases people expect it to handle:
+
+- An unknown field type (`E_FIELD_TYPE`).
+- An entity and an action that share a name. Policies can point at either, so a rename could change who has access.
+
+## When errors remain
+
+It exits with 1 and prints each remaining error as a *failure packet*: the code, the node, what is wrong, the value that caused it (`ce`), and a suggested fix.
+
+```era title="bad.era"
+domain posts
+entity tag name:string
+```
+
+```sh
+era apply bad.era || true
+```
+
+```text output
+applied 1 ops -> rev 4
+  E_REF_MISSING: unknown node "string"
+  E_FIELD_TYPE: field "name" has unknown type "string"
+```
+
+```sh exit=1
+era fix --apply
+```
+
+```text output
+remaining E_REF_MISSING posts.tag: unknown node "string" | ce="string" | fix: create string or fix the reference
+remaining E_FIELD_TYPE posts.tag: field "name" has unknown type "string" | ce="string" | fix: use a primitive type or ref:<entity> (did you mean ref:string?)
+FAIL 2 unfixable
+```
+
+Change `string` to `str` in `bad.era` and apply it again. To see packets without changing anything, run `era fix`.
+
+## Edits it cannot write back to
+
+It updates files you passed to `era apply`, including JSON Patch files, which it reformats. Edits piped in with `era apply -` have no file, so only the graph is repaired.
+
+## See also
+
+- [Error codes](https://era.naz3eh.com/docs/reference/errors.md)
+- [Why Era applies fixes itself](https://era.naz3eh.com/docs/concepts/fixes.md)
+
+---
+
+<!-- https://era.naz3eh.com/docs/guides/loop.md -->
+
+# Run a loop
+
+`era loop run` lets a command edit an app until its acceptance criteria pass. Each turn it runs your command, applies the edits the command prints, then checks and verifies.
+
+```sh
+cp -R examples/todo my-app
+cd my-app
+era apply app.era
+```
+
+## Check the setup first
+
+`--dry-run` checks and verifies once, without an agent:
+
+```sh
+era loop run --dry-run
+```
+
+```text output
+loop implicit domain=- stop=dry run turns=1 ctxTokens=86
+  turn 1: ops=0 checkErr=0 verify=2/2 sig=clean
+```
+
+## Add a failing criterion
+
+Describe what you want as an acceptance criterion. This one needs an `urgent` action that does not exist yet, so `era apply` reports errors:
+
+```sh
+cat >> app.era <<'ERA'
+accept urgent-tasks: call auth.signup email="u@x.com" pass="pw" as u ; user $u ;
+  call tasks.create title="Call bank" ; => tasks.urgent count 1
+ERA
+era apply app.era || true
+```
+
+```text output
+applied 17 ops -> rev 2
+  E_REF_MISSING: tasks: unknown node "tasks.urgent"
+  E_REF_MISSING: step 3 action "tasks.urgent" unresolved
+```
+
+## Run the loop
+
+The command must print slice ops or JSON Patch to stdout, and nothing else. It runs in the app's directory with these variables:
+
+| Variable | Contents |
+| :--- | :--- |
+| `ERA_CONTEXT` | The output of `era map`, or of `era domain` when you pass `--domain` |
+| `ERA_APP_ROOT` | Path to the app |
+| `ERA_BUDGET` | Tokens left in the budget |
+
+`ERA_CONTEXT` does not include errors. An agent should run `era check --packets` and `era verify` itself to see what is failing.
+
+To keep this example repeatable, a short script stands in for the agent. Its first attempt is wrong and its second is right:
+
+```sh
+cat > agent.sh <<'SH'
+if era check > /dev/null; then exit 0; fi
+if era check | grep -q E_ACTION_OP; then mode=list; else mode=lst; fi
+echo "domain tasks"
+echo "action urgent op=$mode entity=task route=/api/tasks/urgent method=GET"
+SH
+era loop run --agent-cmd 'sh agent.sh'
+```
+
+```text output
+loop implicit domain=- stop=all receipts pass turns=2 ctxTokens=232
+  turn 1: ops=1 checkErr=1 verify=0/0 sig=E_ACTION_OP@tasks.urgent
+  turn 2: ops=1 checkErr=0 verify=3/3 sig=clean
+```
+
+Each line is one turn: the edits applied, the errors left, the criteria passed out of those run, and the error signature.
+
+## When it stops
+
+| Reason | Meaning |
+| :--- | :--- |
+| `all receipts pass` | The check is clean and every criterion passes. Exits 0 |
+| `same failure x2` | Two turns in a row left exactly the same check errors, including none while a criterion still fails |
+| `budget hit` | It reached the turn limit (5) or the token budget (50000) |
+| `agent error` | The command failed, ran for more than five minutes, or was not given |
+
+After any reason except the first, Era restores the graph to how it was before the loop and exits 1. Use `--turns` and `--budget` to change the limits. The budget counts only the context given to the command and the edits it prints, using Era's approximate count. It does not see what your agent spends.
+
+If the command prints something Era cannot read, the run stops with that error and does **not** restore the graph.
+
+## Copy the result into app.era
+
+**The loop changes the graph, not `app.era`.** Applying `app.era` again overwrites any node it also defines. Copy the edits you want to keep into it:
+
+```sh
+era domain tasks | grep urgent
+echo 'action urgent op=list entity=task route=/api/tasks/urgent method=GET' >> app.era
+era apply app.era
+```
+
+```text output
+- tasks.urgent [action] crud:list
+- tasks.urgent-tasks [accept] 4 steps
+applied 18 ops -> rev 5
+```
+
+## Save the settings in the app
+
+A `loop` node stores a domain and limits. `era loop run` uses the first loop node it finds, and flags override it:
+
+```sh
+echo 'loop tidy domain=tasks turns=3 tokens=20000' >> app.era
+era apply app.era
+era loop run --dry-run
+```
+
+```text output
+applied 19 ops -> rev 6
+loop tasks.tidy domain=tasks stop=dry run turns=1 ctxTokens=184
+  turn 1: ops=0 checkErr=0 verify=3/3 sig=clean
+```
+
+The domain only chooses what the agent is shown. It does not limit what it can edit.
+
+Loops only run when you start them. Triggers, shadow mode and approval gates are [planned](https://era.naz3eh.com/#5-native-software-factory-loops), not built.
+
+---
+
+<!-- https://era.naz3eh.com/docs/guides/benchmarks.md -->
+
+# Reproduce the benchmarks
+
+Run these from the root of the repo. None of them uses an LLM.
+
+## Build and test the four apps
+
+This builds reference solutions for the four benchmark apps, then runs acceptance tests against each over HTTP. For Era alone, nothing is downloaded:
+
+```sh
+node benchmarks/harness/runner.ts --stack era --task all --agent scripted --runs 1 \
+  --port-base 5100 --out dryrun-era.json
+```
+
+```text output
+...
+[todo/era run 1] PASS build=ok verify=ok agent=0.0s acc=0.0s
+...
+```
+
+Each app uses its own port, starting at 5100. Results go to the file named by `--out`.
+
+To include Next.js and ArtScript, use `--stack all`. This downloads their npm packages and takes longer:
+
+```sh network
+node benchmarks/harness/runner.ts --stack all --task all --agent scripted --runs 1 \
+  --port-base 5100 --out dryrun-all.json
+```
+
+Scripted runs check that the apps and the harness work. They say nothing about agent cost, so the token and cost fields are empty.
+
+## Compare edit formats
+
+This measures the same 10 edits as slice ops and as JSON Patch:
+
+```sh
+node benchmarks/syntax-bakeoff/run.ts
+```
+
+## Measure how it scales
+
+This generates apps with 10, 100 and 1,000 screens, then times the same edits on each:
+
+```sh
+node benchmarks/scale/run.ts
+```
+
+Both overwrite a `results.json` that is committed to the repo. Run `git checkout benchmarks` to restore the published numbers.
+
+## Live runs
+
+The published results come from paid runs with Claude and Codex. The [harness README](https://github.com/naz3eh/era/blob/main/benchmarks/harness/README.md) explains how they work, and [Section 7 of the white paper](https://era.naz3eh.com/#7-early-measured-results-v01) has the results and caveats. These docs do not run them.
+
+---
+
+<!-- https://era.naz3eh.com/docs/reference/cli.md -->
+
+# CLI
+
+Every command works on the app in the current directory, or on the one you pass with `--root DIR`.
+
+Put flags that take no value, such as `--json`, last. Anything after them that does not start with `--` is read as their value: `era apply --no-check app.era` fails, and `era apply app.era --no-check` works.
+
+The exit code is 0 unless noted. A command that stops on an error always exits 1.
+
+| Command | What it does |
+| :--- | :--- |
+| [`era init`](https://era.naz3eh.com/docs/reference/cli.md#era-init) | Creates an app with one empty domain, `app`. |
+| [`era map`](https://era.naz3eh.com/docs/reference/cli.md#era-map) | Lists every domain with its exports, imports and node counts. |
+| [`era domain`](https://era.naz3eh.com/docs/reference/cli.md#era-domain) | Lists every node in one domain, one line each. |
+| [`era context`](https://era.naz3eh.com/docs/reference/cli.md#era-context) | Shows a node, what it refers to, what refers to it, and the acceptance criteria that touch it, one line each. |
+| [`era apply`](https://era.naz3eh.com/docs/reference/cli.md#era-apply) | Applies a file of edits to the graph, then checks the result. |
+| [`era check`](https://era.naz3eh.com/docs/reference/cli.md#era-check) | Checks the graph for errors. |
+| [`era impact`](https://era.naz3eh.com/docs/reference/cli.md#era-impact) | Lists everything that depends on the given nodes, directly or indirectly, as JSON. |
+| [`era fix`](https://era.naz3eh.com/docs/reference/cli.md#era-fix) | Without `--apply`, prints the failure packets. |
+| [`era verify`](https://era.naz3eh.com/docs/reference/cli.md#era-verify) | Runs the acceptance criteria against an empty in-memory database with the clock fixed at 2026-01-01T00:00:00Z. |
+| [`era stats`](https://era.naz3eh.com/docs/reference/cli.md#era-stats) | Totals the tokens printed by `map`, `domain` and `context`, plus loop runs. |
+| [`era build`](https://era.naz3eh.com/docs/reference/cli.md#era-build) | Checks the app, then writes a `server.mjs` that starts it. |
+| [`era serve`](https://era.naz3eh.com/docs/reference/cli.md#era-serve) | Serves the app: pages, JSON actions and `POST /mcp`. |
+| [`era mcp`](https://era.naz3eh.com/docs/reference/cli.md#era-mcp) | Starts an MCP server on stdin and stdout. |
+| [`era loop`](https://era.naz3eh.com/docs/reference/cli.md#era-loop) | `list` prints the loop nodes as JSON. |
+| [`era tokens`](https://era.naz3eh.com/docs/reference/cli.md#era-tokens) | Counts tokens with Era's built-in approximation, which is the count `--budget` uses. |
+
+## era init
+
+```text
+era init [dir]
+```
+
+Creates an app with one empty domain, `app`. Uses the current directory when `dir` is left out. It ignores `--root`.
+
+```sh
+era init my-app
+```
+
+## era map
+
+```text
+era map [--root D]
+```
+
+Lists every domain with its exports, imports and node counts. The letters in braces count nodes by kind: `e` entity, `p` policy, `a` action, `s` screen, `h` handler, `l` loop. A second `a` counts accept nodes.
+
+| Flag | What it does |
+| :--- | :--- |
+| `--json` | Also print the token count as JSON, after the map. |
+
+```sh
+era map --root examples/todo
+```
+
+## era domain
+
+```text
+era domain <name>
+```
+
+Lists every node in one domain, one line each. An unknown domain prints an error but still exits 0.
+
+| Flag | What it does |
+| :--- | :--- |
+| `--json` | Also print the token count as JSON, after the listing. |
+
+```sh
+era domain tasks --root examples/todo
+```
+
+## era context
+
+```text
+era context <target> [--budget N] [--since REV]
+```
+
+Shows a node, what it refers to, what refers to it, and the acceptance criteria that touch it, one line each. An unknown target prints an error but still exits 0.
+
+| Flag | What it does |
+| :--- | :--- |
+| `--budget N` | Token budget, 2000 by default. Drops the least important sections until the output fits. The target line is always kept, so a very small budget can be exceeded. |
+| `--since REV` | List every node changed after this revision instead. `<target>` is then ignored. REV is a plain number, such as `12`. |
+| `--json` | Also print the token count and cursor as JSON. |
+
+```sh
+era context tasks.create --budget 1200 --root examples/todo
+```
+
+## era apply
+
+```text
+era apply <file|-> [--format slice|jsonpatch] [--domain D] [--no-check]
+```
+
+Applies a file of edits to the graph, then checks the result. `-` reads stdin. Valid edits are written even when the check then finds errors. A file that cannot be parsed, or that uses one name for two kinds of node, changes no nodes.
+
+| Flag | What it does |
+| :--- | :--- |
+| `--format slice\|jsonpatch` | Input format. By default, input that starts with `[` is JSON Patch and anything else is slice ops. |
+| `--domain D` | Domain for lines that come before the first `domain` line. `app` by default. |
+| `--no-check` | Skip the check. |
+
+**Exits** 1 if the edit is rejected or the check finds an error.
+
+```sh
+era apply examples/todo/app.era --root examples/todo
+```
+
+## era check
+
+```text
+era check [--since REV] [--packets]
+```
+
+Checks the graph for errors. Every code is in the [error reference](https://era.naz3eh.com/docs/reference/errors.md).
+
+| Flag | What it does |
+| :--- | :--- |
+| `--since REV` | Check only nodes changed after this revision, and the nodes they refer to. |
+| `--packets` | Print each error as a failure packet, with a counterexample and a suggested fix. |
+| `--json` | Print packets, then the errors as JSON. |
+
+**Exits** 1 if there are errors.
+
+```sh
+era check --packets --root examples/todo
+```
+
+## era impact
+
+```text
+era impact <ref> [ref...]
+```
+
+Lists everything that depends on the given nodes, directly or indirectly, as JSON. A ref is `domain.name`, `kind.name` or a unique bare name. Unknown refs are skipped silently, so check that `changed` is not empty.
+
+```sh
+era impact auth.user --root examples/todo
+```
+
+## era fix
+
+```text
+era fix [--apply]
+```
+
+Without `--apply`, prints the failure packets. With it, repairs what it can in both the graph and the files you applied.
+
+| Flag | What it does |
+| :--- | :--- |
+| `--apply` | Make the repairs. |
+
+**Exits** 1 if any error remains.
+
+```sh
+era fix --apply --root examples/todo
+```
+
+## era verify
+
+```text
+era verify [--since REV] [--json]
+```
+
+Runs the acceptance criteria against an empty in-memory database with the clock fixed at 2026-01-01T00:00:00Z. Your app's own database is not touched.
+
+| Flag | What it does |
+| :--- | :--- |
+| `--since REV` | Run only criteria affected by changes after this revision. |
+| `--json` | Print every receipt and step as JSON instead of text. |
+
+**Exits** 1 if a criterion fails, or if none ran.
+
+```sh
+era verify --root examples/todo
+```
+
+## era stats
+
+```text
+era stats [--json]
+```
+
+Totals the tokens printed by `map`, `domain` and `context`, plus loop runs. Other commands are not logged.
+
+| Flag | What it does |
+| :--- | :--- |
+| `--json` | Print the totals as JSON instead of text. |
+
+```sh
+era stats --root examples/todo
+```
+
+## era build
+
+```text
+era build [--out dist]
+```
+
+Checks the app, then writes a `server.mjs` that starts it. The file points at this app and this copy of Era by absolute path, so it only runs on the machine that built it.
+
+| Flag | What it does |
+| :--- | :--- |
+| `--out DIR` | Output directory, `dist` in the current directory by default. |
+| `--port N` | Port to write into `server.mjs`, 3000 by default. |
+| `--host H` | Host to write into `server.mjs`, `127.0.0.1` by default. |
+
+**Exits** 1 if the check finds an error. It does not run `era verify`.
+
+```sh
+era build --root examples/todo --out todo-dist
+```
+
+## era serve
+
+```text
+era serve [--port N] [--host H]
+```
+
+Serves the app: pages, JSON actions and `POST /mcp`. Data is kept in `.era/app.db`. It reads the graph and handlers once, so restart it after a change.
+
+| Flag | What it does |
+| :--- | :--- |
+| `--port N` | 3000 by default. |
+| `--host H` | `127.0.0.1` by default. |
+
+```sh serve
+era serve --root examples/todo --port 3000
+```
+
+## era mcp
+
+```text
+era mcp
+```
+
+Starts an MCP server on stdin and stdout. It offers `era_map`, `era_domain`, `era_context`, `era_apply`, `era_check`, `era_impact` and `era_verify`, which work like the commands, and one tool per action in the app. `era_apply` takes the edit as text in `source`. A tool that fails sets `isError`. See [limitations](https://era.naz3eh.com/docs/limitations.md#mcp).
+
+```sh
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"era_domain","arguments":{"domain":"auth"}}}' | era mcp --root examples/todo
+```
+
+## era loop
+
+```text
+era loop list | run [--domain D] [--budget N] [--turns N] [--agent-cmd CMD] [--dry-run]
+```
+
+`list` prints the loop nodes as JSON. `run` repeats agent, apply, check and verify until the criteria pass or a limit is hit. See [Run a loop](https://era.naz3eh.com/docs/guides/loop.md).
+
+| Flag | What it does |
+| :--- | :--- |
+| `--domain D` | Give the agent this domain's listing instead of the whole map. |
+| `--budget N` | Token budget, 50000 by default. |
+| `--turns N` | Turn limit, 5 by default. |
+| `--agent-cmd CMD` | Shell command that prints edits to stdout. |
+| `--dry-run` | Check and verify once, with no agent. |
+| `--json` | Print the review card as JSON instead of text. |
+
+**Exits** 1 unless every criterion passes.
+
+```sh
+era loop run --dry-run --root examples/todo
+```
+
+## era tokens
+
+```text
+era tokens <text|@file>
+```
+
+Counts tokens with Era's built-in approximation, which is the count `--budget` uses. It is not a real model tokenizer.
+
+```sh
+era tokens "hello world"
+```
+
+```sh
+era tokens @examples/todo/app.era
+```
+
+---
+
+<!-- https://era.naz3eh.com/docs/reference/slice-ops.md -->
+
+# Slice-op syntax
+
+An `.era` file is a list of edits, one per line. `era apply` runs them in order.
+
+```text
+domain <name> [exports=a,b] [imports=c,d] [purpose="..."]
+entity <name> <field>:<type>[!][=default] ... [ | <who> ]
+action <name> [op=<op>] [entity=<entity>] [handler=<handler>] [compute=<json>]
+              [route=<route>] [method=GET|POST] [policy=<who>]
+screen <name> @<route> [+ text "..."] [+ list <action> [fields=a,b]]
+              [+ detail <action>]
+              [+ form <name> action=<action> [fields=a:str!,b:int] [submit="..."]]
+policy <name> on <target> who=<who> ops=<op,op>
+accept <name>: <step> ; <step> ...
+handler <name> file=<path> [entry=<function>] [inputs=<json>] [outputs=<json>] [effects=a,b]
+loop <name> [domain=<domain>] [turns=<n>] [tokens=<n>]
+delete <kind> <name>
+```
+
+The syntax above is wrapped to fit. In a file, each directive must be on one line, except `accept`. [Node kinds and fields](https://era.naz3eh.com/docs/reference/nodes.md) explains what each part means.
+
+## Rules
+
+- **Names** are unique within a domain across all kinds. An action and a handler cannot both be `login`.
+- **Each line replaces the whole node.** To change one field of an entity, write the full `entity` line again. Nodes you don't mention stay as they are.
+- **`domain` sets the domain** for the lines after it. Lines before the first `domain` line go into `app`. Writing `exports=` or `imports=` replaces that list.
+- **References** are `name` or `domain.name`. A bare name is looked up in the current domain first, then in the whole app if it is unique there.
+- **Comments** start with `#` at the beginning of a line. They cannot follow other text, and are not stored in the graph.
+- **Values with spaces** need quotes: `purpose="Team notes"`. Entity defaults cannot contain spaces.
+- **Unknown options are ignored,** so a typo such as `polcy=auth` does not cause an error. Check what you wrote.
+- **`+` always starts a new screen block,** even inside quotes.
+- **`;` and `=>` always separate acceptance steps,** even inside quotes.
+- `ok` is another way to write `accept`.
+
+## Example
+
+```era
+# A public guestbook
+domain book purpose="Guestbook"
+entity entry name:str! message:text! rating:int=5 | any
+action list op=list entity=entry route=/api/entries method=GET
+action sign op=create entity=entry route=/api/entries method=POST
+action average compute={"source":"entry","aggregate":[{"fn":"avg","field":"rating","as":"rating"}]} route=/api/average method=GET
+screen guestbook @/ + text "Guestbook" + list list fields=name,message + form sign-form action=sign fields=name:str!,message:text! submit="Sign it"
+accept sign-guestbook: call sign name="Ada" message="Hello" rating=4 => status 201 ;
+  => list has name="Ada" ;
+  => average has rating=4 ;
+  view / contains "Hello"
+```
+
+## Acceptance steps
+
+An `accept` can span several lines. It continues until the next line that starts with a directive.
+
+| Step | What it does |
+| :--- | :--- |
+| `call <action> [k=v ...] [as <name>]` | Runs an action. It fails on a status of 400 or more, unless the next step checks the status |
+| `=> status <n>` | Checks the status of the last call |
+| `=> <action> has k=v ...` | Runs the action and checks that one row matches every value |
+| `=> <action> count <n>` | Runs the action and checks how many rows it returns |
+| `=> <action> empty` | The same as `count 0` |
+| `=> <action> with k=v ... has k=v` | Passes input to the action first. Also works with `count` and `empty` |
+| `user <id or email>` | Makes the following steps run as this user, who must already exist |
+| `view <route> contains "<text>"` | Checks the page at that route |
+| `view <route> form <name> fields a,b` | Checks that the page has this form with these inputs |
+| `view <route> link <text>` | Checks that the page has a link to this address or mentions it, such as a form's target |
+
+`as u` saves a response. Use `$u` for its `id`, or `$u.email` for a field. Every criterion starts signed out, until a `user` step runs.
+
+This example uses most of them:
+
+```sh
+era init steps-app
+cd steps-app
+```
+
+```era title="app.era"
+domain app
+entity user email:str! | any
+entity task title:str! done:bool=false owner:user | owner
+action signup op=create entity=user route=/api/signup method=POST
+action list op=list entity=task route=/api/tasks method=GET
+action create op=create entity=task route=/api/tasks method=POST
+screen tasks @/tasks + text "Tasks" + list list fields=title + form newTask action=create fields=title:str!
+accept flow: call list => status 403 ;
+  call signup email="a@x.com" as u ; user $u ;
+  => list empty ;
+  call create title="Ship it" as t => status 201 ;
+  => list has id=$t.id title="Ship it" done=false ;
+  => list with title="Other" count 0 ;
+  user a@x.com ;
+  view /tasks contains "Ship it" ;
+  view /tasks form newTask fields title ;
+  view /tasks link /api/tasks
+```
+
+```sh
+era apply app.era
+era verify
+```
+
+```text output
+applied 9 ops -> rev 1
+PASS app.flow (4.0ms)
+1/1 receipts pass verify=7.5ms
+```
+
+Criteria in an app run in order of their full names (`domain.name`) and share one database, which starts empty. Give each one its own users so they do not affect each other.
+
+## See also
+
+- [JSON Patch](https://era.naz3eh.com/docs/reference/json-patch.md), the other edit format
+- [Error codes](https://era.naz3eh.com/docs/reference/errors.md#errors-when-applying-an-edit)
+
+---
+
+<!-- https://era.naz3eh.com/docs/reference/json-patch.md -->
+
+# JSON Patch
+
+`era apply` also accepts a JSON array of edits, based on [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902). Prefer [slice ops](https://era.naz3eh.com/docs/reference/slice-ops.md): in Era's own comparison, 10 edits took 549 tokens as slice ops and 1,881 as JSON Patch. Use JSON Patch for the few fields that slice ops cannot set.
+
+```sh
+cp -R examples/todo my-app
+cd my-app
+era apply app.era
+```
+
+```json title="edit.json"
+[
+  { "op": "add", "path": "/domains/tasks/entity/label", "value": { "fields": [{ "name": "text", "type": "str", "required": true }] } },
+  { "op": "add", "path": "/domains/tasks/policy/label_policy", "value": { "target": "label", "who": "any", "ops": ["list"] } },
+  { "op": "add", "path": "/domains/tasks/action/labels", "value": { "op": "list", "entity": "label", "route": "/api/labels", "method": "GET" } },
+  { "op": "add", "path": "/domains/tasks/screen/labels-page", "value": { "route": "/labels", "title": "Labels", "blocks": [{ "type": "list", "action": "labels" }] } },
+  { "op": "replace", "path": "/domains/tasks/domain.json", "value": { "purpose": "Personal tasks" } },
+  { "op": "remove", "path": "/domains/tasks/accept/todo-ownership" }
+]
+```
+
+```sh
+era apply edit.json
+era map
+```
+
+```text output
+applied 6 ops -> rev 2
+rev:2
+domains:
+  auth () exports:[user,user_policy,signup,login] imports:[-] nodes:5 {e1 p1 a2 h1}
+  tasks (Personal tasks) exports:[task,task_policy,list,create,update,delete,tasks] imports:[auth] nodes:12 {e2 p2 a5 s2 a1}
+```
+
+## Paths
+
+| Path | Edits |
+| :--- | :--- |
+| `/domains/<domain>/<kind>/<name>` | One node |
+| `/domains/<domain>/domain.json` | The domain's `exports`, `imports` and `purpose` |
+
+Paths cannot go inside a node.
+
+## Operations
+
+- `add` and `replace` do the same thing: they write the whole node. `value` is its spec, as listed in [Node kinds and fields](https://era.naz3eh.com/docs/reference/nodes.md).
+- For `domain.json`, only the keys you include change.
+- `remove` deletes a node and fails if it does not exist. So a patch with `remove` cannot be applied twice.
+- `move`, `copy` and `test` are not supported.
+
+Input that starts with `[` is read as JSON Patch. Use `--format` to be explicit.
+
+---
+
+<!-- https://era.naz3eh.com/docs/reference/nodes.md -->
+
+# Node kinds and fields
+
+An app is made of nodes. Each has a kind, a name and a spec, and is stored in `domains/<domain>/<kind>/<name>.json`. Its full name is `<domain>.<name>`.
+
+Field names below are the JSON ones. [Slice ops](https://era.naz3eh.com/docs/reference/slice-ops.md) use the same names unless noted.
+
+## Domain
+
+A domain groups nodes. Its `domain.json` has:
+
+| Field | Meaning |
+| :--- | :--- |
+| `name` | Must match the directory |
+| `purpose` | Short text shown by `era map` |
+| `exports` | Node names that other domains may use |
+| `imports` | Domains that this one may use |
+
+Using a node from another domain needs both: the other domain exports the node, and yours imports the domain.
+
+## entity
+
+A table. Every entity also gets an integer `id`.
+
+| Field | Meaning |
+| :--- | :--- |
+| `fields[].name` | Field name. `id` is reserved |
+| `fields[].type` | `str`, `text`, `date`, `int`, `float`, `bool`, or the name of an entity |
+| `fields[].required` | Written `!`. A create or update that leaves it blank gets a 400 with [`E_REQUIRED`](https://era.naz3eh.com/docs/reference/errors.md#e_required) |
+| `fields[].default` | Written `=value`. Used when a create leaves the field out |
+
+- `str`, `text` and `date` are all stored as text. `bool` is stored and returned as 0 or 1, and `true`, `"true"`, `"on"` and 1 all count as 1.
+- A field with an entity type, such as `owner:user`, stores that row's `id`.
+- A field named `owner` has a special meaning in [policies](https://era.naz3eh.com/docs/reference/policies.md).
+- An entity named `user` is where Era looks up [the caller](https://era.naz3eh.com/docs/reference/http.md#who-is-calling). Have only one in the app.
+- The table is named `<domain>_<entity>`, and any character other than a letter, digit or `_` becomes `_`.
+
+Ending the line with `| <who>` also creates a policy node named `<entity>_policy` that covers all five operations.
+
+## policy
+
+Who may use an entity or an action. See [Policies](https://era.naz3eh.com/docs/reference/policies.md).
+
+| Field | Meaning |
+| :--- | :--- |
+| `target` | An entity or action. Written `on <target>` |
+| `who` | `any`, `auth`, `owner` or `role:<name>` |
+| `ops` | Any of `read`, `create`, `update`, `delete`, `list` |
+| `fields` | Accepted but has no effect in v0.1 |
+
+## action
+
+Something a caller can do. It needs exactly one of `op`, `handler` or `compute`.
+
+| Field | Meaning |
+| :--- | :--- |
+| `op` | `list`, `get`, `create`, `update` or `delete` |
+| `entity` | The entity that `op` works on |
+| `handler` | A handler node. See [Write a custom handler](https://era.naz3eh.com/docs/guides/handlers.md) |
+| `compute` | A JSON object. See [Compute](https://era.naz3eh.com/docs/reference/compute.md) |
+| `route` | HTTP path. Use `:name` for a parameter. Without a route, the action can still be used by screens, handlers, criteria and MCP |
+| `method` | `GET` or `POST`. By default, `POST` for `create`, `update` and `delete`, and `GET` for everything else, including handlers |
+| `policy` | An inline `who` value, or the name of a policy node |
+| `input` | Parameter names and types, shown to MCP clients. JSON Patch only |
+
+## screen
+
+A server-rendered page.
+
+| Field | Meaning |
+| :--- | :--- |
+| `route` | Path of the page. Written `@/path` |
+| `title` | Page title. The screen's name by default. JSON Patch only |
+| `blocks` | What the page shows, in order |
+
+| Block | Shows |
+| :--- | :--- |
+| `text "..."` | A paragraph |
+| `list <action> fields=a,b` | A table of the action's rows. Without `fields`, every column except `id` |
+| `detail <action>` | The fields of one row. The action is called without input |
+| `form <name> action=<action> fields=a:str!,b:int submit="Save"` | A form that sends to the action's route |
+
+Input types follow the field type: `int` and `float` give a number input, and `bool` gives a checkbox. An unticked checkbox is saved as 0. Submitting a form shows the action's JSON response.
+
+## accept
+
+An acceptance criterion, run by `era verify`. Its one field is `steps`. See [Acceptance steps](https://era.naz3eh.com/docs/reference/slice-ops.md#acceptance-steps).
+
+## handler
+
+A TypeScript function. See [Handler ctx](https://era.naz3eh.com/docs/reference/handler-ctx.md).
+
+| Field | Meaning |
+| :--- | :--- |
+| `file` | Path from the app root |
+| `entry` | Exported function to call, `handle` by default |
+| `inputs`, `outputs` | Names and types, for readers only. Not checked |
+| `effects` | Any of `db.read`, `db.write`, `http`, `clock`. Not enforced |
+
+## loop
+
+Settings for `era loop run`. See [Run a loop](https://era.naz3eh.com/docs/guides/loop.md).
+
+| Field | Meaning |
+| :--- | :--- |
+| `domain` | Domain whose listing the agent is given |
+| `budget.turns`, `budget.tokens` | Limits. Written `turns=` and `tokens=` |
+| `agent` | Command to run when `--agent-cmd` is not given. JSON Patch only |
+| `stop` | Which stop conditions to use. JSON Patch only |
+
+---
+
+<!-- https://era.naz3eh.com/docs/reference/policies.md -->
+
+# Policies
+
+A policy says who may run an action. Era evaluates policies each time an action is called, from HTTP, a page, a handler, MCP or a criterion.
+
+## Who
+
+| `who` | Allows |
+| :--- | :--- |
+| `any` | Everyone, signed in or not |
+| `auth` | Any signed-in caller |
+| `owner` | The caller whose `id` is in the row's `owner` field |
+| `role:<name>` | Callers whose `role` field on the `user` entity equals the name |
+
+[Who is calling](https://era.naz3eh.com/docs/reference/http.md#who-is-calling) explains how Era identifies the caller.
+
+## Where a policy can go
+
+- **On an entity**, as `| owner` at the end of the entity line or as a policy node: `policy p on post who=owner ops=read,update`.
+- **On an action**, as `policy=role:admin` or `policy=<policy node>` on the action line, or as a policy node whose target is the action.
+
+## Rules
+
+1. **An action's own policy fully replaces the entity's policies for that action.** If an action has an inline policy or a policy node targets it, Era ignores every policy on the entity. `ops` does not matter for a policy that targets an action.
+2. Otherwise, the entity policies that list the action's operation apply. `op=get` needs `read`, and the others need their own name.
+3. If several policies apply, one that allows the caller is enough. A caller who gets in only as `owner` sees only their own rows.
+4. If no policy applies, reads are public and writes are refused. `op=create`, `update` and `delete` count as writes.
+5. **Handler and compute actions count as reads.** Without a policy they are public, even on a POST route.
+
+A refused call returns status 403 with the code `E_POLICY_DENY`. Era does not use 401.
+
+## What owner does
+
+| Action | Effect of `owner` |
+| :--- | :--- |
+| `list` | Returns only the caller's rows, unless another policy also allows them |
+| `get` | Refuses a row the caller does not own, unless another policy also allows them |
+| `create` | Sets `owner` to the caller. Refuses a different `owner` |
+| `update`, `delete` | Refuses a row the caller does not own. An owner can give a row away by updating `owner` |
+| Handler, compute | Cannot filter rows, so `era check` rejects it |
+
+So `who=owner` with `who=role:admin` gives owners their own rows and admins all rows. See [Set role and owner policies](https://era.naz3eh.com/docs/guides/policies.md).
+
+## Combinations the checker rejects
+
+`era check` reports `E_POLICY_UNSAFE` when it cannot show that a combination is safe:
+
+| Combination | Why |
+| :--- | :--- |
+| `any` or `auth` next to a narrower policy, for the same operation | One policy is enough to get in, so the narrower one has no effect |
+| `owner` on a handler or compute action | Era cannot filter the rows they return |
+| A compute action with no policy, over an entity that not everyone may read | The action is public, and skips the entity's policies |
+
+If a compute action over private rows really should be public, say so with `policy=any`. The checker does not look inside handlers: one with no policy is public, whatever it reads.
+
+## Rule 1 in practice
+
+Posts belong to their owners, the feed is public, and only admins delete:
+
+```sh
+era init policy-app
+cd policy-app
+```
+
+```era title="app.era"
+domain blog
+entity user email:str! role:str=user | any
+entity post title:str! owner:user | owner
+action signup op=create entity=user route=/api/signup method=POST
+action mine op=list entity=post route=/api/posts method=GET
+action create op=create entity=post route=/api/posts method=POST
+action feed op=list entity=post route=/api/feed method=GET policy=any
+action delete op=delete entity=post route=/api/posts/delete method=POST policy=role:admin
+accept rules: call signup email="a@x.com" as a ; call signup email="admin@x.com" role="admin" as admin ;
+  call feed => status 200 ;
+  call mine => status 403 ;
+  user $a ; call create title="Hi" as p ;
+  call delete id=$p.id => status 403 ;
+  user $admin ; => mine count 0 ; => feed count 1 ;
+  call delete id=$p.id => status 200
+```
+
+```sh
+era apply app.era
+era verify
+```
+
+```text output
+applied 10 ops -> rev 1
+PASS blog.rules (2.0ms)
+1/1 receipts pass verify=9.6ms
+```
+
+The owner cannot delete their own post, because `policy=role:admin` replaced the entity's `owner` policy for that action.
+
+---
+
+<!-- https://era.naz3eh.com/docs/reference/compute.md -->
+
+# Compute
+
+`compute=` takes a JSON object and returns `{"rows": [...], "count": n}`.
+
+| Field | Meaning |
+| :--- | :--- |
+| `source` | An entity, or a list or compute action |
+| `filter` | Keeps rows where each field equals the value |
+| `groupBy` | One field. Returns one row per distinct value |
+| `aggregate` | List of `{"fn", "field", "as"}`. `as` names the result |
+| `limit` | Keeps the first n rows of the result |
+
+`fn` is one of:
+
+| `fn` | Result |
+| :--- | :--- |
+| `count` | Number of rows. Needs no `field` |
+| `sum`, `avg`, `min`, `max` | Over `field`. Missing values and text count as 0 |
+
+## Order of steps
+
+1. Read every row of the source. An entity's rows come in `id` order, whoever owns them. An action runs as the same caller with its own policies, so an owner-filtered list stays filtered. The default limit of 100 does not apply.
+2. Apply `filter` and the caller's inputs. Each input, such as a query parameter, is an equality filter. It overrides a `filter` value for the same field, so `filter` is not a security boundary. `id` is ignored.
+3. Group and aggregate. Rows then contain only the `groupBy` field and the `as` names.
+4. Apply `limit`.
+
+Without `groupBy` or `aggregate`, you get the source rows. There is no sorting, and groups appear in the order they are first seen.
+
+## Example
+
+```sh
+era init compute-app
+cd compute-app
+```
+
+```era title="app.era"
+domain shop
+entity order item:str! qty:int! status:str=open | any
+action add op=create entity=order route=/api/orders method=POST
+action open compute={"source":"order","filter":{"status":"open"},"groupBy":"item","aggregate":[{"fn":"sum","field":"qty","as":"units"},{"fn":"count","as":"orders"}]} route=/api/open method=GET
+action first compute={"source":"order","limit":1} route=/api/first method=GET
+accept open-orders: => open empty ;
+  call add item="pen" qty=2 ; call add item="pen" qty=3 ; call add item="cup" qty=1 status="done" ;
+  => open count 1 ; => open has item="pen" units=5 orders=2 ;
+  => open with status="done" has item="cup" units=1 ;
+  => first has item="pen" qty=2
+```
+
+```sh
+era apply app.era
+era verify
+```
+
+```text output
+applied 6 ops -> rev 1
+PASS shop.open-orders (0.8ms)
+1/1 receipts pass verify=2.7ms
+```
+
+## Limits in v0.1
+
+- Era reads the whole table on every call.
+- With an entity as its source, the action ignores row ownership. It is public unless it has a policy. See [Policies](https://era.naz3eh.com/docs/reference/policies.md#what-owner-does).
+
+---
+
+<!-- https://era.naz3eh.com/docs/reference/handler-ctx.md -->
+
+# Handler ctx
+
+Era calls a handler with two arguments: `handle(input, ctx)`. It can be `async` or not.
+
+## input
+
+One object, made from the query parameters, the body and the route parameters. Later ones win, so a route parameter overrides the body. It is the same object as `ctx.input`.
+
+Era does not validate it. Query and form values are always text. Check and convert what you use.
+
+## ctx
+
+| Name | What it is |
+| :--- | :--- |
+| `ctx.input` | The same as `input` |
+| `ctx.user` | The caller as `{ id, role, entity }`, or `null`. `entity` is the full name of the user entity |
+| `ctx.now()` | The current time as a `Date`. In `era verify` it is always 2026-01-01T00:00:00Z |
+| `ctx.db.get(sql, params)` | The first row as an object, or `undefined` |
+| `ctx.db.all(sql, params)` | All rows as an array |
+| `ctx.db.run(sql, params)` | Runs a write. Returns `{ changes, lastInsertRowid }` |
+| `ctx.callAction(name, input)` | Runs another action as the same caller, with its policies. Returns a promise of `{ status, body }` |
+| `ctx.fail(status, code, message)` | Builds an error response for you to return |
+| `ctx.app` | The loaded graph |
+
+`ctx.db` runs raw SQL on the app's SQLite database and skips all policies. `params` is an array. Table names are `<domain>_<entity>`.
+
+Always `await ctx.callAction(...)`. The `ctx.db` functions are not async.
+
+## Return value
+
+| You return | Caller gets |
+| :--- | :--- |
+| An object with a numeric `status` | That status, with `body` as JSON |
+| `ctx.fail(400, 'E_X', 'why')` | Status 400 and `{"error":"E_X","message":"why"}` |
+| Any other value | Status 200 and the value as JSON |
+| Nothing | Status 200 and `{"ok":true}` |
+| A thrown error | Status 500 and `{"error":"E_HANDLER","message":"..."}` |
+
+## Example
+
+This handler uses most of `ctx`:
+
+```sh
+cp -R examples/todo my-app
+cd my-app
+```
+
+```ts title="handlers/start-day.ts"
+export async function handle(input, ctx) {
+  const title = `Plan for ${ctx.now().toISOString().slice(0, 10)}`;
+  const seen = ctx.db.get('SELECT id FROM tasks_task WHERE owner = ? AND title = ?', [ctx.user.id, title]);
+  if (seen) return ctx.fail(409, 'E_STARTED', 'already started today');
+
+  const created = await ctx.callAction('tasks.create', { title });
+  if (created.status >= 400) return created;
+
+  const open = ctx.db.all('SELECT id FROM tasks_task WHERE owner = ? AND done = 0', [ctx.user.id]);
+  return { status: 201, body: { id: created.body.id, title, open: open.length } };
+}
+```
+
+```sh
+cat >> app.era <<'ERA'
+handler startDayImpl file=handlers/start-day.ts effects=db.read,db.write,clock
+action startDay handler=startDayImpl route=/api/start-day method=POST policy=auth
+accept start-day: call auth.signup email="s@x.com" pass="pw" as u ; user $u ;
+  call tasks.startDay => status 201 ;
+  => tasks.list has title="Plan for 2026-01-01" ;
+  call tasks.startDay => status 409
+ERA
+era apply app.era
+era verify
+```
+
+```text output
+applied 19 ops -> rev 1
+PASS tasks.start-day (104.9ms)
+PASS tasks.todo-flow (85.8ms)
+PASS tasks.todo-ownership (5.2ms)
+3/3 receipts pass verify=236.3ms
+```
+
+## Rules the checker enforces
+
+- The file exists and exports the function named by `entry=`, which is `handle` by default.
+- It does not import `node:sqlite` or Era's own code.
+- `effects=` uses only `db.read`, `db.write`, `http` and `clock`.
+
+It does not check that the code matches the declared inputs, outputs or effects.
+
+---
+
+<!-- https://era.naz3eh.com/docs/reference/http.md -->
+
+# HTTP API
+
+`era serve` answers three kinds of request: action routes with JSON, screen routes with HTML, and `POST /mcp`.
+
+## Who is calling
+
+Era takes the caller from the first of these it finds:
+
+1. The `x-user-email` header
+2. The `x-era-user` header
+3. The `as` query parameter
+
+The value is an email or a numeric `id`, looked up in the entity named `user`. If there is no match, the request counts as signed out.
+
+**Nothing verifies this value.** Anyone can send any email. See [Limitations](https://era.naz3eh.com/docs/limitations.md#security).
+
+## Input
+
+- Query parameters, the body and route parameters are merged. Route parameters win, then the body, then the query.
+- Send the body as JSON with `content-type: application/json`, or as a form.
+- A body that is not valid JSON is treated as empty.
+- Inputs that are not fields of the entity are ignored by `op=` actions.
+
+## Responses
+
+| Action | Success | Body |
+| :--- | :--- | :--- |
+| `list` | 200 | `{"rows": [...], "count": n}` |
+| `compute` | 200 | `{"rows": [...], "count": n}` |
+| `get` | 200 | The row |
+| `create` | 201 | The new row, including `id` |
+| `update` | 200 | The updated row |
+| `delete` | 200 | `{"deleted": 1}` |
+| `handler` | 200, or what it returns | What it returns |
+
+Errors have a code in `error`, and usually a `message`:
+
+| Status | Code | When |
+| :--- | :--- | :--- |
+| 400 | `E_REQUIRED` | A create or update leaves a required field blank, or gives it a bad number. `fields` lists them |
+| 400 | `E_EMPTY_CREATE`, `E_EMPTY_UPDATE`, `E_UPDATE_ID`, `E_DELETE_ID` | The input has no usable fields, or no `id` |
+| 403 | `E_POLICY_DENY` | A policy refused the caller, signed in or not |
+| 404 | `E_NOT_FOUND` | No such route or row. Deleting a missing row instead returns `{"deleted": 0}` |
+| 500 | `E_HANDLER`, `E_SERVER` | Your handler threw, or Era failed |
+
+## Listing rows
+
+`op=list` returns rows in `id` order. Any field works as an equality filter in the query, such as `?done=0`. `limit` sets the maximum, 100 by default. It counts only rows the caller may see.
+
+`op=get` takes `id`. A route such as `/api/tasks/:id` also works.
+
+## Example
+
+```sh
+era init http-app
+cd http-app
+```
+
+```era title="app.era"
+domain app
+entity city name:str! country:str! | any
+action list op=list entity=city route=/api/cities method=GET
+action get op=get entity=city route=/api/cities/:id method=GET
+action create op=create entity=city route=/api/cities method=POST
+action delete op=delete entity=city route=/api/cities/delete method=POST
+```
+
+```sh
+era apply app.era
+```
+
+```sh serve
+era serve --port 3000
+```
+
+```sh
+api=localhost:3000/api/cities
+post() { curl -s -w ' %{http_code}\n' -X POST "$api$1" -H 'content-type: application/json' -d "$2"; }
+post '' '{"name":"Lyon","country":"fr"}'
+post '' '{"name":"Lima","country":"pe"}'
+post '' '{}'
+curl -s -w ' %{http_code}\n' "$api?country=pe"
+curl -s -w ' %{http_code}\n' "$api/1"
+curl -s -w ' %{http_code}\n' "$api/9"
+post /delete '{"id":1}'
+post /delete '{"id":1}'
+```
+
+```text output
+{"id":1,"name":"Lyon","country":"fr"} 201
+{"id":2,"name":"Lima","country":"pe"} 201
+{"error":"E_REQUIRED","message":"app.create: missing or invalid required fields: name, country","fields":["name","country"]} 400
+{"rows":[{"id":2,"name":"Lima","country":"pe"}],"count":1} 200
+{"id":1,"name":"Lyon","country":"fr"} 200
+{"error":"E_NOT_FOUND","id":"9"} 404
+{"deleted":1} 200
+{"deleted":0} 404
+```
+
+---
+
+<!-- https://era.naz3eh.com/docs/reference/errors.md -->
+
+# Error codes
+
+Each packet below is real output. "Repaired" says what [`era fix --apply`](https://era.naz3eh.com/docs/guides/fix.md) did with the example shown.
+
+`era check --packets` and `era fix` print errors in this form, where `ce` is the value that caused the error:
+
+```text
+CODE node: message | ce=<counterexample> | fix: <suggestion>
+```
+
+Plain `era check` prints only the code, node and message. Packets have no `ce` or `fix` part when Era has nothing to add.
+
+Examples marked as `.era` are added to this app:
+
+```era
+domain app
+entity note title:str! | any
+action list op=list entity=note route=/notes method=GET
+action create op=create entity=note route=/notes method=POST
+```
+
+| Code | Raised by | Repaired by `fix --apply` |
+| :--- | :--- | :--- |
+| [`E_SLICE_LINE`](https://era.naz3eh.com/docs/reference/errors.md#e_slice_line) | apply | No |
+| [`E_SLICE_DOMAIN`](https://era.naz3eh.com/docs/reference/errors.md#e_slice_domain) | apply | No |
+| [`E_SLICE_FIELD`](https://era.naz3eh.com/docs/reference/errors.md#e_slice_field) | apply | No |
+| [`E_SLICE_SCREEN`](https://era.naz3eh.com/docs/reference/errors.md#e_slice_screen) | apply | No |
+| [`E_SLICE_POLICY`](https://era.naz3eh.com/docs/reference/errors.md#e_slice_policy) | apply | No |
+| [`E_SLICE_STEP`](https://era.naz3eh.com/docs/reference/errors.md#e_slice_step) | apply | No |
+| [`E_SLICE_HANDLER`](https://era.naz3eh.com/docs/reference/errors.md#e_slice_handler) | apply | No |
+| [`E_SLICE_DELETE`](https://era.naz3eh.com/docs/reference/errors.md#e_slice_delete) | apply | No |
+| [`E_PATCH_FORMAT`](https://era.naz3eh.com/docs/reference/errors.md#e_patch_format) | apply | No |
+| [`E_PATCH_OP`](https://era.naz3eh.com/docs/reference/errors.md#e_patch_op) | apply | No |
+| [`E_PATCH_PATH`](https://era.naz3eh.com/docs/reference/errors.md#e_patch_path) | apply | No |
+| [`E_PATCH_KIND`](https://era.naz3eh.com/docs/reference/errors.md#e_patch_kind) | apply | No |
+| [`E_COMMENT_PROSE`](https://era.naz3eh.com/docs/reference/errors.md#e_comment_prose) | apply | No |
+| [`E_NODE_MISSING`](https://era.naz3eh.com/docs/reference/errors.md#e_node_missing) | apply | No |
+| [`E_DUP_NAME`](https://era.naz3eh.com/docs/reference/errors.md#e_dup_name) | apply | Yes, in most cases |
+| [`E_SOURCE`](https://era.naz3eh.com/docs/reference/errors.md#e_source) | fix --apply | No |
+| [`E_DOMAIN_MANIFEST`](https://era.naz3eh.com/docs/reference/errors.md#e_domain_manifest) | any command | No |
+| [`E_DOMAIN_NAME`](https://era.naz3eh.com/docs/reference/errors.md#e_domain_name) | any command | No |
+| [`E_KIND_MISMATCH`](https://era.naz3eh.com/docs/reference/errors.md#e_kind_mismatch) | any command | No |
+| [`E_REF_MISSING`](https://era.naz3eh.com/docs/reference/errors.md#e_ref_missing) | check | No |
+| [`E_REF_AMBIGUOUS`](https://era.naz3eh.com/docs/reference/errors.md#e_ref_ambiguous) | check | No |
+| [`E_NOT_EXPORTED`](https://era.naz3eh.com/docs/reference/errors.md#e_not_exported) | check | Yes |
+| [`E_NOT_IMPORTED`](https://era.naz3eh.com/docs/reference/errors.md#e_not_imported) | check | Yes |
+| [`E_EXPORT_MISSING`](https://era.naz3eh.com/docs/reference/errors.md#e_export_missing) | check | No |
+| [`E_IMPORT_MISSING`](https://era.naz3eh.com/docs/reference/errors.md#e_import_missing) | check | No |
+| [`E_DOMAIN_UNKNOWN`](https://era.naz3eh.com/docs/reference/errors.md#e_domain_unknown) | check | No |
+| [`E_ENTITY_FIELDS`](https://era.naz3eh.com/docs/reference/errors.md#e_entity_fields) | check | No |
+| [`E_FIELD_NAME`](https://era.naz3eh.com/docs/reference/errors.md#e_field_name) | check | No |
+| [`E_FIELD_DUP`](https://era.naz3eh.com/docs/reference/errors.md#e_field_dup) | check | No |
+| [`E_FIELD_TYPE`](https://era.naz3eh.com/docs/reference/errors.md#e_field_type) | check | No |
+| [`E_POLICY_WHO`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_who) | check | No |
+| [`E_POLICY_OP`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_op) | check | No |
+| [`E_POLICY_TARGET`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_target) | check | No |
+| [`E_POLICY_OWNER_FIELD`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_owner_field) | check | No |
+| [`E_POLICY_REF`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_ref) | check | No |
+| [`E_POLICY_UNSAFE`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_unsafe) | check | No |
+| [`E_ACTION_MODE`](https://era.naz3eh.com/docs/reference/errors.md#e_action_mode) | check | Yes, in most cases |
+| [`E_ACTION_OP`](https://era.naz3eh.com/docs/reference/errors.md#e_action_op) | check | No |
+| [`E_ACTION_ENTITY`](https://era.naz3eh.com/docs/reference/errors.md#e_action_entity) | check | No |
+| [`E_ACTION_HANDLER`](https://era.naz3eh.com/docs/reference/errors.md#e_action_handler) | check | No |
+| [`E_ROUTE_DUP`](https://era.naz3eh.com/docs/reference/errors.md#e_route_dup) | check | No |
+| [`E_ROUTE_CLASH`](https://era.naz3eh.com/docs/reference/errors.md#e_route_clash) | check | No |
+| [`E_COMPUTE_SOURCE`](https://era.naz3eh.com/docs/reference/errors.md#e_compute_source) | check | No |
+| [`E_SCREEN_ROUTE`](https://era.naz3eh.com/docs/reference/errors.md#e_screen_route) | check | No |
+| [`E_SCREEN_BLOCKS`](https://era.naz3eh.com/docs/reference/errors.md#e_screen_blocks) | check | No |
+| [`E_SCREEN_BLOCK`](https://era.naz3eh.com/docs/reference/errors.md#e_screen_block) | check | No |
+| [`E_SCREEN_ACTION`](https://era.naz3eh.com/docs/reference/errors.md#e_screen_action) | check | No |
+| [`E_SCREEN_FORM`](https://era.naz3eh.com/docs/reference/errors.md#e_screen_form) | check | No |
+| [`E_ACCEPT_STEPS`](https://era.naz3eh.com/docs/reference/errors.md#e_accept_steps) | check | No |
+| [`E_ACCEPT_ACTION`](https://era.naz3eh.com/docs/reference/errors.md#e_accept_action) | check | No |
+| [`E_ACCEPT_VIEW`](https://era.naz3eh.com/docs/reference/errors.md#e_accept_view) | check | No |
+| [`E_ACCEPT_FORM`](https://era.naz3eh.com/docs/reference/errors.md#e_accept_form) | check | No |
+| [`E_ACCEPT_STATUS`](https://era.naz3eh.com/docs/reference/errors.md#e_accept_status) | check | No |
+| [`E_HANDLER_FILE`](https://era.naz3eh.com/docs/reference/errors.md#e_handler_file) | check | No |
+| [`E_HANDLER_ENTRY`](https://era.naz3eh.com/docs/reference/errors.md#e_handler_entry) | check | No |
+| [`E_HANDLER_IMPORT`](https://era.naz3eh.com/docs/reference/errors.md#e_handler_import) | check | No |
+| [`E_HANDLER_EFFECT`](https://era.naz3eh.com/docs/reference/errors.md#e_handler_effect) | check | No |
+| [`E_POLICY_DENY`](https://era.naz3eh.com/docs/reference/errors.md#e_policy_deny) | running app | Not applicable |
+| [`E_NOT_FOUND`](https://era.naz3eh.com/docs/reference/errors.md#e_not_found) | running app | Not applicable |
+| [`E_REQUIRED`](https://era.naz3eh.com/docs/reference/errors.md#e_required) | running app | Not applicable |
+| [`E_EMPTY_CREATE`](https://era.naz3eh.com/docs/reference/errors.md#e_empty_create) | running app | Not applicable |
+| [`E_UPDATE_ID`](https://era.naz3eh.com/docs/reference/errors.md#e_update_id) | running app | Not applicable |
+| [`E_EMPTY_UPDATE`](https://era.naz3eh.com/docs/reference/errors.md#e_empty_update) | running app | Not applicable |
+| [`E_DELETE_ID`](https://era.naz3eh.com/docs/reference/errors.md#e_delete_id) | running app | Not applicable |
+| [`E_HANDLER`](https://era.naz3eh.com/docs/reference/errors.md#e_handler) | running app | Not applicable |
+| [`E_ACTION_MISSING`](https://era.naz3eh.com/docs/reference/errors.md#e_action_missing) | running app | Not applicable |
+| [`E_SERVER`](https://era.naz3eh.com/docs/reference/errors.md#e_server) | running app | Not applicable |
+
+## Errors when applying an edit
+
+### E_SLICE_LINE
+
+The line does not start with a known directive. Check the spelling.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```era bad
+entty memo title:str
+```
+
+```text
+E_SLICE_LINE: unrecognized slice op "entty memo title:str"
+```
+
+### E_SLICE_DOMAIN
+
+A `domain` line has no name.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```era bad
+domain
+```
+
+```text
+E_SLICE_DOMAIN: domain needs a name
+```
+
+### E_SLICE_FIELD
+
+A field is not written as `name:type`. Comments after a line also cause this: `#` only works at the start of a line.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```era bad
+entity memo title
+```
+
+```text
+E_SLICE_FIELD: bad entity field "title"
+```
+
+### E_SLICE_SCREEN
+
+The screen has no `@/route`, or a block is not `text`, `list`, `form` or `detail`. A `+` inside quoted text also causes this, because `+` always starts a new block.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen home /
+```
+
+```text
+E_SLICE_SCREEN: screen needs @route: "screen home /"
+```
+
+### E_SLICE_POLICY
+
+A policy line needs `on <target>`, `who=` and `ops=`.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```era bad
+policy memo_policy note who=any ops=list
+```
+
+```text
+E_SLICE_POLICY: policy needs "on <target>": "policy memo_policy note who=any ops=list"
+```
+
+### E_SLICE_STEP
+
+An acceptance step does not match any step form.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```era bad
+accept flow: create a note
+```
+
+```text
+E_SLICE_STEP: bad accept step "create a note"
+```
+
+### E_SLICE_HANDLER
+
+A handler line needs `file=`.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```era bad
+handler send entry=handle
+```
+
+```text
+E_SLICE_HANDLER: handler needs file=: "handler send entry=handle"
+```
+
+### E_SLICE_DELETE
+
+`delete` needs a node kind, such as `delete entity note`.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```era bad
+delete table note
+```
+
+```text
+E_SLICE_DELETE: bad kind "table"
+```
+
+### E_PATCH_FORMAT
+
+JSON Patch input must be an array, and `add` and `replace` need an object in `value`.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```json bad
+{"op":"add"}
+```
+
+```text
+E_PATCH_FORMAT: JSON Patch must be an array of ops
+```
+
+### E_PATCH_OP
+
+Only `add`, `replace` and `remove` are supported. A domain cannot be removed.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```json bad
+[{"op":"move","path":"/domains/app/entity/memo"}]
+```
+
+```text
+E_PATCH_OP: bad op "move"
+```
+
+### E_PATCH_PATH
+
+Paths must be `/domains/<domain>/<kind>/<name>` or `/domains/<domain>/domain.json`.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```json bad
+[{"op":"remove","path":"/entity/memo"}]
+```
+
+```text
+E_PATCH_PATH: path must start /domains/: "/entity/memo"
+```
+
+### E_PATCH_KIND
+
+The third path segment is not a node kind.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```json bad
+[{"op":"remove","path":"/domains/app/table/memo"}]
+```
+
+```text
+E_PATCH_KIND: bad kind "table"
+```
+
+### E_COMMENT_PROSE
+
+A spec has a free-text key such as `comment`, `note` or `description`. Remove it, and express the intent as an accept or policy node.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```json bad
+[{"op":"add","path":"/domains/app/entity/memo","value":{"note":"for later","fields":[{"name":"title","type":"str"}]}}]
+```
+
+```text
+E_COMMENT_PROSE: app.memo: unenforced comment prose fields rejected: .note
+  fix: move intent into accept/policy nodes
+```
+
+### E_NODE_MISSING
+
+A `delete` or `remove` names a node that does not exist, or that is a different kind. Applying a file that contains `delete` a second time also causes this.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** no.
+
+```era bad
+delete entity memo
+```
+
+```text
+E_NODE_MISSING: no node app.memo
+```
+
+### E_DUP_NAME
+
+Two kinds of node in one domain share a name. Nothing from the file is added to the graph. `fix --apply` renames the screen, handler, policy, accept or loop. It does not repair an entity and an action that share a name, or a clash with a node that none of your applied files define.
+
+**Raised by:** `era apply`, which then adds nothing to the graph. **Repaired by `fix --apply`:** yes, in most cases.
+
+```era bad
+screen list @/list + text "Notes"
+```
+
+```text
+E_DUP_NAME: app.list: "list" collides with the existing action node in app; a screen node cannot reuse it — names are unique per domain across kinds
+  fix: rename the screen node to a distinct name and update refs to it
+```
+
+### E_SOURCE
+
+An applied file cannot be read, for example because `compute=` is not valid JSON. `era apply` prints a raw `SyntaxError` for this, and `fix --apply` reports it under this code.
+
+**Raised by:** `era fix --apply`. **Repaired by `fix --apply`:** no.
+
+```era bad
+action totals compute={bad} route=/totals
+```
+
+```text
+E_SOURCE app.era: app.era cannot be applied: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+```
+
+## Errors in graph files
+
+### E_DOMAIN_MANIFEST
+
+A directory under `domains/` has no `domain.json`. Create domains with `era apply`, not by hand.
+
+**Raised by:** every command that reads the graph. **Repaired by `fix --apply`:** no.
+
+```text
+E_DOMAIN_MANIFEST: missing domain.json in domains/app
+```
+
+### E_DOMAIN_NAME
+
+The `name` in `domain.json` must match its directory.
+
+**Raised by:** every command that reads the graph. **Repaired by `fix --apply`:** no.
+
+```text
+E_DOMAIN_NAME: domain.json name "notes" != dir "app"
+```
+
+### E_KIND_MISMATCH
+
+The `kind` in a node file must match the directory it is in.
+
+**Raised by:** every command that reads the graph. **Repaired by `fix --apply`:** no.
+
+```text
+E_KIND_MISMATCH: note.json: kind "screen" != dir "entity"
+```
+
+## Errors from era check
+
+### E_REF_MISSING
+
+A node refers to something that does not exist. Create it or fix the name.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+action memos op=list entity=memo route=/memos
+```
+
+```text
+E_REF_MISSING app.memos: unknown node "memo" | ce="memo" | fix: create memo or fix the reference
+```
+
+### E_REF_AMBIGUOUS
+
+A bare name matches nodes in several other domains. Write it as `domain.name`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+domain a exports=memo
+entity memo title:str!
+domain b exports=memo
+entity memo title:str!
+domain app imports=a,b
+action memos op=list entity=memo route=/memos
+```
+
+```text
+E_REF_AMBIGUOUS app.memos: app: "memo" matches a.memo, b.memo; qualify with domain | ce="memo"
+```
+
+### E_NOT_EXPORTED
+
+A node refers to another domain's node that is not in that domain's `exports=`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** yes.
+
+```era bad
+domain team imports=app
+action notes op=list entity=app.note route=/team/notes
+```
+
+```text
+E_NOT_EXPORTED team.notes: team.notes references app.note, but app does not export "note" | ce="app.note" | fix: add "note" to domains/app/domain.json exports
+```
+
+### E_NOT_IMPORTED
+
+A node refers to a domain that is not in its own domain's `imports=`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** yes.
+
+```era bad
+domain app exports=note
+domain team
+action notes op=list entity=app.note route=/team/notes
+```
+
+```text
+E_NOT_IMPORTED team.notes: team.notes references app but does not import it | ce="app.note" | fix: add "app" to domains/team/domain.json imports
+```
+
+### E_EXPORT_MISSING
+
+`exports=` lists a node that does not exist.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+domain app exports=memo
+```
+
+```text
+E_EXPORT_MISSING app.domain: exports "memo" but no such node | ce="memo"
+```
+
+### E_IMPORT_MISSING
+
+`imports=` lists a domain that does not exist. It takes domain names, not node names.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+domain app imports=ghost
+```
+
+```text
+E_IMPORT_MISSING app.domain: imports unknown domain "ghost" | ce="ghost"
+```
+
+### E_DOMAIN_UNKNOWN
+
+A loop names a domain that does not exist.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+loop tidy domain=ghost
+```
+
+```text
+E_DOMAIN_UNKNOWN app.tidy: loop references unknown domain "ghost" | ce="ghost"
+```
+
+### E_ENTITY_FIELDS
+
+An entity needs at least one field.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+entity memo
+```
+
+```text
+E_ENTITY_FIELDS app.memo: entity needs at least one field | fix: add fields
+```
+
+### E_FIELD_NAME
+
+The field name is not allowed. Every entity already has an `id`, so you cannot declare one.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+entity memo id:int title:str
+```
+
+```text
+E_FIELD_NAME app.memo: field "id" is reserved — every entity already has an auto id primary key | ce="id" | fix: rename the field (e.g. uid, extId)
+```
+
+### E_FIELD_DUP
+
+Two fields have the same name, or the same column name once `-` becomes `_`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+entity memo due-date:str due_date:str
+```
+
+```text
+E_FIELD_DUP app.memo: field "due_date" collides with "due-date" on column "due_date" | ce="due_date" | fix: rename one field — columns must be unique after sanitization
+```
+
+### E_FIELD_TYPE
+
+The type is not `str`, `int`, `float`, `bool`, `date`, `text` or an entity name.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+entity memo title:string
+```
+
+```text
+E_FIELD_TYPE app.memo: field "title" has unknown type "string" | ce="string" | fix: use a primitive type or ref:<entity> (did you mean ref:string?)
+```
+
+### E_POLICY_WHO
+
+`who=` must be `any`, `auth`, `owner` or `role:<name>`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+policy p on note who=everyone ops=list
+```
+
+```text
+E_POLICY_WHO app.p: bad who "everyone" | ce="everyone" | fix: use any|auth|owner|role:<name>
+```
+
+### E_POLICY_OP
+
+`ops=` takes `read`, `create`, `update`, `delete` and `list`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+policy p on note who=any ops=write
+```
+
+```text
+E_POLICY_OP app.p: bad op "write" | ce="write"
+```
+
+### E_POLICY_TARGET
+
+A policy can only target an entity or an action.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen home @/ + text "Notes"
+policy p on home who=any ops=read
+```
+
+```text
+E_POLICY_TARGET app.p: policy target app.home is screen; policies target entities or actions | ce="home"
+```
+
+### E_POLICY_OWNER_FIELD
+
+`who=owner` needs a field named `owner` on the entity.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+policy p on note who=owner ops=list
+```
+
+```text
+E_POLICY_OWNER_FIELD app.p: who=owner but app.note has no "owner" field | ce="owner" | fix: add an owner field or change who
+```
+
+### E_POLICY_REF
+
+An action's `policy=` is neither a built-in `who` value nor a policy node. Use `any`, `auth`, `owner`, `role:<name>` or the name of a policy.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+action mine op=list entity=note route=/mine policy=members
+```
+
+```text
+E_POLICY_REF app.mine: policy ref "members" unresolved | ce="members" | fix: use any|auth|owner|role:<name> or a policy node
+```
+
+### E_POLICY_UNSAFE
+
+Era cannot show that these policies are safe together. Either one policy makes another pointless, or `who=owner` is on a handler or compute action, or a public compute action reads private rows. See [the combinations](https://era.naz3eh.com/docs/reference/policies.md#combinations-the-checker-rejects).
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+policy members on note who=auth ops=list
+```
+
+```text
+E_POLICY_UNSAFE app.members: who=auth on app.note list has no effect, because app.note_policy allows who=any | ce=["any","auth"] | fix: keep one of the two, or split their ops
+```
+
+### E_ACTION_MODE
+
+An action must have exactly one of `op=`, `handler=` and `compute=`. `fix --apply` repairs an action with several by keeping `compute`, then `handler`. It cannot repair an action with none.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** yes, in most cases.
+
+```era bad
+action recent op=list entity=note compute={"source":"note","limit":5} route=/recent
+```
+
+```text
+E_ACTION_MODE app.recent: action declares multiple modes (op/handler/compute) | ce={"op":"list","compute":true} | fix: declare exactly one
+```
+
+### E_ACTION_OP
+
+`op=` must be `list`, `get`, `create`, `update` or `delete`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+action drop op=remove entity=note route=/drop
+```
+
+```text
+E_ACTION_OP app.drop: bad op "remove"
+```
+
+### E_ACTION_ENTITY
+
+A CRUD action needs `entity=`, and it must point to an entity.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+action all op=list route=/all
+```
+
+```text
+E_ACTION_ENTITY app.all: crud op=list needs entity= | fix: set entity=<entity gid>
+```
+
+### E_ACTION_HANDLER
+
+`handler=` must point to a handler node.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+action send handler=note route=/send
+```
+
+```text
+E_ACTION_HANDLER app.send: handler= points to app.note (entity) | ce="note"
+```
+
+### E_ROUTE_DUP
+
+Two actions share a method and route, or two screens share a route.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+action all op=list entity=note route=/notes method=GET
+```
+
+```text
+E_ROUTE_DUP app.list: route GET /notes also used by app.all | ce="GET /notes"
+```
+
+### E_ROUTE_CLASH
+
+A GET action and a screen share a route. Move the action, for example to `/api/notes`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen notes @/notes + text "Notes"
+```
+
+```text
+E_ROUTE_CLASH app.list: GET action route /notes collides with screen app.notes | ce="/notes"
+```
+
+### E_COMPUTE_SOURCE
+
+A compute source must be an entity, or a list or compute action. Sources cannot form a loop.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen home @/ + text "Notes"
+action totals compute={"source":"home"} route=/totals
+```
+
+```text
+E_COMPUTE_SOURCE app.totals: compute source app.home is screen | ce="home" | fix: use an entity, or a list or compute action
+```
+
+### E_SCREEN_ROUTE
+
+A screen route must start with `/`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen home @home + text "Notes"
+```
+
+```text
+E_SCREEN_ROUTE app.home: screen route must start with /, got "home" | ce="home"
+```
+
+### E_SCREEN_BLOCKS
+
+A screen needs at least one block.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen home @/
+```
+
+```text
+E_SCREEN_BLOCKS app.home: screen needs at least one block | fix: add list/form/detail/text blocks
+```
+
+### E_SCREEN_BLOCK
+
+A block has an unknown type, or a text block is empty.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen home @/ + text ""
+```
+
+```text
+E_SCREEN_BLOCK app.home: text block 0 needs content
+```
+
+### E_SCREEN_ACTION
+
+A `list` block needs a list action, and a `detail` block cannot use one.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen home @/ + list create
+```
+
+```text
+E_SCREEN_ACTION app.home: list block bound to op=create action app.create | ce="create" | fix: bind list blocks to op=list actions
+```
+
+### E_SCREEN_FORM
+
+A form has no name, or its action is not a create or update action or a handler.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen home @/ + form newNote action=list
+```
+
+```text
+E_SCREEN_FORM app.home: form bound to op=list action app.list; forms need create/update | ce="list"
+```
+
+### E_ACCEPT_STEPS
+
+An accept node has no steps.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+accept flow:
+```
+
+```text
+E_ACCEPT_STEPS app.flow: accept needs at least one step | fix: add call/expect steps
+```
+
+### E_ACCEPT_ACTION
+
+A step calls a node that is not an action.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+accept flow: call note
+```
+
+```text
+E_ACCEPT_ACTION app.flow: step 0 "note" is entity, not action | ce="note"
+```
+
+### E_ACCEPT_VIEW
+
+A `view` step names a route that no screen has.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+accept flow: view /home contains "Notes"
+```
+
+```text
+E_ACCEPT_VIEW app.flow: step 0 view "/home" matches no screen route | ce="/home" | fix: add a screen at that route or fix the route
+```
+
+### E_ACCEPT_FORM
+
+A `view` step expects a form that the screen does not have.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+screen home @/ + text "Notes"
+accept flow: view / form newNote fields title
+```
+
+```text
+E_ACCEPT_FORM app.flow: step 0 expects form "newNote" on / but screen lacks it | ce="newNote"
+```
+
+### E_ACCEPT_STATUS
+
+A status must be a number. Only JSON Patch can cause this.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```json bad
+[{"op":"add","path":"/domains/app/accept/flow","value":{"steps":[{"do":"expect","status":"200"}]}}]
+```
+
+```text
+E_ACCEPT_STATUS app.flow: step 0 status must be a number
+```
+
+### E_HANDLER_FILE
+
+The handler file does not exist. Paths are relative to the app root.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+handler send file=handlers/send.ts
+```
+
+```text
+E_HANDLER_FILE app.send: handler file "handlers/send.ts" not found | ce="handlers/send.ts" | fix: create the .ts handler or fix file=
+```
+
+### E_HANDLER_ENTRY
+
+The file does not export the function named by `entry=`, which is `handle` by default.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+handler send file=handlers/send.ts entry=send
+```
+
+```text
+E_HANDLER_ENTRY app.send: handler must export "send" | ce="send" | fix: export function send(input, ctx)
+```
+
+### E_HANDLER_IMPORT
+
+A handler imports `node:sqlite` or Era's own code. Use `ctx` instead.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+handler send file=handlers/send.ts
+```
+
+```text
+E_HANDLER_IMPORT app.send: handler imports framework internal "node:sqlite"; use the handler ctx (ctx.db/ctx.user/ctx.now/ctx.callAction) instead | ce="node:sqlite" | fix: declare effects and use the handler ctx
+```
+
+### E_HANDLER_EFFECT
+
+`effects=` takes `db.read`, `db.write`, `http` and `clock`.
+
+**Raised by:** `era check`, and `era apply` after it writes the edit. **Repaired by `fix --apply`:** no.
+
+```era bad
+handler send file=handlers/send.ts effects=email
+```
+
+```text
+E_HANDLER_EFFECT app.send: bad effect "email" | ce="email"
+```
+
+## Errors from a running app
+
+These arrive as JSON response bodies, so `fix --apply` does not apply. An app that fails `era check` can also return some of the check codes above, with status 500. Your own handlers can return any code you choose.
+
+### E_POLICY_DENY
+
+No policy lets this caller run the action, or a write has no policy at all. See [policies](https://era.naz3eh.com/docs/reference/policies.md).
+
+**Raised by:** a running app, with status 403. **Repaired by `fix --apply`:** not applicable.
+
+```era bad
+action purge op=delete entity=note route=/notes/purge method=POST policy=role:admin
+```
+
+```json
+{"error":"E_POLICY_DENY","message":"app.purge: policy denies delete for this caller","node":"app.purge"}
+```
+
+### E_NOT_FOUND
+
+No route matches, or no row has that `id`. For a missing row the body has `id` instead of `path`.
+
+**Raised by:** a running app, with status 404. **Repaired by `fix --apply`:** not applicable.
+
+```json
+{"error":"E_NOT_FOUND","path":"/nowhere"}
+```
+
+### E_REQUIRED
+
+A create or update leaves a required field empty, or gives it a number that cannot be read. `fields` lists them. A body that is not valid JSON counts as empty.
+
+**Raised by:** a running app, with status 400. **Repaired by `fix --apply`:** not applicable.
+
+```json
+{"error":"E_REQUIRED","message":"app.create: missing or invalid required field: title","fields":["title"]}
+```
+
+### E_EMPTY_CREATE
+
+A create request has none of the entity's fields, and none of them is required.
+
+**Raised by:** a running app, with status 400. **Repaired by `fix --apply`:** not applicable.
+
+```era bad
+entity tag label:str | any
+action addTag op=create entity=tag route=/tags method=POST
+```
+
+```json
+{"error":"E_EMPTY_CREATE","message":"no fields supplied"}
+```
+
+### E_UPDATE_ID
+
+An update request has no `id`.
+
+**Raised by:** a running app, with status 400. **Repaired by `fix --apply`:** not applicable.
+
+```era bad
+action edit op=update entity=note route=/notes/edit method=POST
+```
+
+```json
+{"error":"E_UPDATE_ID","message":"update needs id"}
+```
+
+### E_EMPTY_UPDATE
+
+An update request has an `id` but no fields to change.
+
+**Raised by:** a running app, with status 400. **Repaired by `fix --apply`:** not applicable.
+
+```era bad
+action edit op=update entity=note route=/notes/edit method=POST
+```
+
+```json
+{"error":"E_EMPTY_UPDATE"}
+```
+
+### E_DELETE_ID
+
+A delete request has no `id`.
+
+**Raised by:** a running app, with status 400. **Repaired by `fix --apply`:** not applicable.
+
+```era bad
+action purge op=delete entity=note route=/notes/purge method=POST
+```
+
+```json
+{"error":"E_DELETE_ID","message":"delete needs id"}
+```
+
+### E_HANDLER
+
+A handler threw. Return `ctx.fail(...)` for errors you expect.
+
+**Raised by:** a running app, with status 500. **Repaired by `fix --apply`:** not applicable.
+
+```era bad
+handler sendImpl file=handlers/send.ts
+action send handler=sendImpl route=/send method=POST
+```
+
+```json
+{"error":"E_HANDLER","message":"handle threw: mail server is down"}
+```
+
+### E_ACTION_MISSING
+
+A handler called `ctx.callAction` with the name of an action that does not exist.
+
+**Raised by:** a running app, with status 404. **Repaired by `fix --apply`:** not applicable.
+
+```era bad
+handler sendImpl file=handlers/send.ts
+action send handler=sendImpl route=/send method=POST
+```
+
+```json
+{"error":"E_ACTION_MISSING","message":"no action \"app.mail\""}
+```
+
+### E_SERVER
+
+An unexpected failure inside Era or SQLite. A `limit` that is not a number causes this one.
+
+**Raised by:** a running app, with status 500. **Repaired by `fix --apply`:** not applicable.
+
+```json
+{"error":"E_SERVER","message":"datatype mismatch"}
+```
+
+---
+
+<!-- https://era.naz3eh.com/docs/concepts/domain-graph.md -->
+
+# The domain graph
+
+An Era app is a graph. Entities, policies, actions, screens, criteria, handlers and loops are its nodes, and each reference from one to another is an edge. Every node is one small JSON file:
+
+```sh
+cd examples/todo
+find domains/tasks -type f | sort
+```
+
+```text output
+domains/tasks/accept/todo-flow.json
+domains/tasks/accept/todo-ownership.json
+domains/tasks/action/create.json
+domains/tasks/action/delete.json
+domains/tasks/action/list.json
+domains/tasks/action/update.json
+domains/tasks/domain.json
+domains/tasks/entity/task.json
+domains/tasks/policy/task_policy.json
+domains/tasks/screen/tasks.json
+```
+
+This is what makes the rest of Era work:
+
+- **Changes stay small.** Two agents editing different actions touch different files, and a diff names the node that changed.
+- **Mistakes show up early.** Every reference is known, so `era check` can find a screen that uses a missing action before anything runs.
+- **Impact is a lookup, not a search.** `era impact auth.user` follows the edges backwards and lists everything that depends on `user`.
+
+## Domains are boundaries
+
+Nodes belong to a domain, such as `auth` or `tasks`. A domain can only use another domain's nodes if that domain exports them and this one imports it. The rule keeps a large app in parts that can be read one at a time.
+
+## You edit text, not the files
+
+The files are output. You write [slice ops](https://era.naz3eh.com/docs/reference/slice-ops.md) in `app.era`, and `era apply` updates the graph. The text is shorter for an agent to write, and the graph is easier for tools to check.
+
+Each apply raises the graph's revision number. `era context tasks.create --since 3` lists only what changed after revision 3. Revisions are kept in `.era/`, which the repo does not commit, so a fresh clone starts again at 0.
+
+## No comments in the graph
+
+Era rejects free-text notes in a node. A note cannot be checked, so it can quietly become wrong. Write the intent as a policy or an acceptance criterion, which can.
+
+Background: [white paper section 3.1](https://era.naz3eh.com/#31-sharded-domain-graph-and-day-1-syntax-bake-off) and [section 4](https://era.naz3eh.com/#4-scaling-to-massive-agent-written-codebases).
+
+---
+
+<!-- https://era.naz3eh.com/docs/concepts/context.md -->
+
+# Tiered views and token budgets
+
+Coding agents spend much of their budget reading. Era gives them three views of an app, from wide to narrow, so they can read only what a task needs.
+
+| View | Command | Shows |
+| :--- | :--- | :--- |
+| Map | `era map` | Each domain, its exports, imports and node counts |
+| Domain | `era domain tasks` | Each node in one domain, one line each |
+| Context | `era context tasks.create` | One node, what it uses, what uses it, and the criteria that cover it |
+
+```sh
+cd examples/todo
+era apply app.era > /dev/null
+era context tasks.create --budget 1200
+```
+
+```text output
+context tasks.create rev:1 budget:1200
+target:
+- tasks.create [action] crud:create rev:1
+forward:
+- tasks.task [entity] 3 fields rev:1
+reverse:
+- tasks.tasks [screen] route=/tasks blocks=4 rev:1
+accepts:
+- tasks.todo-flow [accept] 8 steps rev:1
+- tasks.todo-ownership [accept] 8 steps rev:1
+```
+
+These views name nodes but don't print their full specs. Read `app.era` or the node's JSON file for those.
+
+## Budgets
+
+`--budget` caps how much `era context` prints. If the output is too long, Era drops the nodes that use the target first, then details, then criteria, and then other nodes. The target itself always stays. A final `# cursor` line means something was left out:
+
+```sh
+era context tasks.create --budget 30
+```
+
+```text output
+context tasks.create rev:1 budget:30
+target:
+- tasks.create [action] crud:create
+# cursor: next:l2 tasks.create --since rev:1
+```
+
+The cursor is a marker, not a command. Ask again with a larger budget to see the rest.
+
+`era map` and `era domain` have no budget. The map grows by about one line per domain: in the [scale benchmark](https://era.naz3eh.com/docs/guides/benchmarks.md#measure-how-it-scales) it took 72 tokens with 2 domains and 666 with 20. Context for the same edits did not grow between 10 and 1,000 screens.
+
+Counts come from Era's built-in approximation, which needs no dependencies. Real model tokenizers give different numbers.
+
+## Only what changed
+
+`--since` narrows three commands to what changed after a revision: `era context`, `era check` and `era verify`. Use it after a small edit to a large app.
+
+Background: [white paper section 3.2](https://era.naz3eh.com/#32-tiered-o1-manifest-dependency-context-packs-and-hard-token-budgets) and [section 3.3](https://era.naz3eh.com/#33-append-only-revision-deltas-since-rev).
+
+---
+
+<!-- https://era.naz3eh.com/docs/concepts/receipts.md -->
+
+# Proof receipts
+
+`era verify` runs an app's acceptance criteria and prints a receipt for each: pass or fail, and on failure, the step and what it saw.
+
+```sh
+cp -R examples/todo my-app
+cd my-app
+echo 'accept wrong: call auth.signup email="w@x.com" pass="pw" => status 200' >> app.era
+era apply app.era
+```
+
+```sh exit=1
+era verify
+```
+
+```text output
+PASS tasks.todo-flow (9.1ms)
+PASS tasks.todo-ownership (0.8ms)
+FAIL tasks.wrong (0.1ms)
+    step 1 expect: status=201 want=200
+2/3 receipts pass verify=119.8ms
+```
+
+A receipt is short enough for an agent to read after every edit. It also says what happened, 201 rather than 200, so the next step is clear.
+
+## How it runs
+
+- It starts from an empty in-memory database, so your data is not touched.
+- The clock is fixed, so results do not depend on the date.
+- Steps call actions directly, with the same policies, handlers and SQL that `era serve` uses. No server is started.
+- `view` steps render the page on the server and look at its HTML. No browser is involved.
+
+Criteria run in name order and share the database.
+
+## What a receipt does not prove
+
+- It only covers what you wrote. An app with no criteria fails `era verify`, because nothing was proven.
+- `view` steps check that a form exists. They do not fill it in or submit it.
+- Handlers run for real. If one calls another service, so does `era verify`.
+- Nothing forces you to run it. `era build` only runs `era check`.
+
+Write criteria for what must *not* happen too, such as a stranger being refused: `call tasks.list => status 403`.
+
+Background: [white paper section 3.5](https://era.naz3eh.com/#35-browser-free-server-rendered-html-and-headless-accessibility-tree-proof-receipts).
+
+---
+
+<!-- https://era.naz3eh.com/docs/concepts/fixes.md -->
+
+# Framework-applied fixes
+
+Some mistakes have one obvious correction. If `tasks` uses `auth.user` and `auth` does not export it, the answer is to export it. Making an agent work that out costs a turn, so `era fix --apply` does it.
+
+## Packets
+
+Each error is a short *failure packet* rather than a stack trace:
+
+```text
+E_NOT_EXPORTED team.notes: team.notes references app.note, but app does not export "note" | ce="app.note" | fix: add "note" to domains/app/domain.json exports
+```
+
+It has a stable code, the node to change, the value that caused the error (`ce`), and a suggested fix. Era shortens packets that exceed 140 tokens by its own count.
+
+## Where it stops
+
+Era repairs a mistake only when it can do so without guessing. It will not choose between an entity and an action that share a name, because a policy might then protect the wrong one. It will not guess what `title:string` should be. Those go back to you with a packet.
+
+Repairs change the cause. Nothing is suppressed, and Era checks the graph again after each round.
+
+## The source changes too
+
+Era remembers which files you applied and writes each repair back to them. Otherwise, the next `era apply app.era` would bring the mistake back.
+
+To use it, see [Fix errors with era fix --apply](https://era.naz3eh.com/docs/guides/fix.md). The [error reference](https://era.naz3eh.com/docs/reference/errors.md) shows which codes it repairs.
+
+Background: [white paper section 3.4](https://era.naz3eh.com/#34-compact-failure-packets-and-framework-applied-repairs-fix-apply).

@@ -2,7 +2,7 @@
 // era — agent-first language CLI (v0.1 MVP). Zero runtime dependencies;
 // requires Node 22.18+ (type stripping enabled by default) or Node 22.6+
 // with --experimental-strip-types.
-import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadApp, initApp, readRevisions, GraphError } from './graph/store.ts';
@@ -19,6 +19,7 @@ import { openEngine } from './runtime/engine.ts';
 import { serveApp } from './runtime/server.ts';
 import { handleMcp } from './mcp.ts';
 import { countTokens } from './tokens.ts';
+import { COMMANDS } from './commands.ts';
 
 interface Args { _: string[]; [k: string]: string | boolean | undefined }
 
@@ -54,21 +55,7 @@ async function main(): Promise<number> {
     case '--help':
       out(`era — agent-first language CLI
 
-  era init [dir]                      scaffold an app
-  era map [--root D]                  L0 root map (~200-400 tokens)
-  era domain <name>                   L1 domain manifest
-  era context <target> [--budget N] [--since REV]
-  era apply <file|-> [--format slice|jsonpatch] [--domain D] [--no-check]
-  era check [--since REV] [--packets]
-  era impact <ref> [ref...]
-  era fix [--apply]
-  era verify [--since REV] [--json]
-  era stats [--json]
-  era build [--out dist]
-  era serve [--port N] [--host H]
-  era mcp                            stdio MCP server (graph + action tools)
-  era loop list | run [--domain D] [--budget N] [--turns N] [--agent-cmd CMD] [--dry-run]
-  era tokens <text|@file>
+${COMMANDS.flatMap(c => c.usage).map(u => `  ${u}`).join('\n')}
 
 conventions:
   node names are unique per domain across kinds — if an action "login"
@@ -229,8 +216,11 @@ conventions:
     case 'serve': {
       const port = Number(args.port ?? 3000);
       const { server } = serveApp(root, { port, host: args.host as string | undefined });
-      out(`era app serving ${root}`);
-      out(`  http://localhost:${port}/  (screens + JSON actions + POST /mcp)`);
+      // only once the port is open: callers wait for this line, then connect
+      server.once('listening', () => {
+        out(`era app serving ${root}`);
+        out(`  http://localhost:${port}/  (screens + JSON actions + POST /mcp)`);
+      });
       process.on('SIGINT', () => { server.close(); process.exit(0); });
       process.on('SIGTERM', () => { server.close(); process.exit(0); });
       await new Promise(() => {});
@@ -240,19 +230,21 @@ conventions:
     case 'mcp': {
       const engine = openEngine(root);
       const rl = (await import('node:readline')).createInterface({ input: process.stdin });
-      let pending = 0, closed = false;
-      const maybeExit = () => { if (closed && pending === 0) process.stdout.end(() => process.exit(0)); };
-      rl.on('line', line => {
-        if (!line.trim()) return;
-        pending++;
-        handleMcp(root, engine, JSON.parse(line), { graphTools: true })
-          .then(reply => { if (reply !== null) process.stdout.write(JSON.stringify(reply) + '\n'); })
-          .catch(e => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: (e as Error).message } }) + '\n'))
-          .finally(() => { pending--; maybeExit(); });
-      });
-      rl.on('close', () => { closed = true; maybeExit(); });
-      await new Promise(() => {});
-      return 0;
+      const send = (m: unknown) => process.stdout.write(JSON.stringify(m) + '\n');
+      // one request at a time, so a verify never sees half of a later apply
+      for await (const line of rl) {
+        if (!line.trim()) continue;
+        let msg: { id?: unknown } = {};
+        try {
+          msg = JSON.parse(line);
+          const reply = await handleMcp(root, engine, msg, { graphTools: true });
+          if (reply !== null) send(reply);
+        } catch (e) {
+          send({ jsonrpc: '2.0', id: msg?.id ?? null, error: { code: e instanceof SyntaxError ? -32700 : -32603, message: (e as Error).message } });
+        }
+      }
+      engine.close();
+      return await new Promise(r => process.stdout.end(() => r(0)));
     }
 
     case 'loop': {
@@ -288,7 +280,8 @@ conventions:
   }
 }
 
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+// realpath: npm installs the `era` bin as a symlink to this file
+const isMain = process.argv[1] && existsSync(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
 if (isMain) {
   main().then(code => process.exit(code)).catch(e => {
     if (e instanceof GraphError) {

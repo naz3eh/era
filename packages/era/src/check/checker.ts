@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { countTokens } from '../tokens.ts';
 import { findProseKeys, readRevisions, type AppGraph, type Node } from '../graph/store.ts';
 import { resolveRef, specRefs, checkBoundary } from '../graph/refs.ts';
+import { WHO_RE, policiesByTarget, policiesFor } from '../graph/policies.ts';
+import { computeSourceError } from '../runtime/engine.ts';
 import { FIELD_TYPES, OPS, type EntitySpec, type PolicySpec, type ActionSpec, type ScreenSpec, type AcceptSpec, type HandlerSpec } from '../graph/types.ts';
 
 export interface CheckError {
@@ -14,7 +16,6 @@ export interface CheckError {
 }
 
 const PRIMITIVE = new Set<string>(FIELD_TYPES);
-const WHO_RE = /^(any|auth|owner|role:[\w-]+)$/;
 
 export function checkApp(app: AppGraph, root = app.root, since?: number): { errors: CheckError[]; checked: number } {
   const errors: CheckError[] = [];
@@ -102,6 +103,8 @@ export function checkApp(app: AppGraph, root = app.root, since?: number): { erro
     }
   }
 
+  checkPolicySafety(app, scope, err);
+
   // domain manifests sanity
   for (const [d, m] of app.domains) {
     for (const e of m.exports) if (!app.nodes.has(`${d}.${e}`)) err('E_EXPORT_MISSING', `${d}.domain`, `exports "${e}" but no such node`, { counterexample: e });
@@ -165,6 +168,59 @@ function checkPolicy(app: AppGraph, n: Node, spec: PolicySpec, err: (c: string, 
   }
 }
 
+// Policies are OR-ed, so some combinations grant more than they seem to, and
+// Era cannot filter rows inside handlers or compute. Flag each one that cannot
+// be shown to be safe. owner plus role:x is safe: the runtime gives owners
+// their own rows and that role all rows.
+function checkPolicySafety(app: AppGraph, scope: Set<string> | null, err: (c: string, nd: string, m: string, x?: Partial<CheckError>) => void) {
+  const byTarget = policiesByTarget(app);
+  const unsafe = (node: string, involved: string[], message: string, counterexample: unknown, repair: string) => {
+    if (!scope || [node, ...involved].some(g => scope.has(g))) err('E_POLICY_UNSAFE', node, message, { counterexample, repair });
+  };
+  // any or auth next to a narrower rule makes the narrower one pointless
+  const overlap = (hits: { who: string; gid: string }[], what: string) => {
+    const broad = hits.find(h => h.who === 'any') ?? hits.find(h => h.who === 'auth');
+    const narrow = broad && hits.find(h => h.who !== broad.who);
+    if (!broad || !narrow) return;
+    unsafe(narrow.gid, hits.map(h => h.gid), `who=${narrow.who} on ${what} has no effect, because ${broad.gid} allows who=${broad.who}`,
+      [broad.who, narrow.who], 'keep one of the two, or split their ops');
+  };
+  for (const [gid, policies] of byTarget) {
+    if (app.nodes.get(gid)?.kind !== 'entity') continue;
+    for (const op of OPS) {
+      overlap(policies.filter(p => ((p.spec as PolicySpec).ops ?? []).includes(op)).map(p => ({ who: (p.spec as PolicySpec).who, gid: p.gid })), `${gid} ${op}`);
+    }
+  }
+  const node = (domain: string, ref?: string): Node | null => {
+    try { return ref ? resolveRef(app, domain, ref) : null; } catch { return null; }
+  };
+  for (const n of app.nodes.values()) {
+    if (n.kind !== 'action') continue;
+    const spec = n.spec as ActionSpec;
+    const entity = node(n.domain, spec.entity);
+    const hits = policiesFor(app, n, entity, byTarget);
+    if (hits[0]?.scope === 'action') overlap(hits, n.gid);
+    const owner = hits.find(h => h.who === 'owner');
+    const custom = spec.compute ? 'compute' : spec.handler ? 'handler' : null;
+    if (owner && custom) {
+      unsafe(n.gid, [owner.gid], `who=owner cannot filter rows in a ${custom} action, so any signed-in caller gets its full result`, 'owner',
+        custom === 'compute' ? 'use policy=auth with an owner-filtered list action as the compute source' : 'use policy=auth and filter by ctx.user.id in the handler');
+    } else if (owner?.scope === 'action' && (!scope || scope.has(n.gid) || scope.has(owner.gid)) && entity?.kind === 'entity' && !(entity.spec as EntitySpec).fields?.some(f => f.name === 'owner')) {
+      err('E_POLICY_OWNER_FIELD', n.gid, `who=owner but ${entity.gid} has no "owner" field`, { counterexample: 'owner', repair: 'add an owner field or change who' });
+    }
+    // compute over an entity skips the entity's policies
+    const source = spec.compute ? node(n.domain, spec.compute.source) : null;
+    const covered = hits.length && (hits[0].scope === 'action' || entity?.gid === source?.gid);
+    if (source?.kind !== 'entity' || covered) continue;
+    const reads = (byTarget.get(source.gid) ?? []).filter(p => ((p.spec as PolicySpec).ops ?? []).some(o => o === 'read' || o === 'list'));
+    if (reads.length && !reads.some(p => (p.spec as PolicySpec).who === 'any')) {
+      const who = (reads[0].spec as PolicySpec).who;
+      unsafe(n.gid, [source.gid, ...reads.map(p => p.gid)], `public compute reads every row of ${source.gid}, which allows only who=${who}`, who,
+        'set policy= on this action, or use a list action as its source');
+    }
+  }
+}
+
 function checkAction(app: AppGraph, n: Node, spec: ActionSpec, err: (c: string, nd: string, m: string, x?: Partial<CheckError>) => void) {
   const modes = [spec.op, spec.handler, spec.compute].filter(Boolean).length;
   if (modes === 0) err('E_ACTION_MODE', n.gid, 'action needs op=, handler=, or compute=', { repair: 'declare one mode' });
@@ -185,14 +241,13 @@ function checkAction(app: AppGraph, n: Node, spec: ActionSpec, err: (c: string, 
     else if (h.kind !== 'handler') err('E_ACTION_HANDLER', n.gid, `handler= points to ${h.gid} (${h.kind})`, { counterexample: spec.handler });
   }
   if (spec.compute?.source) {
-    let s: Node | null = null;
-    try { s = resolveRef(app, n.domain, spec.compute.source); } catch { s = null; }
-    if (s && s.kind !== 'entity' && s.kind !== 'action') err('E_COMPUTE_SOURCE', n.gid, `compute source ${s.gid} is ${s.kind}`, { counterexample: spec.compute.source });
+    const bad = computeSourceError(app, n);
+    if (bad) err('E_COMPUTE_SOURCE', n.gid, bad, { counterexample: spec.compute.source, repair: 'use an entity, or a list or compute action' });
   }
   if (spec.policy && typeof spec.policy === 'string' && !WHO_RE.test(spec.policy)) {
     let p: Node | null = null;
     try { p = resolveRef(app, n.domain, spec.policy); } catch { p = null; }
-    if (!p) err('E_POLICY_REF', n.gid, `policy ref "${spec.policy}" unresolved`, { counterexample: spec.policy });
+    if (p?.kind !== 'policy') err('E_POLICY_REF', n.gid, p ? `policy= points to ${p.gid} (${p.kind})` : `policy ref "${spec.policy}" unresolved`, { counterexample: spec.policy, repair: 'use any|auth|owner|role:<name> or a policy node' });
   }
 }
 
